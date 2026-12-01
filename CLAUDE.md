@@ -38,7 +38,11 @@ simulierte Browser auf einem Rechner.
   **Ausnahme (vom User freigegeben):** Bilder für Wurm-Designs liegen als Dateien im Ordner `skins/`, so wie die
   Icons in `icons/`. Das Spiel muss auch ohne diese Bilder starten.
 - **Keine Kosten:** keine API-Keys, kein eigener Server, keine Käufe, keine Werbung ohne ausdrückliche Anweisung.
-- **Deutsch** für alle Texte im Spiel, in Kommentaren und in Commit-Nachrichten.
+- **Sprachen:** Alle Texte im Spiel nur über `txt("schlüssel", {werte})` und die Übersetzungsliste `TEXTE` zwischen
+  `/* TEXTE-START` und `/* TEXTE-END */`, immer in **Englisch (Hauptsprache) und Deutsch**. Feste Texte der Seite tragen
+  `data-i18n` (Text), `data-i18n-html`, `data-i18n-ph` (Platzhalter) oder `data-i18n-aria`, Grundtext Englisch.
+  `tests/i18n.test.js` prüft, dass jeder Text in jeder Sprache da ist und außerhalb der Liste kein deutscher Text steht.
+  Kommentare und Commit-Nachrichten bleiben **Deutsch**.
 - **Handy zuerst:** Hochformat 9:16, Bedienung mit dem Daumen, muss in iPhone-Safari und Android-Chrome laufen.
 - **Wiederholbar:** Zwischen den Markern `/* SIM-START` und `/* SIM-END */` (Klassen `Sim`, `Bot`, `Match`)
   kein `Math.random()`, kein `Date`, kein DOM. Nur der Seed-Zufall (`mulberry32`). Gleicher Seed ⇒ gleicher Ablauf.
@@ -59,6 +63,7 @@ simulierte Browser auf einem Rechner.
 | `README.md` | Regeln und Anleitung für Menschen |
 | `CLAUDE.md` | Diese Arbeitsanweisung |
 | `UEBERGABE.md` | Stand, Verlauf, Rückmeldungen des Users, offene Punkte und Ideen. Nach jeder größeren Änderung nachführen |
+| `tests/i18n.test.js` | Übersetzungen ohne Browser: vollständig, gleiche Platzhalter, kein deutscher Text außerhalb der Liste |
 | `tests/sim.test.js` | Simulation ohne Browser: Determinismus, Rundenverlauf, Bot-Stufen, jeder neue Joker, Arenen, Spielarten |
 | `tests/ui.test.js` | Simuliertes iPhone (Playwright): Menü, Lenkung, Sprint, Designs, Aufgaben, Sterne, Effekte, Clip, Arenen, Spielarten, zwei Spieler, Emotes, eine ganze Partie |
 | `tests/online.test.js` | Online-Duell mit zwei Fenstern: `local` (ohne Internet) oder `peer` (echter Dienst). Prüft auch Arena, Emotes, Bilanz |
@@ -180,6 +185,7 @@ Bomben treffen nur andere Teams, die Runde endet, wenn höchstens ein Team übri
 | `sd_bosses` | Besiegte Bosse `{riese: true, …}` |
 | `sd_tut`, `sd_first` | Übungsrunde erledigt; erstes Duell gegen den Anfänger (Stufe 0) gespielt |
 | `sd_sound` | `{fx, music}`: Töne und Musik an/aus |
+| `sd_lang` | Gewählte Sprache (`en`, `de`). Fehlt sie, gilt die Sprache des Handys: Deutsch bei deutschem Handy, sonst Englisch |
 | `sd_gift` | Tägliches Geschenk `{last: Tag, n: Tag 1–7 der Woche}` |
 | `sd_name` | Eigener Name (höchstens 14 Zeichen, bereinigt mit `cleanName`), wird online mitgeschickt |
 | `sd_records` | Rekorde auf diesem Gerät `{id: {v: Wert, d: Tag}}`, siehe `RECS` |
@@ -255,7 +261,8 @@ Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der Us
 | `myId`, `rivals`, `meetRival`, `rivalName`, `buildRivalList` | Bilanz gegen Freunde mit Namen, Liste „Meine Gegner“ (`rivalPanel`, Namen dort direkt umbenennbar) |
 | `RECS`, `records`, `setRecord`, `buildRecordList` | Rekorde: längster Wurm, meiste Futter und längstes Überleben in einer Runde, Sieges-Serie, schnellster Duell-Sieg, beste Futterjagd, schnellster Sieg pro Boss. Zeit = `Match.playTime` (gespielte Sekunden aller Runden). Meldung nur, wenn ein alter Rekord gebrochen wird; nicht im Modus „Zwei Spieler“ |
 | `BOSS_INFO`, `bossesBeaten`, `bossOpen`, `buildBossList` | Bosse für die Oberfläche: Name, Bild, Design, Freischalten. `app.boss` = gewählter Boss |
-| `window.SD` | Zugriff für Tests: `app`, `state`, `input`, `input2`, `Sim`, `Bot`, `Match`, `SKINS`, `ARENAS`, `BOSSES`, `bossesBeaten`, `clip`, `rivals`, `startSolo`, `startDuo`, `goals` |
+| `TEXTE`, `txt()`, `plural()`, `fmtNum()`, `fmtDate()`, `applyLang()`, `langRefresh` | Sprachen: Texte, Platzhalter, Einzahl/Mehrzahl, Zahlen (2,35 / 2.35) und Daten je Sprache. `applyLang()` füllt die Seite neu und ruft alle Auffrisch-Funktionen in `langRefresh`. Namen über `arenaName`, `powerName`, `bossName`, `skinName`, `netModeName`, `whyText`. Bild-Designs: `name_en` in `skins/liste.json` |
+| `window.SD` | Zugriff für Tests: `i18n` (Texte, fehlende Schlüssel, Sprache), `app`, `state`, `input`, `input2`, `Sim`, `Bot`, `Match`, `SKINS`, `ARENAS`, `BOSSES`, `bossesBeaten`, `clip`, `rivals`, `startSolo`, `startDuo`, `goals` |
 
 **Erster Start und Spielgefühl (Schritt 1 des Store-Plans):**
 - Tägliches Geschenk (`giftPanel`, `GIFT_STARS` = 1, 1, 1, 2, 1, 1, 3 ⭐ für Tag 1 bis 7, danach von vorn): `toMenu()`
@@ -384,6 +391,9 @@ enthält die vollständige Ideenliste mit Empfehlung.
 - Aussehen: Glieder-Würmer mit Gesicht, 19 Designs (9 eingebaut, 10 mit Bildern), Auswahl-Übersicht,
   Bild-Designs aus `skins/` samt Anleitung und Prompts.
 - Effekte: Vibration, Zeitlupe, Konfetti. Tagesaufgaben, Erfolge, Sterne, Sterne-Designs.
+- Store-Plan Schritt 2 (01.12.2026): Englisch als Hauptsprache, Deutsch dazu. Sprache nach Handy, Umschalter unter
+  „Regeln“. `tests/ui.test.js` läuft auf einem deutsch eingestellten iPhone und zusätzlich auf Englisch;
+  `tests/online.test.js`: Gastgeber Deutsch, Gast Englisch.
 - Store-Plan Schritt 1 (22.11.2026): Übungsrunde, erstes Duell gegen Stufe 0, Pause, Musik und Ton-Schalter,
   tägliches Geschenk, drei neue Sterne-Designs. Der ganze Store-Plan (Englisch, Store-Unterlagen, App mit Capacitor
   für Android und iPhone, später Käufe und Werbung) steht in `UEBERGABE.md`.
@@ -429,6 +439,7 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
 
 - Vor jedem Commit:
   ```bash
+  node tests/i18n.test.js
   node tests/sim.test.js
   python3 -m http.server 8766 &
   node tests/ui.test.js

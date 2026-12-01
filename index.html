@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#05060a">
 <title>Worm Attack</title>
-<meta name="description" content="Schlangen-Duell 1 gegen 1: gegen den Computer oder online gegen Freunde. Kostenlos, ohne Anmeldung.">
+<meta name="description" content="Worm duel for your phone: play the computer, beat four bosses, or challenge friends online. Free, no sign-up.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -73,7 +73,7 @@
   .goal .bar i { display: block; height: 100%; background: var(--accent); }
   .goal.done .bar i { background: var(--good); }
   .ghead { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 6px 2px 0; }
-  .help { font-size: 13.5px; line-height: 1.45; color: #d6d9e4; max-height: 52vh; overflow: auto; touch-action: pan-y; }
+  .help { font-size: 13.5px; line-height: 1.45; color: #d6d9e4; max-height: 40vh; overflow: auto; touch-action: pan-y; }
   .help h3 { margin: 4px 0 6px; font-size: 16px; color: var(--text); }
   .help ul { margin: 0 0 8px; padding-left: 18px; }
 
@@ -139,206 +139,163 @@
 <div id="stage">
   <canvas id="cv"></canvas>
   <div class="toast" id="toast"></div>
-  <button class="quit hidden" id="quitBtn" aria-label="Spiel verlassen">✕</button>
-  <button class="quit pausebtn hidden" id="pauseBtn" aria-label="Pause">⏸</button>
+  <button class="quit hidden" id="quitBtn" aria-label="Leave game" data-i18n-aria="a.quit">✕</button>
+  <button class="quit pausebtn hidden" id="pauseBtn" aria-label="Pause" data-i18n-aria="a.pause">⏸</button>
   <div class="tutbox hidden" id="tutBox">
     <div class="tutdots" id="tutDots"></div>
     <div class="tuttext" id="tutText"></div>
-    <button class="tutskip" id="tutSkip">Überspringen ›</button>
+    <button class="tutskip" id="tutSkip" data-i18n="tut.skip">Skip ›</button>
   </div>
   <button class="sprint hidden" id="sprintBtn" aria-label="Sprint">⚡<span>SPRINT</span></button>
-  <button class="sprint p2 hidden" id="sprintBtn2" aria-label="Sprint Spieler 2">⚡<span>SPRINT</span></button>
-  <button class="emo hidden" id="emoBtn" aria-label="Emote senden">😀</button>
+  <button class="sprint p2 hidden" id="sprintBtn2" aria-label="Sprint player 2" data-i18n-aria="a.sprint2">⚡<span>SPRINT</span></button>
+  <button class="emo hidden" id="emoBtn" aria-label="Send emote" data-i18n-aria="a.emote">😀</button>
   <div class="emobar hidden" id="emoBar"></div>
 
   <!-- Menü -->
   <div class="panel" id="menuPanel">
     <div class="profile" id="profile"></div>
-    <button class="btn play" id="soloBtn">▶ SPIELEN<small>gegen Computer · Stufe 1</small></button>
+    <button class="btn play" id="soloBtn">▶ PLAY</button>
     <div class="row">
-      <button class="btn alt half" id="modeBtn">🎮 Spielarten</button>
-      <button class="btn online half" id="onlineBtn">👥 Online</button>
+      <button class="btn alt half" id="modeBtn" data-i18n="menu.modes">🎮 Game modes</button>
+      <button class="btn online half" id="onlineBtn" data-i18n="menu.online">👥 Online</button>
     </div>
     <div class="status" id="menuStatus"></div>
     <div class="tiles">
-      <button class="tile" id="skinBtn"><i>🐛</i><span>Minze</span></button>
-      <button class="tile" id="arenaBtn"><i>🏟️</i><span>Klassisch</span></button>
-      <button class="tile" id="goalBtn"><i>⭐</i><span>Ziele 0/3</span></button>
-      <button class="tile" id="helpBtn"><i>⚙️</i><span>Regeln</span></button>
+      <button class="tile" id="skinBtn"><i>🐛</i><span></span></button>
+      <button class="tile" id="arenaBtn"><i>🏟️</i><span></span></button>
+      <button class="tile" id="goalBtn"><i>⭐</i><span></span></button>
+      <button class="tile" id="helpBtn"><i>⚙️</i><span data-i18n="tile.rules">Rules</span></button>
     </div>
   </div>
 
   <!-- Online: einladen oder beitreten -->
   <div class="panel hidden" id="onlinePanel">
-    <div class="title" style="font-size:18px">Online gegen Freunde</div>
-    <button class="btn alt" id="hostBtn">📨 Freund einladen</button>
-    <div class="label" style="text-align:center">oder Code von deinem Freund eingeben</div>
+    <div class="title" style="font-size:18px" data-i18n="online.title">Play friends online</div>
+    <button class="btn alt" id="hostBtn" data-i18n="online.host">📨 Invite a friend</button>
+    <div class="label" style="text-align:center" data-i18n="online.or">or enter your friend's code</div>
     <div class="row">
-      <input class="code" id="codeInput" inputmode="numeric" maxlength="4" placeholder="Code" autocomplete="off">
-      <button class="btn ghost" id="joinBtn" style="flex:1">Beitreten</button>
+      <input class="code" id="codeInput" inputmode="numeric" maxlength="4" placeholder="Code" data-i18n-ph="online.code" autocomplete="off">
+      <button class="btn ghost" id="joinBtn" style="flex:1" data-i18n="online.join">Join</button>
     </div>
     <div class="status" id="onlineStatus"></div>
     <div class="row">
-      <input class="name" id="nameInput" maxlength="14" placeholder="Dein Name" autocomplete="off" aria-label="Dein Name">
-      <button class="btn ghost" id="rivalBtn" style="flex:1">📋 Meine Gegner</button>
+      <input class="name" id="nameInput" maxlength="14" placeholder="Your name" data-i18n-ph="online.name" data-i18n-aria="online.name" autocomplete="off" aria-label="Your name">
+      <button class="btn ghost" id="rivalBtn" style="flex:1" data-i18n="online.rivals">📋 My rivals</button>
     </div>
-    <div class="note">Spielart und Arena wählt, wer einlädt. Dein Name wird deinem Freund angezeigt.</div>
-    <button class="btn ghost" id="onlineBack">Zurück</button>
+    <div class="note" data-i18n="online.note">Whoever invites picks the mode and arena. Your friend sees your name.</div>
+    <button class="btn ghost" id="onlineBack" data-i18n="back">Back</button>
   </div>
 
   <!-- Meine Gegner: Bilanz gegen jeden Freund -->
   <div class="panel hidden" id="rivalPanel">
-    <div class="title" style="font-size:18px">📋 Meine Gegner</div>
+    <div class="title" style="font-size:18px" data-i18n="rivals.title">📋 My rivals</div>
     <div class="goals" id="rivalList"></div>
-    <div class="note">Tippe auf einen Namen, um ihn zu ändern. Das ändert nur, wie er bei dir heißt.</div>
-    <button class="btn" id="rivalDone">Fertig</button>
+    <div class="note" data-i18n="rivals.note">Tap a name to change it.</div>
+    <button class="btn" id="rivalDone" data-i18n="done">Done</button>
   </div>
 
   <!-- Online-Lobby (Gastgeber) -->
   <div class="panel hidden" id="lobbyPanel">
-    <div class="label" style="text-align:center">Dein Spiel-Code</div>
+    <div class="label" style="text-align:center" data-i18n="lobby.code">Your game code</div>
     <div class="bigcode" id="lobbyCode">····</div>
-    <div class="status" id="lobbyStatus">Verbinde …</div>
-    <div class="label" style="text-align:center">Spielart und Arena (tippen zum Ändern)</div>
+    <div class="status" id="lobbyStatus"></div>
+    <div class="label" style="text-align:center" data-i18n="lobby.pick">Mode and arena (tap to change)</div>
     <div class="row">
-      <button class="btn ghost small2" id="netModeBtn">🎮 Duell</button>
-      <button class="btn ghost small2" id="lobbyArenaBtn">🏟️ Klassisch</button>
+      <button class="btn ghost small2" id="netModeBtn"></button>
+      <button class="btn ghost small2" id="lobbyArenaBtn"></button>
     </div>
-    <button class="btn" id="shareBtn">📤 Einladungslink teilen</button>
-    <div class="note">Dein Freund öffnet den Link oder gibt den Code unter „👥 Online“ ein. Das Spiel startet dann automatisch.</div>
-    <button class="btn ghost" id="lobbyCancel">Abbrechen</button>
+    <button class="btn" id="shareBtn" data-i18n="lobby.share">📤 Share invite link</button>
+    <div class="note" data-i18n="lobby.note">Your friend opens the link or enters the code. The game starts automatically.</div>
+    <button class="btn ghost" id="lobbyCancel" data-i18n="cancel">Cancel</button>
   </div>
 
   <!-- Ergebnis -->
   <div class="panel hidden" id="endPanel">
     <div class="title" id="endTitle"></div>
     <div class="note" id="endSub" style="white-space:pre-line"></div>
-    <button class="btn" id="againBtn">Nochmal</button>
-    <button class="btn ghost hidden" id="clipBtn">🎬 Clip speichern</button>
-    <button class="btn ghost" id="menuBtn">Menü</button>
+    <button class="btn" id="againBtn" data-i18n="end.again">Play again</button>
+    <button class="btn ghost hidden" id="clipBtn" data-i18n="end.clip">🎬 Save clip</button>
+    <button class="btn ghost" id="menuBtn" data-i18n="end.menu">Menu</button>
   </div>
 
   <!-- Pause -->
   <div class="panel hidden" id="pausePanel">
-    <div class="title">⏸ Pause</div>
-    <button class="btn" id="resumeBtn">▶ Weiter</button>
+    <div class="title" data-i18n="pause.title">⏸ Paused</div>
+    <button class="btn" id="resumeBtn" data-i18n="pause.resume">▶ Resume</button>
     <div class="row">
-      <button class="btn ghost small2 fxBtn">🔊 Töne: an</button>
-      <button class="btn ghost small2 musicBtn">🎵 Musik: an</button>
+      <button class="btn ghost small2 fxBtn"></button>
+      <button class="btn ghost small2 musicBtn"></button>
     </div>
-    <button class="btn ghost" id="pauseQuit">Spiel verlassen</button>
+    <button class="btn ghost" id="pauseQuit" data-i18n="pause.quit">Leave game</button>
   </div>
 
   <!-- Tägliches Geschenk -->
   <div class="panel hidden" id="giftPanel">
-    <div class="title">🎁 Dein tägliches Geschenk</div>
+    <div class="title" data-i18n="gift.title">🎁 Your daily gift</div>
     <div class="giftdays" id="giftDays"></div>
     <div class="note" id="giftNote"></div>
-    <button class="btn" id="giftTake">Abholen</button>
+    <button class="btn" id="giftTake" data-i18n="gift.take">Collect</button>
   </div>
 
   <!-- Spielarten -->
   <div class="panel hidden" id="modePanel">
-    <div class="title" style="font-size:18px">Spielarten</div>
+    <div class="title" style="font-size:18px" data-i18n="modes.title">Game modes</div>
     <div class="modes">
-      <button class="btn" data-mode="ueberleben">🐍 Überleben<small>Du gegen drei Computer-Würmer. Wer zuletzt übrig ist, gewinnt.</small></button>
-      <button class="btn alt" data-mode="futter">🍎 Futterjagd<small>45 Sekunden, viel Futter, niemand fliegt raus. Am Ende gewinnt der Längere.</small></button>
-      <button class="btn" id="bossBtn">👑 Bosse<small>Vier Bosse nacheinander besiegen. Jeder besiegte Boss schaltet den nächsten frei.</small></button>
-      <button class="btn alt" data-mode="duo">👫 Zwei Spieler, ein Handy<small>Untere Hälfte lenkt Spieler 1, obere Hälfte Spieler 2.</small></button>
-      <button class="btn" id="tourBtn">🏆 Turnier zu zweit<small>Ein Handy, drei Arenen nacheinander. Wer zuerst zwei Arenen gewinnt, holt den Pokal.</small></button>
+      <button class="btn" data-mode="ueberleben" data-i18n-html="modes.ueberleben">🐍 Survival</button>
+      <button class="btn alt" data-mode="futter" data-i18n-html="modes.futter">🍎 Food Frenzy</button>
+      <button class="btn" id="bossBtn" data-i18n-html="modes.boss">👑 Bosses</button>
+      <button class="btn alt" data-mode="duo" data-i18n-html="modes.duo">👫 Two players, one phone</button>
+      <button class="btn" id="tourBtn" data-i18n-html="modes.tour">🏆 Two-player tournament</button>
     </div>
-    <button class="btn ghost" id="modeBack">Zurück</button>
+    <button class="btn ghost" id="modeBack" data-i18n="back">Back</button>
   </div>
 
   <!-- Boss wählen -->
   <div class="panel hidden" id="bossPanel">
-    <div class="title" style="font-size:18px" id="bossTitle">Bosse</div>
+    <div class="title" style="font-size:18px" id="bossTitle"></div>
     <div class="modes" id="bossList"></div>
-    <div class="note">Gegen jeden Boss hast du zwei Leben. Wer zuerst 3 Runden gewinnt, gewinnt.</div>
-    <button class="btn ghost" id="bossBack">Zurück</button>
+    <div class="note" data-i18n="boss.note">You have two lives against every boss.</div>
+    <button class="btn ghost" id="bossBack" data-i18n="back">Back</button>
   </div>
 
   <!-- Aufgaben und Erfolge -->
   <div class="panel hidden" id="goalPanel">
-    <div class="title" style="font-size:18px" id="goalTitle">Aufgaben &amp; Erfolge</div>
+    <div class="title" style="font-size:18px" id="goalTitle" data-i18n="goals.title">Tasks &amp; achievements</div>
     <div class="row">
-      <button class="btn ghost small2 tab on" id="tabGoals">⭐ Aufgaben</button>
-      <button class="btn ghost small2 tab" id="tabRecords">🏆 Rekorde</button>
+      <button class="btn ghost small2 tab on" id="tabGoals" data-i18n="goals.tabTasks">⭐ Tasks</button>
+      <button class="btn ghost small2 tab" id="tabRecords" data-i18n="goals.tabRecords">🏆 Records</button>
     </div>
     <div class="goals" id="goalList"></div>
-    <button class="btn" id="goalDone">Fertig</button>
+    <button class="btn" id="goalDone" data-i18n="done">Done</button>
   </div>
 
   <!-- Wurm wählen -->
   <div class="panel hidden" id="skinPanel">
-    <div class="title" style="font-size:18px">Wurm wählen</div>
+    <div class="title" style="font-size:18px" data-i18n="skins.title">Choose your worm</div>
     <div class="skingrid" id="skinGrid"></div>
     <div class="status" id="skinStatus"></div>
-    <button class="btn" id="skinDone">Fertig</button>
+    <button class="btn" id="skinDone" data-i18n="done">Done</button>
   </div>
 
-  <!-- Regeln -->
+  <!-- Regeln und Einstellungen (der Regeltext kommt aus der Übersetzungsliste) -->
   <div class="panel hidden" id="helpPanel">
-    <div class="help">
-      <h3>So funktioniert Worm Attack</h3>
-      <ul>
-        <li><b>Ziel:</b> Wer zuerst 3 Runden gewinnt, gewinnt das Duell.</li>
-        <li><b>Lenkung „Kreis“:</b> Finger irgendwo aufsetzen und ziehen – die Zugrichtung ist die Fahrtrichtung. Der Kreis erscheint immer dort, wo du gerade hingreifst, und wandert mit.</li>
-        <li><b>Lenkung „Zum Finger“:</b> Der Wurm fährt auf die Stelle zu, die du berührst. Umschalten unten auf dieser Seite.</li>
-        <li><b>Sprint:</b> ⚡-Knopf halten oder auf dem Spielfeld doppelt tippen und den Finger liegen lassen (Computer: Leertaste). Macht schneller, kostet aber Länge. Am Computer lenkst du mit den Pfeiltasten.</li>
-        <li><b>Verloren</b> hat, wer mit dem Kopf die Wand, den Körper des Gegners oder sich selbst berührt.</li>
-        <li><b>Kopf an Kopf:</b> Die längere Schlange gewinnt. Gleich lang = unentschieden.</li>
-        <li><b>Futter</b> macht länger. Mit mehr Körper kannst du dem Gegner den Weg abschneiden.</li>
-        <li><b>Sudden Death:</b> Ab Sekunde 40 schrumpft die Arena. Nach 60 Sekunden gewinnt die längere Schlange.</li>
-      </ul>
-      <h3>Joker</h3>
-      <ul>
-        <li>⚡ <b>Turbo:</b> 3 Sekunden Sprint ohne Längenverlust.</li>
-        <li>👻 <b>Geist:</b> 2 Sekunden durch Körper hindurchfahren (nicht durch die Wand).</li>
-        <li>✂️ <b>Schere:</b> kürzt den Gegner um ein Drittel.</li>
-        <li>🧱 <b>Mauer:</b> Deine Spur bleibt 4 Sekunden als Hindernis für den Gegner stehen.</li>
-        <li>🧲 <b>Magnet:</b> 4 Sekunden lang fliegt Futter in deiner Nähe zu dir.</li>
-        <li>❄️ <b>Eis:</b> Der Gegner wird 2,5 Sekunden langsam und lenkt träge.</li>
-        <li>🛡️ <b>Schild:</b> Fängt den nächsten Zusammenstoß mit einem Körper oder einer Mauer ab (hält bis zu 8 Sekunden). Gegen Wand und Hindernisse hilft er nicht.</li>
-        <li>💣 <b>Bombe:</b> Bleibt liegen und explodiert nach 1,5 Sekunden. Gegner im roten Kreis fliegen raus, dir passiert nichts.</li>
-      </ul>
-      <h3>Arenen</h3>
-      <ul>
-        <li><b>Klassisch:</b> freie runde Arena.</li>
-        <li><b>Säulen:</b> fünf feste Säulen. Säulen sind wie die Wand, auch für Geister.</li>
-        <li><b>Karussell:</b> Blöcke kreisen um die Mitte.</li>
-        <li><b>Portale:</b> Fahr in ein Portal und komm beim gleichfarbigen wieder heraus. In der schrumpfenden Arena schließen sie sich.</li>
-      </ul>
-      <h3>Spielarten</h3>
-      <ul>
-        <li><b>Überleben:</b> Du gegen drei Computer-Würmer, die sich auch gegenseitig jagen.</li>
-        <li><b>Futterjagd:</b> Wer irgendwo anstößt, verliert ein Drittel seiner Länge und ist kurz ein Geist. Nach 45 Sekunden gewinnt der Längere.</li>
-        <li><b>Bosse:</b> Vier Bosse nacheinander: 🦖 Riese (dick und träge), ⚡ Blitz (dünn und schnell), 👯 Zwillinge (zwei auf einmal), 💣 Bomber (legt Bomben hinter sich). Jeder besiegte Boss schaltet den nächsten frei. Du hast zwei Leben. Jeder Crash kostet ein Leben und ein Drittel der Länge. Läuft die Zeit ab, gewinnt der Längere.</li>
-        <li><b>Zwei Spieler:</b> Handy flach zwischen euch legen. Jeder lenkt in seiner Hälfte, Sprint per Doppeltipp oder eigenem ⚡-Knopf.</li>
-      </ul>
-      <h3>Online</h3>
-      <ul>
-        <li>Die Handys verbinden sich direkt miteinander. In manchen Netzen (z. B. Firmen-WLAN) klappt das nicht – dann hilft meist ein anderes WLAN oder mobile Daten.</li>
-        <li>Das Handy des Gastgebers berechnet das Spiel und muss die Seite offen lassen.</li>
-        <li>Wer einlädt, wählt in der Lobby Spielart und Arena: Duell, Futterjagd oder Überleben (ihr beide plus zwei Computer-Würmer).</li>
-        <li>Mit 😀 oben links schickst du deinem Freund ein Emote. Am Ende siehst du eure Bilanz. Gewinnt beim Überleben ein Computer, zählt das nicht für die Bilanz.</li>
-      </ul>
-      <h3>Clips</h3>
-      <ul>
-        <li>Das Spiel nimmt die letzten Sekunden jeder Runde auf. Nach dem Duell kannst du den Clip mit 🎬 speichern oder teilen. Die Aufnahme bleibt auf deinem Handy.</li>
-      </ul>
-    </div>
-    <button class="btn ghost" id="steerBtn">🕹️ Lenkung: Kreis</button>
+    <div class="help" data-i18n-html="help.body"></div>
     <div class="row">
-      <button class="btn ghost small2 fxBtn">🔊 Töne: an</button>
-      <button class="btn ghost small2 musicBtn">🎵 Musik: an</button>
+      <button class="btn ghost small2" id="langBtn"></button>
+      <button class="btn ghost small2" id="steerBtn"></button>
     </div>
     <div class="row">
-      <button class="btn ghost small2" id="vibBtn">📳 Vibration: an</button>
-      <button class="btn ghost small2" id="clipToggle">🎬 Clips: an</button>
+      <button class="btn ghost small2 fxBtn"></button>
+      <button class="btn ghost small2 musicBtn"></button>
     </div>
-    <button class="btn ghost" id="tutAgain">🎓 Übungsrunde starten</button>
-    <button class="btn ghost" id="helpClose">Verstanden</button>
+    <div class="row">
+      <button class="btn ghost small2" id="vibBtn"></button>
+      <button class="btn ghost small2" id="clipToggle"></button>
+    </div>
+    <div class="row">
+      <button class="btn ghost small2" id="tutAgain" data-i18n="set.tut">🎓 Start tutorial</button>
+      <button class="btn small2" id="helpClose" data-i18n="help.close">Got it</button>
+    </div>
   </div>
 </div>
 
@@ -885,6 +842,307 @@ class Match {
 }
 /* SIM-END */
 
+/* TEXTE-START ==================================================================
+   Alle Texte im Spiel, pro Sprache. Englisch ist die Hauptsprache: Fehlt ein Text, wird Englisch genommen.
+   {name} usw. sind Platzhalter. Neue Sprache: eine weitere Spalte mit denselben Schlüsseln anlegen.
+   ============================================================================ */
+const TEXTE = {
+  en: {
+    // feste Texte der Seite
+    "a.quit": "Leave game", "a.pause": "Pause", "a.sprint2": "Sprint player 2", "a.emote": "Send emote",
+    "tut.skip": "Skip ›",
+    "menu.play": "▶ PLAY<small>vs computer · Level {n}</small>", "menu.modes": "🎮 Game modes", "menu.online": "👥 Online",
+    "tile.goals": "Goals {n}/3", "tile.rules": "Rules",
+    "online.title": "Play friends online", "online.host": "📨 Invite a friend", "online.or": "or enter your friend's code",
+    "online.code": "Code", "online.join": "Join", "online.name": "Your name", "online.rivals": "📋 My rivals",
+    "online.note": "Whoever invites picks the mode and arena. Your friend sees your name.",
+    "back": "Back", "done": "Done", "cancel": "Cancel",
+    "rivals.title": "📋 My rivals", "rivals.note": "Tap a name to change it. This only changes the name on your phone.",
+    "lobby.code": "Your game code", "lobby.pick": "Mode and arena (tap to change)", "lobby.share": "📤 Share invite link",
+    "lobby.note": "Your friend opens the link or enters the code under “👥 Online”. The game starts automatically.",
+    "lobby.wait": "Waiting for your friend …", "connecting": "Connecting …",
+    "end.again": "Play again", "end.clip": "🎬 Save clip", "end.menu": "Menu",
+    "pause.title": "⏸ Paused", "pause.resume": "▶ Resume", "pause.quit": "Leave game",
+    "gift.title": "🎁 Your daily gift", "gift.take": "Collect", "gift.day": "Day {n}",
+    "gift.note": "Today: {n} {stars}. Come back every day – day 7 gives you 3 ⭐.", "gift.toast": "🎁 +{n} ⭐ – you now have {total} {stars}",
+    "modes.title": "Game modes",
+    "modes.ueberleben": "🐍 Survival<small>You vs three computer worms. Last worm standing wins.</small>",
+    "modes.futter": "🍎 Food Frenzy<small>45 seconds, lots of food, nobody gets knocked out. The longest worm wins.</small>",
+    "modes.boss": "👑 Bosses<small>Beat four bosses in a row. Each boss you beat unlocks the next one.</small>",
+    "modes.duo": "👫 Two players, one phone<small>The bottom half steers player 1, the top half player 2.</small>",
+    "modes.tour": "🏆 Two-player tournament<small>One phone, three arenas in a row. Win two arenas to take the trophy.</small>",
+    "boss.title": "👑 Bosses · {n}/4 beaten", "boss.note": "You have two lives against every boss. First to win 3 rounds wins.",
+    "boss.locked": "🔒 Beat {name} first", "boss.lockedToast": "🔒 Beat {name} first",
+    "goals.title": "Tasks & achievements", "goals.tabTasks": "⭐ Tasks", "goals.tabRecords": "🏆 Records",
+    "skins.title": "Choose your worm",
+    "help.body": `<h3>How Worm Attack works</h3>
+      <ul>
+        <li><b>Goal:</b> The first to win 3 rounds wins the duel.</li>
+        <li><b>Steering “Joystick”:</b> Put your finger down anywhere and drag – the drag direction is where your worm goes. The circle always appears where you touch and moves along with your finger.</li>
+        <li><b>Steering “Finger”:</b> Your worm heads for the spot you touch. Switch at the bottom of this page.</li>
+        <li><b>Sprint:</b> Hold the ⚡ button, or double-tap the field and keep your finger down (keyboard: space bar). Sprinting is faster but costs length. On a computer you steer with the arrow keys.</li>
+        <li><b>You lose</b> if your head touches the wall, your opponent's body or your own body.</li>
+        <li><b>Head-on:</b> The longer worm wins. Same length = draw.</li>
+        <li><b>Food</b> makes you longer. A longer body lets you cut off your opponent.</li>
+        <li><b>Sudden Death:</b> From second 40 the arena shrinks. After 60 seconds the longer worm wins.</li>
+      </ul>
+      <h3>Power-ups</h3>
+      <ul>
+        <li>⚡ <b>Turbo:</b> 3 seconds of sprint without losing length.</li>
+        <li>👻 <b>Ghost:</b> 2 seconds to drive through bodies (not through the wall).</li>
+        <li>✂️ <b>Scissors:</b> cuts your opponent down by a third.</li>
+        <li>🧱 <b>Wall:</b> Your trail stays as an obstacle for your opponent for 4 seconds.</li>
+        <li>🧲 <b>Magnet:</b> For 4 seconds, nearby food flies to you.</li>
+        <li>❄️ <b>Ice:</b> Your opponent gets slow and sluggish for 2.5 seconds.</li>
+        <li>🛡️ <b>Shield:</b> Blocks your next crash into a body or wall trail (lasts up to 8 seconds). It doesn't help against the arena wall or obstacles.</li>
+        <li>💣 <b>Bomb:</b> Stays put and explodes after 1.5 seconds. Opponents inside the red circle are out – you're safe.</li>
+      </ul>
+      <h3>Arenas</h3>
+      <ul>
+        <li><b>Classic:</b> an open round arena.</li>
+        <li><b>Pillars:</b> five solid pillars. Pillars are like the wall, even for ghosts.</li>
+        <li><b>Carousel:</b> blocks circle around the middle.</li>
+        <li><b>Portals:</b> Drive into a portal and come out of the one with the same color. They close when the arena shrinks.</li>
+      </ul>
+      <h3>Game modes</h3>
+      <ul>
+        <li><b>Survival:</b> You vs three computer worms that also hunt each other.</li>
+        <li><b>Food Frenzy:</b> Hitting anything costs a third of your length and turns you into a ghost for a moment. After 45 seconds the longest worm wins.</li>
+        <li><b>Bosses:</b> Four bosses in a row: 🦖 Giant (thick and sluggish), ⚡ Bolt (thin and fast), 👯 Twins (two at once), 💣 Bomber (drops bombs behind it). Each boss you beat unlocks the next. You have two lives. Every crash costs a life and a third of your length. When time runs out, the longest worm wins.</li>
+        <li><b>Two players:</b> Put the phone flat between you. Each player steers in their half and sprints with a double tap or their own ⚡ button.</li>
+      </ul>
+      <h3>Online</h3>
+      <ul>
+        <li>The phones connect directly. On some networks (e.g. work Wi-Fi) that doesn't work – another Wi-Fi or mobile data usually helps.</li>
+        <li>The host's phone runs the game and has to keep the page open.</li>
+        <li>Whoever invites picks the mode and arena in the lobby: Duel, Food Frenzy, Survival (you two plus two computer worms) or teaming up against a boss.</li>
+        <li>Tap 😀 at the top left to send your friend an emote. After the duel you see your record against each other. If a computer worm wins in Survival, it doesn't count for your record.</li>
+      </ul>
+      <h3>Clips</h3>
+      <ul>
+        <li>The game records the last seconds of every round. After the duel you can save or share the clip with 🎬. The recording stays on your phone.</li>
+      </ul>`,
+    "set.steer.kreis": "🕹️ Steer: Joystick", "set.steer.finger": "👆 Steer: Finger",
+    "set.fx": "{icon} Sounds: {state}", "set.music": "🎵 Music: {state}", "set.vib": "📳 Vibration: {state}", "set.clip": "🎬 Clips: {state}",
+    "set.on": "on", "set.off": "off", "set.lang": "🌐 English", "set.tut": "🎓 Tutorial", "help.close": "Got it",
+    // Wörter mit Einzahl und Mehrzahl
+    "w.star1": "star", "w.starN": "stars", "w.day1": "day", "w.dayN": "days", "w.life1": "life", "w.lifeN": "lives", "w.duel1": "duel", "w.duelN": "duels",
+    // Namen
+    "arena.klassisch": "Classic", "arena.saeulen": "Pillars", "arena.karussell": "Carousel", "arena.portale": "Portals",
+    "power.turbo": "Turbo", "power.ghost": "Ghost", "power.scissors": "Scissors", "power.wall": "Wall", "power.magnet": "Magnet", "power.ice": "Ice", "power.shield": "Shield", "power.bomb": "Bomb",
+    "boss.riese": "Giant", "boss.blitz": "Bolt", "boss.zwillinge": "Twins", "boss.bomber": "Bomber",
+    "boss.riese.text": "Thick, long and a bit sluggish. Three lives.", "boss.blitz.text": "Thin and super fast, turns sharply. Three lives.",
+    "boss.zwillinge.text": "Two bosses at once, two lives each. You have to get both.", "boss.bomber.text": "Drops a bomb behind it every 5 seconds. Three lives.",
+    "skin.minze": "Mint", "skin.bonbon": "Candy", "skin.tiger": "Tiger", "skin.eis": "Ice", "skin.lava": "Lava", "skin.regenbogen": "Rainbow",
+    "skin.zebra": "Zebra", "skin.gold": "Gold", "skin.galaxie": "Galaxy", "skin.feuerwerk": "Fireworks", "skin.ozean": "Ocean", "skin.diamant": "Diamond",
+    "modetitle.ueberleben": "🐍 Survival", "modetitle.futter": "🍎 Food Frenzy", "modetitle.boss": "{icon} Boss: {name}",
+    "netmode.duell": "🎮 Duel", "netmode.futter": "🍎 Food Frenzy", "netmode.ueberleben": "🐍 Survival (+2 CPUs)", "netmode.boss": "👑 Team up vs {name}",
+    // Anzeige im Spielfeld
+    "hud.you": "YOU", "hud.youArrow": "YOU ▼", "hud.team": "TEAM", "hud.p": "PLAYER {n}", "hud.length": "LENGTH", "hud.sd": "SUDDEN DEATH", "hud.cpu": "CPU",
+    "hud.round": "Round {n}", "hud.tour": "🏆 Tournament · Arena {k}/3: {name}",
+    "ban.draw": "Draw", "ban.roundP": "Round to player {n}!", "ban.roundYou": "Round to YOU!", "ban.roundTeam": "Round to your TEAM!", "ban.roundLost": "Round lost",
+    "ban.timeUp": "Time's up – the longer worm wins", "ban.timeUpFood": "Time's up – the longest worm wins",
+    "ban.bossBeaten": "The boss is beaten!", "ban.bossesBeaten": "Both bosses are beaten!", "ban.lastOne": "You're the last worm standing!",
+    "ban.sameLen": "Same length – nobody wins", "ban.bothOut": "Both out at the same time",
+    "who.opp": "Your opponent", "who.boss": "The boss", "who.player": "Player {n}",
+    "why.you.wall": "You hit the wall", "why.you.body": "You crashed into an opponent", "why.you.self": "You crashed into yourself",
+    "why.you.mauer": "You hit the wall power-up", "why.you.head": "You lost the head-on crash", "why.you.bomb": "The bomb got you", "why.you.block": "You hit an obstacle",
+    "why.other.wall": "{name} hit the wall", "why.other.body": "{name} crashed into an opponent", "why.other.self": "{name} crashed into itself",
+    "why.other.mauer": "{name} hit the wall power-up", "why.other.head": "{name} lost the head-on crash", "why.other.bomb": "The bomb got {name}", "why.other.block": "{name} hit an obstacle",
+    "note.away": "⏸ {name} is away", "note.awaySub": "The game continues when they're back", "note.soon": "▶ Continuing in a moment …",
+    "note.back": "{name} is back", "note.waitHost": "Waiting for the host …", "note.lag": "The connection is lagging",
+    // Meldungen
+    "fx.powerFor": "{icon} {name} for {who}!", "fx.you": "you", "fx.aFoe": "an opponent", "fx.foe": "your opponent", "fx.theBoss": "the boss",
+    "fx.shield": "🛡️ Your shield saved you!", "fx.bossHit": "👑 Boss hit! {n} {lives} left", "fx.youHit": "💥 Hit! You have {n} {lives} left",
+    "fx.friendHit": "💥 {name} got hit! {n} {lives} left",
+    "task.food": "Eat 25 food", "task.joker": "Collect 3 power-ups", "task.rounds": "Win 3 rounds", "task.duel": "Win a duel",
+    "task.nosprint": "Win a round without sprinting", "task.len": "Reach length 1.5", "task.survive": "Survive 120 seconds in total",
+    "task.trap": "Make your opponent crash into your body",
+    "ach.sieg1": "First duel win", "ach.sieg10": "Won 10 duels", "ach.futter100": "Ate 100 food", "ach.futter500": "Ate 500 food",
+    "ach.stufe5": "Reached level 5", "ach.stufe10": "Reached level 10", "ach.joker4": "Used all 8 power-ups", "ach.lang": "Reached length 2.0",
+    "ach.online": "Won an online duel", "ach.serie3": "Won 3 duels in a row", "ach.tage7": "Finished a task 7 days in a row",
+    "ach.sauber": "Won 10 rounds without sprinting", "ach.boss": "Beat a boss", "ach.bosse": "Beat all four bosses",
+    "ach.ueberleben": "Won Survival", "ach.futter": "Won Food Frenzy",
+    "goal.taskDone": "⭐ Task done: {text}", "goal.allTasks": "⭐⭐ All daily tasks done! +2 stars", "goal.achDone": "🏅 Achievement: {text} · +{n} ⭐",
+    "goal.today": "Today (1 ⭐ each, all three: +2 ⭐)", "goal.achs": "Achievements", "goal.head": "⭐ {n} {stars}", "goal.streak": " · 🔥 {n} {days} in a row",
+    "profile.level": "🏅 Level {n}",
+    "rec.len": "Longest worm", "rec.food": "Most food in one round", "rec.alive": "Longest survival (one round)", "rec.streak": "Longest win streak",
+    "rec.duel": "Fastest duel win vs computer", "rec.futter": "Best Food Frenzy (final length)", "rec.boss": "Fastest win vs {name}",
+    "rec.new": "🏆 New record: {text} – {v}", "rec.head": "Your best on this phone", "rec.on": "on {date}",
+    "clip.making": "🎬 Making clip …", "clip.saved": "Clip saved",
+    "tut.0": "👆 Put your finger on the field and drag in a direction – that's how you steer your worm.",
+    "tut.1": "✨ Eat 3 glowing dots. Each one makes you longer.",
+    "tut.2": "🎁 Drive through the power-up! Power-ups give you special powers.",
+    "tut.3": "🎉 Great! Now your first duel: don't hit the wall or your opponent!",
+    "rival.default": "Friend", "rival.greet": "Record vs {name}: {w} : {l}", "rival.none": "No rivals yet. Invite a friend under “Online”!",
+    "rival.duels": "{n} {duels}", "rival.draws": "{n}× draw", "rival.winStreak": "🔥 {n} wins in a row", "rival.loseStreak": "{n} losses in a row",
+    "rival.last": "last played {date}",
+    "opp.cpu": "CPU · Lv. {n}", "opp.beginner": "CPU · Beginner", "opp.three": "3 CPUs",
+    "net.left": "Your friend left the game.", "net.lost": "Connection lost.",
+    "net.noBroker": "Can't reach the connection service. Check your internet and try again.", "net.fail": "Can't connect ({type}).",
+    "join.digits": "Please enter the 4-digit code.", "join.timeout": "Couldn't connect. Try another Wi-Fi or mobile data.",
+    "join.notFound": "No open game with code {code}.", "join.fail": "Can't connect. Check your internet and try again.",
+    "end.score": "Final score {s}", "end.bestFoe": "{a} : {b} (best opponent)", "end.levelUp": " · Level {n} unlocked", "end.newSkin": " · New worm design: {name}",
+    "end.nextLevel": "Next: Level {n}", "end.retry": "Try again", "end.newBoss": " · New boss unlocked: {name}", "end.next": "Next: {name}", "end.rematch": "Rematch",
+    "end.coopWin": "You beat the boss together! 🤝", "end.coopLose": "The boss was stronger this time – try again together!",
+    "end.cpuWon": "A computer worm won – it doesn't count for your record.",
+    "end.bossBeaten": "{name} beaten! 👑", "end.won": "Duel won! 🏆", "end.pWins": "Player {n} wins! 🏆", "end.bossStronger": "The boss was stronger", "end.lost": "Duel lost",
+    "tour.score": "Tournament {a} : {b}", "tour.draw": "Tournament drawn", "tour.win": "Player {n} wins the tournament! 🏆",
+    "tour.last": "last arena: {name} {a} : {b}", "tour.new": "New tournament", "tour.arenaDraw": "{name}: draw", "tour.arenaWin": "{name}: Player {n} wins!",
+    "tour.nextArena": "Next arena: {name}",
+    "skin.fromLevel": "🔒 level {n}", "skin.unlocked": "{name} unlocked! You have {n} ⭐ left.",
+    "skin.tapAgain": "Tap again: unlock {name} for {cost} ⭐ (you have {n} ⭐).",
+    "skin.cost": "{name} costs {cost} ⭐, you have {n}. Earn stars with tasks and achievements.",
+    "skin.level": "{name} unlocks at level {lv}. You keep playing as {cur}.",
+    "quit.confirm": "Really leave the game?", "rematch.asked": "Rematch requested …", "share.text": "Worm Attack against me? Code {code}", "link.copied": "Link copied",
+  },
+  de: {
+    "a.quit": "Spiel verlassen", "a.pause": "Pause", "a.sprint2": "Sprint Spieler 2", "a.emote": "Emote senden",
+    "tut.skip": "Überspringen ›",
+    "menu.play": "▶ SPIELEN<small>gegen Computer · Stufe {n}</small>", "menu.modes": "🎮 Spielarten", "menu.online": "👥 Online",
+    "tile.goals": "Ziele {n}/3", "tile.rules": "Regeln",
+    "online.title": "Online gegen Freunde", "online.host": "📨 Freund einladen", "online.or": "oder Code von deinem Freund eingeben",
+    "online.code": "Code", "online.join": "Beitreten", "online.name": "Dein Name", "online.rivals": "📋 Meine Gegner",
+    "online.note": "Spielart und Arena wählt, wer einlädt. Dein Name wird deinem Freund angezeigt.",
+    "back": "Zurück", "done": "Fertig", "cancel": "Abbrechen",
+    "rivals.title": "📋 Meine Gegner", "rivals.note": "Tippe auf einen Namen, um ihn zu ändern. Das ändert nur, wie er bei dir heißt.",
+    "lobby.code": "Dein Spiel-Code", "lobby.pick": "Spielart und Arena (tippen zum Ändern)", "lobby.share": "📤 Einladungslink teilen",
+    "lobby.note": "Dein Freund öffnet den Link oder gibt den Code unter „👥 Online“ ein. Das Spiel startet dann automatisch.",
+    "lobby.wait": "Warte auf deinen Freund …", "connecting": "Verbinde …",
+    "end.again": "Nochmal", "end.clip": "🎬 Clip speichern", "end.menu": "Menü",
+    "pause.title": "⏸ Pause", "pause.resume": "▶ Weiter", "pause.quit": "Spiel verlassen",
+    "gift.title": "🎁 Dein tägliches Geschenk", "gift.take": "Abholen", "gift.day": "Tag {n}",
+    "gift.note": "Heute: {n} {stars}. Komm jeden Tag wieder – am 7. Tag gibt es 3 ⭐.", "gift.toast": "🎁 +{n} ⭐ – du hast jetzt {total} {stars}",
+    "modes.title": "Spielarten",
+    "modes.ueberleben": "🐍 Überleben<small>Du gegen drei Computer-Würmer. Wer zuletzt übrig ist, gewinnt.</small>",
+    "modes.futter": "🍎 Futterjagd<small>45 Sekunden, viel Futter, niemand fliegt raus. Am Ende gewinnt der Längere.</small>",
+    "modes.boss": "👑 Bosse<small>Vier Bosse nacheinander besiegen. Jeder besiegte Boss schaltet den nächsten frei.</small>",
+    "modes.duo": "👫 Zwei Spieler, ein Handy<small>Untere Hälfte lenkt Spieler 1, obere Hälfte Spieler 2.</small>",
+    "modes.tour": "🏆 Turnier zu zweit<small>Ein Handy, drei Arenen nacheinander. Wer zuerst zwei Arenen gewinnt, holt den Pokal.</small>",
+    "boss.title": "👑 Bosse · {n}/4 besiegt", "boss.note": "Gegen jeden Boss hast du zwei Leben. Wer zuerst 3 Runden gewinnt, gewinnt.",
+    "boss.locked": "🔒 Besiege zuerst: {name}", "boss.lockedToast": "🔒 Erst {name} besiegen",
+    "goals.title": "Aufgaben & Erfolge", "goals.tabTasks": "⭐ Aufgaben", "goals.tabRecords": "🏆 Rekorde",
+    "skins.title": "Wurm wählen",
+    "help.body": `<h3>So funktioniert Worm Attack</h3>
+      <ul>
+        <li><b>Ziel:</b> Wer zuerst 3 Runden gewinnt, gewinnt das Duell.</li>
+        <li><b>Lenkung „Kreis“:</b> Finger irgendwo aufsetzen und ziehen – die Zugrichtung ist die Fahrtrichtung. Der Kreis erscheint immer dort, wo du gerade hingreifst, und wandert mit.</li>
+        <li><b>Lenkung „Zum Finger“:</b> Der Wurm fährt auf die Stelle zu, die du berührst. Umschalten unten auf dieser Seite.</li>
+        <li><b>Sprint:</b> ⚡-Knopf halten oder auf dem Spielfeld doppelt tippen und den Finger liegen lassen (Computer: Leertaste). Macht schneller, kostet aber Länge. Am Computer lenkst du mit den Pfeiltasten.</li>
+        <li><b>Verloren</b> hat, wer mit dem Kopf die Wand, den Körper des Gegners oder sich selbst berührt.</li>
+        <li><b>Kopf an Kopf:</b> Die längere Schlange gewinnt. Gleich lang = unentschieden.</li>
+        <li><b>Futter</b> macht länger. Mit mehr Körper kannst du dem Gegner den Weg abschneiden.</li>
+        <li><b>Sudden Death:</b> Ab Sekunde 40 schrumpft die Arena. Nach 60 Sekunden gewinnt die längere Schlange.</li>
+      </ul>
+      <h3>Joker</h3>
+      <ul>
+        <li>⚡ <b>Turbo:</b> 3 Sekunden Sprint ohne Längenverlust.</li>
+        <li>👻 <b>Geist:</b> 2 Sekunden durch Körper hindurchfahren (nicht durch die Wand).</li>
+        <li>✂️ <b>Schere:</b> kürzt den Gegner um ein Drittel.</li>
+        <li>🧱 <b>Mauer:</b> Deine Spur bleibt 4 Sekunden als Hindernis für den Gegner stehen.</li>
+        <li>🧲 <b>Magnet:</b> 4 Sekunden lang fliegt Futter in deiner Nähe zu dir.</li>
+        <li>❄️ <b>Eis:</b> Der Gegner wird 2,5 Sekunden langsam und lenkt träge.</li>
+        <li>🛡️ <b>Schild:</b> Fängt den nächsten Zusammenstoß mit einem Körper oder einer Mauer ab (hält bis zu 8 Sekunden). Gegen Wand und Hindernisse hilft er nicht.</li>
+        <li>💣 <b>Bombe:</b> Bleibt liegen und explodiert nach 1,5 Sekunden. Gegner im roten Kreis fliegen raus, dir passiert nichts.</li>
+      </ul>
+      <h3>Arenen</h3>
+      <ul>
+        <li><b>Klassisch:</b> freie runde Arena.</li>
+        <li><b>Säulen:</b> fünf feste Säulen. Säulen sind wie die Wand, auch für Geister.</li>
+        <li><b>Karussell:</b> Blöcke kreisen um die Mitte.</li>
+        <li><b>Portale:</b> Fahr in ein Portal und komm beim gleichfarbigen wieder heraus. In der schrumpfenden Arena schließen sie sich.</li>
+      </ul>
+      <h3>Spielarten</h3>
+      <ul>
+        <li><b>Überleben:</b> Du gegen drei Computer-Würmer, die sich auch gegenseitig jagen.</li>
+        <li><b>Futterjagd:</b> Wer irgendwo anstößt, verliert ein Drittel seiner Länge und ist kurz ein Geist. Nach 45 Sekunden gewinnt der Längere.</li>
+        <li><b>Bosse:</b> Vier Bosse nacheinander: 🦖 Riese (dick und träge), ⚡ Blitz (dünn und schnell), 👯 Zwillinge (zwei auf einmal), 💣 Bomber (legt Bomben hinter sich). Jeder besiegte Boss schaltet den nächsten frei. Du hast zwei Leben. Jeder Crash kostet ein Leben und ein Drittel der Länge. Läuft die Zeit ab, gewinnt der Längere.</li>
+        <li><b>Zwei Spieler:</b> Handy flach zwischen euch legen. Jeder lenkt in seiner Hälfte, Sprint per Doppeltipp oder eigenem ⚡-Knopf.</li>
+      </ul>
+      <h3>Online</h3>
+      <ul>
+        <li>Die Handys verbinden sich direkt miteinander. In manchen Netzen (z. B. Firmen-WLAN) klappt das nicht – dann hilft meist ein anderes WLAN oder mobile Daten.</li>
+        <li>Das Handy des Gastgebers berechnet das Spiel und muss die Seite offen lassen.</li>
+        <li>Wer einlädt, wählt in der Lobby Spielart und Arena: Duell, Futterjagd, Überleben (ihr beide plus zwei Computer-Würmer) oder zu zweit gegen einen Boss.</li>
+        <li>Mit 😀 oben links schickst du deinem Freund ein Emote. Am Ende siehst du eure Bilanz. Gewinnt beim Überleben ein Computer, zählt das nicht für die Bilanz.</li>
+      </ul>
+      <h3>Clips</h3>
+      <ul>
+        <li>Das Spiel nimmt die letzten Sekunden jeder Runde auf. Nach dem Duell kannst du den Clip mit 🎬 speichern oder teilen. Die Aufnahme bleibt auf deinem Handy.</li>
+      </ul>`,
+    "set.steer.kreis": "🕹️ Lenkung: Kreis", "set.steer.finger": "👆 Lenkung: Zum Finger",
+    "set.fx": "{icon} Töne: {state}", "set.music": "🎵 Musik: {state}", "set.vib": "📳 Vibration: {state}", "set.clip": "🎬 Clips: {state}",
+    "set.on": "an", "set.off": "aus", "set.lang": "🌐 Deutsch", "set.tut": "🎓 Übungsrunde", "help.close": "Verstanden",
+    "w.star1": "Stern", "w.starN": "Sterne", "w.day1": "Tag", "w.dayN": "Tage", "w.life1": "Leben", "w.lifeN": "Leben", "w.duel1": "Duell", "w.duelN": "Duelle",
+    "arena.klassisch": "Klassisch", "arena.saeulen": "Säulen", "arena.karussell": "Karussell", "arena.portale": "Portale",
+    "power.turbo": "Turbo", "power.ghost": "Geist", "power.scissors": "Schere", "power.wall": "Mauer", "power.magnet": "Magnet", "power.ice": "Eis", "power.shield": "Schild", "power.bomb": "Bombe",
+    "boss.riese": "Riese", "boss.blitz": "Blitz", "boss.zwillinge": "Zwillinge", "boss.bomber": "Bomber",
+    "boss.riese.text": "Dick, lang und etwas träge. Drei Leben.", "boss.blitz.text": "Dünn und sehr schnell, lenkt flink. Drei Leben.",
+    "boss.zwillinge.text": "Zwei Bosse auf einmal, je zwei Leben. Du musst beide erwischen.", "boss.bomber.text": "Legt alle 5 Sekunden eine Bombe hinter sich. Drei Leben.",
+    "skin.minze": "Minze", "skin.bonbon": "Bonbon", "skin.tiger": "Tiger", "skin.eis": "Eis", "skin.lava": "Lava", "skin.regenbogen": "Regenbogen",
+    "skin.zebra": "Zebra", "skin.gold": "Gold", "skin.galaxie": "Galaxie", "skin.feuerwerk": "Feuerwerk", "skin.ozean": "Ozean", "skin.diamant": "Diamant",
+    "modetitle.ueberleben": "🐍 Überleben", "modetitle.futter": "🍎 Futterjagd", "modetitle.boss": "{icon} Boss: {name}",
+    "netmode.duell": "🎮 Duell", "netmode.futter": "🍎 Futterjagd", "netmode.ueberleben": "🐍 Überleben (+2 Computer)", "netmode.boss": "👑 Zu zweit gegen {name}",
+    "hud.you": "DU", "hud.youArrow": "DU ▼", "hud.team": "IHR", "hud.p": "SPIELER {n}", "hud.length": "LÄNGE", "hud.sd": "SUDDEN DEATH", "hud.cpu": "CPU",
+    "hud.round": "Runde {n}", "hud.tour": "🏆 Turnier · Arena {k}/3: {name}",
+    "ban.draw": "Unentschieden", "ban.roundP": "Runde für Spieler {n}!", "ban.roundYou": "Runde für DICH!", "ban.roundTeam": "Runde für EUCH!", "ban.roundLost": "Runde verloren",
+    "ban.timeUp": "Zeit um – die längere Schlange gewinnt", "ban.timeUpFood": "Zeit um – der Längere gewinnt",
+    "ban.bossBeaten": "Der Boss ist besiegt!", "ban.bossesBeaten": "Beide Bosse sind besiegt!", "ban.lastOne": "Du bist als Letzter übrig!",
+    "ban.sameLen": "Gleich lang – niemand gewinnt", "ban.bothOut": "Beide gleichzeitig raus",
+    "who.opp": "Gegner", "who.boss": "Der Boss", "who.player": "Spieler {n}",
+    "why.you.wall": "Du bist in die Wand gefahren", "why.you.body": "Du bist in einen Gegner gefahren", "why.you.self": "Du bist in dich selbst gefahren",
+    "why.you.mauer": "Du bist in die Mauer gefahren", "why.you.head": "Du hast Kopf an Kopf verloren", "why.you.bomb": "Du bist von der Bombe erwischt worden", "why.you.block": "Du bist gegen ein Hindernis gefahren",
+    "why.other.wall": "{name} ist in die Wand gefahren", "why.other.body": "{name} ist in einen Gegner gefahren", "why.other.self": "{name} ist in sich selbst gefahren",
+    "why.other.mauer": "{name} ist in die Mauer gefahren", "why.other.head": "{name} hat Kopf an Kopf verloren", "why.other.bomb": "{name} ist von der Bombe erwischt worden", "why.other.block": "{name} ist gegen ein Hindernis gefahren",
+    "note.away": "⏸ {name} ist kurz weg", "note.awaySub": "Das Spiel geht weiter, sobald er zurück ist", "note.soon": "▶ Gleich geht's weiter …",
+    "note.back": "{name} ist zurück", "note.waitHost": "Warte auf Gastgeber …", "note.lag": "Die Verbindung hakt gerade",
+    "fx.powerFor": "{icon} {name} für {who}!", "fx.you": "dich", "fx.aFoe": "einen Gegner", "fx.foe": "den Gegner", "fx.theBoss": "den Boss",
+    "fx.shield": "🛡️ Dein Schild hat dich gerettet!", "fx.bossHit": "👑 Boss getroffen! Noch {n} {lives}", "fx.youHit": "💥 Getroffen! Du hast noch {n} {lives}",
+    "fx.friendHit": "💥 {name} getroffen! Noch {n} {lives}",
+    "task.food": "Friss 25 Futter", "task.joker": "Sammle 3 Joker", "task.rounds": "Gewinne 3 Runden", "task.duel": "Gewinne ein Duell",
+    "task.nosprint": "Gewinne eine Runde ohne Sprint", "task.len": "Erreiche Länge 1,5", "task.survive": "Überlebe insgesamt 120 Sekunden",
+    "task.trap": "Lass den Gegner in deinen Körper fahren",
+    "ach.sieg1": "Erster Duell-Sieg", "ach.sieg10": "10 Duelle gewonnen", "ach.futter100": "100 Futter gefressen", "ach.futter500": "500 Futter gefressen",
+    "ach.stufe5": "Stufe 5 erreicht", "ach.stufe10": "Stufe 10 erreicht", "ach.joker4": "Jeden der 8 Joker einmal benutzt", "ach.lang": "Länge 2,0 erreicht",
+    "ach.online": "Online-Duell gewonnen", "ach.serie3": "3 Duelle in Folge gewonnen", "ach.tage7": "7 Tage in Folge eine Aufgabe geschafft",
+    "ach.sauber": "10 Runden ohne Sprint gewonnen", "ach.boss": "Einen Boss besiegt", "ach.bosse": "Alle vier Bosse besiegt",
+    "ach.ueberleben": "Überleben gewonnen", "ach.futter": "Futterjagd gewonnen",
+    "goal.taskDone": "⭐ Aufgabe geschafft: {text}", "goal.allTasks": "⭐⭐ Alle Tagesaufgaben geschafft! +2 Sterne", "goal.achDone": "🏅 Erfolg: {text} · +{n} ⭐",
+    "goal.today": "Heute (je 1 ⭐, alle drei: +2 ⭐)", "goal.achs": "Erfolge", "goal.head": "⭐ {n} {stars}", "goal.streak": " · 🔥 {n} {days} in Folge",
+    "profile.level": "🏅 Stufe {n}",
+    "rec.len": "Längster Wurm", "rec.food": "Meiste Futter in einer Runde", "rec.alive": "Am längsten überlebt (eine Runde)", "rec.streak": "Längste Sieges-Serie",
+    "rec.duel": "Schnellster Duell-Sieg gegen Computer", "rec.futter": "Beste Futterjagd (Länge am Ende)", "rec.boss": "Schnellster Sieg gegen {name}",
+    "rec.new": "🏆 Neuer Rekord: {text} – {v}", "rec.head": "Deine Bestwerte auf diesem Handy", "rec.on": "am {date}",
+    "clip.making": "🎬 Clip wird erstellt …", "clip.saved": "Clip gespeichert",
+    "tut.0": "👆 Finger aufs Spielfeld legen und in eine Richtung ziehen – so lenkst du deinen Wurm.",
+    "tut.1": "✨ Friss 3 leuchtende Punkte. Jeder macht dich länger.",
+    "tut.2": "🎁 Fahr durch den Joker! Joker geben dir besondere Kräfte.",
+    "tut.3": "🎉 Super! Jetzt dein erstes Duell: Fahr nicht gegen die Wand oder den Gegner!",
+    "rival.default": "Freund", "rival.greet": "Bilanz gegen {name}: {w} : {l}", "rival.none": "Noch keine Gegner. Lade einen Freund unter „Online“ ein!",
+    "rival.duels": "{n} {duels}", "rival.draws": "{n}× unentschieden", "rival.winStreak": "🔥 {n} Siege in Folge", "rival.loseStreak": "{n} Niederlagen in Folge",
+    "rival.last": "zuletzt {date}",
+    "opp.cpu": "Computer · St. {n}", "opp.beginner": "Computer · Anfänger", "opp.three": "3 Computer",
+    "net.left": "Dein Freund hat das Spiel verlassen.", "net.lost": "Verbindung getrennt.",
+    "net.noBroker": "Keine Verbindung zum Vermittlungsdienst. Internet prüfen und nochmal versuchen.", "net.fail": "Verbindung nicht möglich ({type}).",
+    "join.digits": "Bitte den 4-stelligen Code eingeben.", "join.timeout": "Keine Verbindung zustande gekommen. Anderes WLAN oder mobile Daten probieren.",
+    "join.notFound": "Kein offenes Spiel mit Code {code} gefunden.", "join.fail": "Verbindung nicht möglich. Internet prüfen und nochmal versuchen.",
+    "end.score": "Endstand {s}", "end.bestFoe": "{a} : {b} (bester Gegner)", "end.levelUp": " · Stufe {n} freigeschaltet", "end.newSkin": " · Neues Wurm-Design: {name}",
+    "end.nextLevel": "Weiter: Stufe {n}", "end.retry": "Nochmal versuchen", "end.newBoss": " · Neuer Boss freigeschaltet: {name}", "end.next": "Weiter: {name}", "end.rematch": "Revanche",
+    "end.coopWin": "Ihr habt den Boss gemeinsam besiegt! 🤝", "end.coopLose": "Der Boss war diesmal stärker – nochmal zusammen!",
+    "end.cpuWon": "Ein Computer-Wurm hat gewonnen – zählt nicht für eure Bilanz.",
+    "end.bossBeaten": "{name} besiegt! 👑", "end.won": "Duell gewonnen! 🏆", "end.pWins": "Spieler {n} gewinnt! 🏆", "end.bossStronger": "Der Boss war stärker", "end.lost": "Duell verloren",
+    "tour.score": "Turnier {a} : {b}", "tour.draw": "Turnier unentschieden", "tour.win": "Spieler {n} gewinnt das Turnier! 🏆",
+    "tour.last": "letzte Arena: {name} {a} : {b}", "tour.new": "Neues Turnier", "tour.arenaDraw": "{name}: unentschieden", "tour.arenaWin": "{name}: Spieler {n} gewinnt!",
+    "tour.nextArena": "Nächste Arena: {name}",
+    "skin.fromLevel": "🔒 ab Stufe {n}", "skin.unlocked": "{name} freigeschaltet! Du hast noch {n} ⭐.",
+    "skin.tapAgain": "Nochmal tippen: {name} für {cost} ⭐ freischalten (du hast {n} ⭐).",
+    "skin.cost": "{name} kostet {cost} ⭐, du hast {n}. Sterne gibt es für Aufgaben und Erfolge.",
+    "skin.level": "{name} gibt es ab Stufe {lv}. Du spielst weiter mit {cur}.",
+    "quit.confirm": "Spiel wirklich verlassen?", "rematch.asked": "Revanche angefragt …", "share.text": "Worm Attack gegen mich? Code {code}", "link.copied": "Link kopiert",
+  },
+};
+/* TEXTE-END */
+
 /* ================================================================
    Speicher, Sound
    ================================================================ */
@@ -893,12 +1151,40 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem("sd_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("sd_" + k, JSON.stringify(v)); } catch {} },
 };
+/* Sprache: gespeichert (sd_lang), sonst nach der Sprache des Handys – Deutsch bei deutschem Handy, sonst Englisch */
+const LANGS = Object.keys(TEXTE);
+let lang = (() => {
+  const saved = store.get("lang", ""); if (LANGS.includes(saved)) return saved;
+  const sys = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+  return LANGS.find(l => sys.startsWith(l)) || "en";
+})();
+const i18nMissing = new Set();                                    // fehlende Texte (für den Test)
+/** Text in der aktuellen Sprache, {platzhalter} werden ersetzt; fehlt er, gilt Englisch */
+function txt(key, vals) {
+  let s = TEXTE[lang] && TEXTE[lang][key];
+  if (s == null) { i18nMissing.add(`${lang}:${key}`); s = TEXTE.en[key]; }
+  if (s == null) { i18nMissing.add(`en:${key}`); return key; }
+  return vals ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m)) : s;
+}
+const plural = (n, one, many) => txt(n === 1 ? one : many);
+const fmtNum = (v, d) => { const s = v.toFixed(d); return lang === "de" ? s.replace(".", ",") : s; };
+const fmtDate = d => (d instanceof Date ? d : new Date(d)).toLocaleDateString(lang === "de" ? "de-DE" : "en-US");
+/** Feste Texte der Seite neu füllen und alle Knöpfe mit wechselndem Text auffrischen */
+function applyLang() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = txt(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-html]")) el.innerHTML = txt(el.dataset.i18nHtml);
+  for (const el of document.querySelectorAll("[data-i18n-ph]")) el.placeholder = txt(el.dataset.i18nPh);
+  for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", txt(el.dataset.i18nAria));
+  for (const f of langRefresh) try { f(); } catch {}
+}
+const langRefresh = [];                                           // Auffrisch-Funktionen, die beim Sprachwechsel laufen
 const state = { level: store.get("level", 1), wins: store.get("wins", 0), steer: store.get("steer", "kreis") === "finger" ? "finger" : "kreis", skin: store.get("skin", "minze"), vib: store.get("vib", true) !== false,
   arena: store.get("arena", "klassisch"), clip: store.get("clip", true) !== false, netmode: store.get("netmode", "duell") };
 if (!/^(duell|futter|ueberleben|boss:(riese|blitz|zwillinge|bomber))$/.test(state.netmode)) state.netmode = "duell";
 if (!Object.prototype.hasOwnProperty.call(ARENAS, state.arena)) state.arena = "klassisch";
 const save = () => { store.set("name", state.name); store.set("level", state.level); store.set("wins", state.wins); store.set("steer", state.steer); store.set("skin", state.skin); store.set("vib", state.vib); store.set("arena", state.arena); store.set("clip", state.clip); store.set("netmode", state.netmode); };
-const ARENA_NAME = { klassisch: "Klassisch", saeulen: "Säulen", karussell: "Karussell", portale: "Portale" };
+const arenaName = a => txt("arena." + a);
 
 const audio = { ctx: null, master: null, music: null };
 const snd = Object.assign({ fx: true, music: true }, store.get("sound", {}) || {});   // Schalter für Töne und Musik (sd_sound)
@@ -949,8 +1235,9 @@ function musicTick() {
 setInterval(musicTick, 90);
 addEventListener("pointerdown", () => initAudio(), { capture: true });     // Töne dürfen erst nach dem ersten Tippen starten
 function refreshSoundBtns() {
-  for (const b of document.querySelectorAll(".fxBtn")) b.textContent = `${snd.fx ? "🔊" : "🔇"} Töne: ${snd.fx ? "an" : "aus"}`;
-  for (const b of document.querySelectorAll(".musicBtn")) b.textContent = `🎵 Musik: ${snd.music ? "an" : "aus"}`;
+  const st = on => txt(on ? "set.on" : "set.off");
+  for (const b of document.querySelectorAll(".fxBtn")) b.textContent = txt("set.fx", { icon: snd.fx ? "🔊" : "🔇", state: st(snd.fx) });
+  for (const b of document.querySelectorAll(".musicBtn")) b.textContent = txt("set.music", { state: st(snd.music) });
 }
 
 /* ================================================================
@@ -965,21 +1252,22 @@ const mix = (a, b, t) => { const pa = [1, 3, 5].map(k => parseInt(a.slice(k, k +
   return "#" + pa.map((v, k) => Math.round(v + (pb[k] - v) * t).toString(16).padStart(2, "0")).join(""); };
 const ramp = (stops, n) => { const out = []; for (let k = 0; k < n; k++) { const f = (k / n) * stops.length, a = Math.floor(f) % stops.length; out.push(mix(stops[a], stops[(a + 1) % stops.length], f - Math.floor(f))); } return out; };
 const SKINS = [
-  { id: "minze",  name: "Minze",      unlock: 1, main: "#2ee6d6", pal: ["#2ee6d6", "#2ee6d6", "#2ee6d6", "#14a89c", "#14a89c"] },
-  { id: "bonbon", name: "Bonbon",     unlock: 1, main: "#ff5a8a", pal: ["#ff5a8a"], dot: "#ffe1ea" },
-  { id: "tiger",  name: "Tiger",      unlock: 1, main: "#ffa62b", pal: ["#ffa62b", "#ffa62b", "#ffa62b", "#3b2412"] },
-  { id: "eis",    name: "Eis",        unlock: 3, main: "#8fd3ff", pal: ramp(["#f2fbff", "#8fd3ff", "#3f8fe0", "#8fd3ff"], 16) },
-  { id: "lava",   name: "Lava",       unlock: 5, main: "#ff6a2b", pal: ramp(["#ffe04a", "#ff8a1f", "#d81f26", "#ff8a1f"], 16) },
-  { id: "regenbogen", name: "Regenbogen", unlock: 8, main: "#b06bff", pal: ramp(["#ff4d5e", "#ffae3d", "#ffe94a", "#3ddc5a", "#3fb2ff", "#b06bff"], 24) },
+  { id: "minze", unlock: 1, main: "#2ee6d6", pal: ["#2ee6d6", "#2ee6d6", "#2ee6d6", "#14a89c", "#14a89c"] },
+  { id: "bonbon", unlock: 1, main: "#ff5a8a", pal: ["#ff5a8a"], dot: "#ffe1ea" },
+  { id: "tiger", unlock: 1, main: "#ffa62b", pal: ["#ffa62b", "#ffa62b", "#ffa62b", "#3b2412"] },
+  { id: "eis", unlock: 3, main: "#8fd3ff", pal: ramp(["#f2fbff", "#8fd3ff", "#3f8fe0", "#8fd3ff"], 16) },
+  { id: "lava", unlock: 5, main: "#ff6a2b", pal: ramp(["#ffe04a", "#ff8a1f", "#d81f26", "#ff8a1f"], 16) },
+  { id: "regenbogen", unlock: 8, main: "#b06bff", pal: ramp(["#ff4d5e", "#ffae3d", "#ffe94a", "#3ddc5a", "#3fb2ff", "#b06bff"], 24) },
   // nur für Sterne aus Aufgaben und Erfolgen
-  { id: "zebra",   name: "Zebra",   unlock: 1, stars: 5,  main: "#f1f1f4", pal: ["#f4f4f6", "#f4f4f6", "#23252e", "#23252e"] },
-  { id: "gold",    name: "Gold",    unlock: 1, stars: 12, main: "#ffd34d", pal: ramp(["#fff3a8", "#ffd34d", "#c98a12", "#ffd34d"], 12) },
-  { id: "galaxie", name: "Galaxie", unlock: 1, stars: 25, main: "#7a5cff", pal: ramp(["#241a7a", "#7a5cff", "#ff5ac8", "#36e7ff"], 20), dot: "#ffffff" },
-  { id: "feuerwerk", name: "Feuerwerk", unlock: 1, stars: 15, main: "#ff4d8d", pal: ramp(["#ff4d8d", "#ffd34d", "#4dd2ff", "#9dff8a"], 8), dot: "#ffffff" },
-  { id: "ozean",   name: "Ozean",   unlock: 1, stars: 20, main: "#1fa2ff", pal: ramp(["#0b3d91", "#1fa2ff", "#7ff0ff", "#1fa2ff"], 18) },
-  { id: "diamant", name: "Diamant", unlock: 1, stars: 35, main: "#d8f6ff", pal: ramp(["#ffffff", "#bdefff", "#8fd3ff", "#e9d8ff"], 10), dot: "#ffffff" },
+  { id: "zebra", unlock: 1, stars: 5,  main: "#f1f1f4", pal: ["#f4f4f6", "#f4f4f6", "#23252e", "#23252e"] },
+  { id: "gold", unlock: 1, stars: 12, main: "#ffd34d", pal: ramp(["#fff3a8", "#ffd34d", "#c98a12", "#ffd34d"], 12) },
+  { id: "galaxie", unlock: 1, stars: 25, main: "#7a5cff", pal: ramp(["#241a7a", "#7a5cff", "#ff5ac8", "#36e7ff"], 20), dot: "#ffffff" },
+  { id: "feuerwerk", unlock: 1, stars: 15, main: "#ff4d8d", pal: ramp(["#ff4d8d", "#ffd34d", "#4dd2ff", "#9dff8a"], 8), dot: "#ffffff" },
+  { id: "ozean", unlock: 1, stars: 20, main: "#1fa2ff", pal: ramp(["#0b3d91", "#1fa2ff", "#7ff0ff", "#1fa2ff"], 18) },
+  { id: "diamant", unlock: 1, stars: 35, main: "#d8f6ff", pal: ramp(["#ffffff", "#bdefff", "#8fd3ff", "#e9d8ff"], 10), dot: "#ffffff" },
 ];
 const skinById = id => SKINS.find(k => k.id === id) || SKINS[0];
+const skinName = k => (k.names ? k.names[lang] || k.names.en : txt("skin." + k.id));
 
 /* Bild-Designs aus dem Ordner skins/ (siehe skins/ANLEITUNG.md). Jedes Bild wird einmal auf einen kleinen Stempel verkleinert. */
 function stamp(img, size) {
@@ -1008,7 +1296,8 @@ async function loadImageSkins() {
   for (const e of list.slice(0, 40)) {
     if (!e || typeof e.ordner !== "string" || !/^[a-z0-9_-]{1,30}$/i.test(e.ordner) || SKINS.some(k => k.id === e.ordner)) continue;
     const main = typeof e.farbe === "string" && /^#[0-9a-f]{6}$/i.test(e.farbe) ? e.farbe.toLowerCase() : "#9aa0b4";
-    const skin = { id: e.ordner, name: String(e.name || e.ordner).slice(0, 18), unlock: Math.max(1, Math.floor(+e.stufe) || 1), main, pal: [main], img: null, side: e.seitlich === true };
+    const nm = String(e.name || e.ordner).slice(0, 18);                        // Name je Sprache: "name" (Deutsch), "name_en" (Englisch)
+    const skin = { id: e.ordner, names: { de: nm, en: typeof e.name_en === "string" && e.name_en.trim() ? e.name_en.slice(0, 18) : nm }, unlock: Math.max(1, Math.floor(+e.stufe) || 1), main, pal: [main], img: null, side: e.seitlich === true };
     if (Math.floor(+e.sterne) > 0) skin.stars = Math.floor(+e.sterne);
     SKINS.push(skin);
     const dir = `skins/${e.ordner}/`;
@@ -1049,19 +1338,20 @@ function disc(color) {
   return c;
 }
 const POWER_ICON = { turbo: "⚡", ghost: "👻", scissors: "✂️", wall: "🧱", magnet: "🧲", ice: "❄️", shield: "🛡️", bomb: "💣" };
-const POWER_NAME = { turbo: "Turbo", ghost: "Geist", scissors: "Schere", wall: "Mauer", magnet: "Magnet", ice: "Eis", shield: "Schild", bomb: "Bombe" };
-const WHY = { wall: "in die Wand gefahren", body: "in einen Gegner gefahren", self: "in sich selbst gefahren", mauer: "in die Mauer gefahren", head: "Kopf an Kopf verloren",
-  bomb: "von der Bombe erwischt worden", block: "gegen ein Hindernis gefahren" };
+const powerName = p => txt("power." + p);
+/** Warum jemand raus ist: als ganzer Satz, für sich selbst („Du bist …“) oder für andere („{name} ist …“) */
+const whyText = (why, name) => (name ? txt("why.other." + why, { name }) : txt("why.you." + why));
 const EMOTES = ["👋", "😂", "😎", "😱", "😡", "👍"];
 const NET_PREFIX = "snakeduell-v3-";                   // v3: Spielarten online, mehr als zwei Würmer im Spielstand (ältere Versionen passen nicht mehr zusammen)
-const MODE_TITLE = { ueberleben: "🐍 Überleben", futter: "🍎 Futterjagd", boss: "👑 Bosswurm" };
+const MODE_TITLE = ["ueberleben", "futter"];                    // Spielarten mit eigener Überschrift im Countdown
 /* Bosse für die Oberfläche: Name, Bild, Beschreibung, Design */
 const BOSS_INFO = {
-  riese:     { name: "Riese",     icon: "🦖", skin: "lava",       text: "Dick, lang und etwas träge. Drei Leben." },
-  blitz:     { name: "Blitz",     icon: "⚡", skin: "gold",       text: "Dünn und sehr schnell, lenkt flink. Drei Leben." },
-  zwillinge: { name: "Zwillinge", icon: "👯", skin: "regenbogen", text: "Zwei Bosse auf einmal, je zwei Leben. Du musst beide erwischen." },
-  bomber:    { name: "Bomber",    icon: "💣", skin: "galaxie",    text: "Legt alle 5 Sekunden eine Bombe hinter sich. Drei Leben." },
+  riese:     { icon: "🦖", skin: "lava" },
+  blitz:     { icon: "⚡", skin: "gold" },
+  zwillinge: { icon: "👯", skin: "regenbogen" },
+  bomber:    { icon: "💣", skin: "galaxie" },
 };
+const bossName = id => txt("boss." + id);
 const bossesBeaten = store.get("bosses", {}) || {};                // besiegte Bosse (sd_bosses)
 const bossOpen = id => { const k = BOSS_ORDER.indexOf(id); return k <= 0 || bossesBeaten[BOSS_ORDER[k - 1]] === true; };
 const PEER_URL = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
@@ -1072,7 +1362,7 @@ const app = {
   mode: "menu",            // menu | lobby | solo | host | guest
   match: null, me: 0, net: null, code: "", gv: null,
   acc: 0, lastTs: 0, endShown: false, sentOver: false, snaps: 0, lastInput: 0, lastSent: "",
-  oppName: "Computer", why: [null, null], particles: [],
+  oppName: "", why: [null, null], particles: [],
   slow: { t0: -9, until: -9, x: 0, y: 0 }, shakeUntil: -9, lastPhase: null, lastCount: 0, roundSprint: false, surviveAcc: 0, goalTick: 0,
   skins: ["minze", "bonbon"], guestSkin: null, preview: null, bulges: [[], []], look: [0, 0], lastDir: [0, 0], deadAt: [0, 0],
   kind: "duell", emotes: [], lastEmo: 0, rival: null, boss: "riese", tour: null, paused: false, tut: null,
@@ -1392,7 +1682,6 @@ function drawParticles(dt) {
 const teamOf = (view, i) => (view.snakes[i] && typeof view.snakes[i].team === "number" ? view.snakes[i].team : i);
 const myTeam = view => teamOf(view, app.me);
 const icons = sn => (sn.turbo ? " ⚡" : "") + (sn.ghost ? " 👻" : "") + (sn.shield ? " 🛡️" : "") + (sn.slow ? " ❄️" : "") + (sn.magnet ? " 🧲" : "");
-const playerName = i => (app.mode === "duo" ? `Spieler ${i + 1}` : i === app.me ? "DU" : app.oppName);
 function drawHud(view) {
   if (app.kind === "uebung") { drawTutorial(view); return; }
   const me = app.me, N = view.snakes.length, sd = view.sdOn && view.t >= SD_START && view.phase === "play";
@@ -1412,9 +1701,9 @@ function drawHud(view) {
       if (k < view.scores[si]) { ctx.fillStyle = colorOf(i); ctx.fill(); } else { ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 3; ctx.stroke(); }
     }
   };
-  side(me, 120, "left", app.mode === "duo" ? "SPIELER 1" : coop ? "IHR" : "DU", bossMode ? mt : me);
-  if (bossMode) side(bl, W - 30, "right", view.boss && BOSS_INFO[view.boss] ? BOSS_INFO[view.boss].name.toUpperCase() : app.oppName, teamOf(view, bl));
-  else if (N === 2) side(1 - me, W - 30, "right", app.mode === "duo" ? "SPIELER 2" : app.oppName);
+  side(me, 120, "left", app.mode === "duo" ? txt("hud.p", { n: 1 }) : coop ? txt("hud.team") : txt("hud.you"), bossMode ? mt : me);
+  if (bossMode) side(bl, W - 30, "right", view.boss && BOSS_INFO[view.boss] ? bossName(view.boss).toUpperCase() : app.oppName, teamOf(view, bl));
+  else if (N === 2) side(1 - me, W - 30, "right", app.mode === "duo" ? txt("hud.p", { n: 2 }) : app.oppName);
   else {                                                  // mehrere Gegner: je eine kleine Zeile mit Farbe, Punkten und Zustand
     let row = 0;
     for (let i = 0; i < N; i++) {
@@ -1428,17 +1717,17 @@ function drawHud(view) {
       }
       if (!sn.alive && view.phase === "play") text("✕", W - 38, y + 1, 18, "#fff");
       const online = app.mode === "host" || app.mode === "guest";                  // online: Wurm 0 und 1 sind die Freunde
-      text(online && i < 2 ? app.oppName : "CPU", W - 70 - WIN_ROUNDS * 24, y + 1, 17, "rgba(255,255,255,0.75)", "right", 700);
+      text(online && i < 2 ? app.oppName : txt("hud.cpu"), W - 70 - WIN_ROUNDS * 24, y + 1, 17, "rgba(255,255,255,0.75)", "right", 700);
       ctx.globalAlpha = 1;
     }
   }
   const left = Math.max(0, view.dur - view.t);
   text(sd ? left.toFixed(1) : `${Math.ceil(left)}`, CX, 100, 40, sd ? "#ff6b6b" : "rgba(255,255,255,0.9)");
-  if (sd) text("SUDDEN DEATH", CX, 140, 20, "#ff6b6b");
+  if (sd) text(txt("hud.sd"), CX, 140, 20, "#ff6b6b");
   if (app.endShown) return;
   // Längen-Balken
   const y = CY + SC + 48, maxLen = Math.max(1.2, ...view.snakes.map(n => n.len)), bw = 250;
-  text("LÄNGE", CX, y, 18, "rgba(255,255,255,0.55)", "center", 700);
+  text(txt("hud.length"), CX, y, 18, "rgba(255,255,255,0.55)", "center", 700);
   if (N === 2 || bossMode) {
     for (const [i, dir] of [[me, -1], [bossMode ? bl : 1 - me, 1]]) {
       const x0 = CX + dir * 50, wv = bw * (view.snakes[i].len / maxLen);
@@ -1456,38 +1745,39 @@ function drawBanner(view, now) {
   const me = app.me;
   if (view.phase === "count") {
     const n = Math.ceil(COUNT_T - view.phaseT);
-    text(`Runde ${view.round}`, CX, CY - 70, 34, "rgba(255,255,255,0.8)");
-    const mt = view.mode === "boss" && BOSS_INFO[view.boss] ? `${BOSS_INFO[view.boss].icon} Boss: ${BOSS_INFO[view.boss].name}` : MODE_TITLE[view.mode];
-    const tourT = app.mode === "duo" && app.tour && !app.tour.done ? `🏆 Turnier · Arena ${app.tour.k + 1}/3: ${ARENA_NAME[TOUR[app.tour.k]]}` : "";
+    text(txt("hud.round", { n: view.round }), CX, CY - 70, 34, "rgba(255,255,255,0.8)");
+    const mt = view.mode === "boss" && BOSS_INFO[view.boss] ? txt("modetitle.boss", { icon: BOSS_INFO[view.boss].icon, name: bossName(view.boss) }) : MODE_TITLE.includes(view.mode) ? txt("modetitle." + view.mode) : "";
+    const tourT = app.mode === "duo" && app.tour && !app.tour.done ? txt("hud.tour", { k: app.tour.k + 1, name: arenaName(TOUR[app.tour.k]) }) : "";
     if (mt || tourT) text(tourT || mt, CX, CY - 118, 30, "#ffd34d");
     text(String(Math.max(1, n)), CX, CY + 10, 130);
     const bob = 6 * Math.sin(now * 6);
     if (app.mode === "duo") view.snakes.forEach((sn, i) => text(`${i + 1} ▼`, CX + sn.hx * SC, CY + sn.hy * SC - 44 - bob, 26, colorOf(i)));
-    else { const sn = view.snakes[me]; text("DU ▼", CX + sn.hx * SC, CY + sn.hy * SC - 44 * (sn.sc || 1) - bob, 26, colorOf(me)); }
+    else { const sn = view.snakes[me]; text(txt("hud.youArrow"), CX + sn.hx * SC, CY + sn.hy * SC - 44 * (sn.sc || 1) - bob, 26, colorOf(me)); }
   } else if (view.phase === "end" || view.phase === "over") {
     const w = view.winner, N = view.snakes.length, duo = app.mode === "duo";
     const mt = myTeam(view), coop = view.mode === "boss" && view.snakes.filter(b => !b.boss).length > 1;
-    const title = w === -1 ? "Unentschieden" : duo ? `Runde für Spieler ${w + 1}!` : w === mt ? (coop ? "Runde für EUCH!" : "Runde für DICH!") : "Runde verloren";
-    const opName = view.mode === "boss" ? "Der Boss ist " : "Gegner ist ";
-    let sub = view.t >= view.dur - 0.001 ? (view.sdOn ? "Zeit um – die längere Schlange gewinnt" : "Zeit um – der Längere gewinnt") : "";
-    if (!sub && duo && w >= 0 && app.why[1 - w]) sub = `Spieler ${2 - w} ist ${WHY[app.why[1 - w]]}`;
-    if (!sub && !duo && w !== mt && app.why[me]) sub = "Du bist " + WHY[app.why[me]];
-    if (!sub && !duo && view.mode === "boss" && w === mt) sub = N > 2 ? "Beide Bosse sind besiegt!" : "Der Boss ist besiegt!";
-    if (!sub && !duo && N === 2 && w === me && app.why[1 - me]) sub = opName + WHY[app.why[1 - me]];
-    if (!sub && N > 2 && w === me && view.mode !== "boss") sub = "Du bist als Letzter übrig!";
-    if (!sub && w === -1) sub = N > 2 ? "Gleich lang – niemand gewinnt" : "Beide gleichzeitig raus";
+    const title = w === -1 ? txt("ban.draw") : duo ? txt("ban.roundP", { n: w + 1 }) : w === mt ? txt(coop ? "ban.roundTeam" : "ban.roundYou") : txt("ban.roundLost");
+    const opName = txt(view.mode === "boss" ? "who.boss" : "who.opp");
+    let sub = view.t >= view.dur - 0.001 ? txt(view.sdOn ? "ban.timeUp" : "ban.timeUpFood") : "";
+    if (!sub && duo && w >= 0 && app.why[1 - w]) sub = whyText(app.why[1 - w], txt("who.player", { n: 2 - w }));
+    if (!sub && !duo && w !== mt && app.why[me]) sub = whyText(app.why[me]);
+    if (!sub && !duo && view.mode === "boss" && w === mt) sub = txt(N > 2 ? "ban.bossesBeaten" : "ban.bossBeaten");
+    if (!sub && !duo && N === 2 && w === me && app.why[1 - me]) sub = whyText(app.why[1 - me], opName);
+    if (!sub && N > 2 && w === me && view.mode !== "boss") sub = txt("ban.lastOne");
+    if (!sub && w === -1) sub = txt(N > 2 ? "ban.sameLen" : "ban.bothOut");
     ctx.fillStyle = "rgba(5,6,10,0.72)"; ctx.beginPath(); ctx.roundRect(CX - 300, CY - 80, 600, 150, 24); ctx.fill();
     text(title, CX, CY - 28, 50, w === -1 ? "#fff" : duo ? colorOf(w) : w === mt ? "#3ddc84" : "#ff6b6b");
     text(sub, CX, CY + 32, 24, "rgba(255,255,255,0.8)", "center", 600);
   } else if (view.phase === "wait") {
-    text("Verbinde …", CX, CY, 40, "rgba(255,255,255,0.8)");
+    text(txt("connecting"), CX, CY, 40, "rgba(255,255,255,0.8)");
   }
   // Online-Pause oder hängende Verbindung
-  const name = app.oppName || "Freund", nowMs = performance.now();
-  const note = app.mode === "host" && app.friendAway ? [`⏸ ${name} ist kurz weg`, "Das Spiel geht weiter, sobald er zurück ist"]
-    : app.mode === "host" && nowMs < app.pauseUntil ? ["▶ Gleich geht's weiter …", `${name} ist zurück`]
-    : app.mode === "guest" && app.hostAway ? [`⏸ ${name} ist kurz weg`, "Das Spiel geht weiter, sobald er zurück ist"]
-    : app.mode === "guest" && app.waitingHost ? ["Warte auf Gastgeber …", "Die Verbindung hakt gerade"] : null;
+  const name = app.oppName || txt("rival.default"), nowMs = performance.now();
+  const away = [txt("note.away", { name }), txt("note.awaySub")];
+  const note = app.mode === "host" && app.friendAway ? away
+    : app.mode === "host" && nowMs < app.pauseUntil ? [txt("note.soon"), txt("note.back", { name })]
+    : app.mode === "guest" && app.hostAway ? away
+    : app.mode === "guest" && app.waitingHost ? [txt("note.waitHost"), txt("note.lag")] : null;
   if (note) {
     ctx.fillStyle = "rgba(5,6,10,0.8)"; ctx.beginPath(); ctx.roundRect(CX - 300, CY + 90, 600, 120, 24); ctx.fill();
     text(note[0], CX, CY + 132, 36, "#ffd34d"); text(note[1], CX, CY + 176, 22, "rgba(255,255,255,0.8)", "center", 600);
@@ -1666,8 +1956,8 @@ function fx(e) {
   else if (e.type === "power") {
     burst(e.x, e.y, "#ffd34d", 22, 300); tone(440, 0.35, "square", 0.18, 2);
     const v0 = view0(), sn0 = v0.snakes[e.i], friend = sn0 && v0.snakes[app.me] && sn0.team === v0.snakes[app.me].team;
-    const who = app.mode === "duo" ? `Spieler ${e.i + 1}` : e.i === app.me ? "dich" : friend ? app.oppName : sn0 && sn0.boss ? "den Boss" : v0.snakes.length > 2 ? "einen Gegner" : "den Gegner";
-    if (inGame()) showToast(`${POWER_ICON[e.p]} ${POWER_NAME[e.p]} für ${who}!`);
+    const who = app.mode === "duo" ? txt("who.player", { n: e.i + 1 }) : e.i === app.me ? txt("fx.you") : friend ? app.oppName : sn0 && sn0.boss ? txt("fx.theBoss") : txt(v0.snakes.length > 2 ? "fx.aFoe" : "fx.foe");
+    if (inGame()) showToast(txt("fx.powerFor", { icon: POWER_ICON[e.p], name: powerName(e.p), who }));
     if (mine) { vib(30); bump("joker"); if (app.mode !== "duo") stats.kinds[e.p] = 1; }
   }
   else if (e.type === "clash") { burst(e.x, e.y, "#fff", 26, 380); tone(140, 0.3, "sawtooth", 0.3, 0.5); }
@@ -1679,13 +1969,14 @@ function fx(e) {
   }
   else if (e.type === "shield") {
     burst(e.x, e.y, "#8fd3ff", 18, 260); tone(1200, 0.16, "triangle", 0.25, 0.6);
-    if (mine) showToast("🛡️ Dein Schild hat dich gerettet!");
+    if (mine) showToast(txt("fx.shield"));
   }
   else if (e.type === "hurt") {
     burst(e.x, e.y, colorOf(e.i), 18, 300); tone(260, 0.25, "square", 0.2, 0.5);
     if (inGame()) { app.shakeUntil = app.lastTs + 0.15; if (mine) vib(50); }
     const hb = view0().snakes[e.i];
-    if (inGame() && view0().mode === "boss") showToast(hb && hb.boss ? `👑 Boss getroffen! Noch ${e.lives} Leben` : e.i === app.me ? `💥 Getroffen! Du hast noch ${e.lives} Leben` : `💥 ${app.oppName} getroffen! Noch ${e.lives} Leben`);
+    const lv = { n: e.lives, lives: plural(e.lives, "w.life1", "w.lifeN"), name: app.oppName };
+    if (inGame() && view0().mode === "boss") showToast(txt(hb && hb.boss ? "fx.bossHit" : e.i === app.me ? "fx.youHit" : "fx.friendHit", lv));
   }
   else if (e.type === "die") {
     app.why[e.i] = e.why; app.deadAt[e.i] = app.lastTs; burst(e.x, e.y, colorOf(e.i), 30, 420); tone(380, 0.5, "sawtooth", 0.3, 0.25);
@@ -1774,14 +2065,14 @@ function nextNotice() {
    Tagesaufgaben, Erfolge und Sterne (zählen nur in echten Partien, nicht im Demo-Duell)
    ================================================================ */
 const TASKS = [
-  { id: "food",     n: 25,  text: "Friss 25 Futter" },
-  { id: "joker",    n: 3,   text: "Sammle 3 Joker" },
-  { id: "rounds",   n: 3,   text: "Gewinne 3 Runden" },
-  { id: "duel",     n: 1,   text: "Gewinne ein Duell" },
-  { id: "nosprint", n: 1,   text: "Gewinne eine Runde ohne Sprint" },
-  { id: "len",      n: 150, text: "Erreiche Länge 1,5", max: true, show: v => (v / 100).toFixed(1).replace(".", ",") },
-  { id: "survive",  n: 120, text: "Überlebe insgesamt 120 Sekunden" },
-  { id: "trap",     n: 1,   text: "Lass den Gegner in deinen Körper fahren" },
+  { id: "food",     n: 25 },
+  { id: "joker",    n: 3 },
+  { id: "rounds",   n: 3 },
+  { id: "duel",     n: 1 },
+  { id: "nosprint", n: 1 },
+  { id: "len",      n: 150, max: true, show: v => fmtNum(v / 100, 1) },
+  { id: "survive",  n: 120 },
+  { id: "trap",     n: 1 },
 ];
 const stats = Object.assign({ food: 0, joker: 0, rounds: 0, duel: 0, nosprint: 0, len: 0, survive: 0, trap: 0, online: 0, winStreak: 0, bestStreak: 0, kinds: {},
   boss: 0, ueberleben: 0, futter: 0 }, store.get("stats", {}) || {});
@@ -1791,22 +2082,22 @@ const achDone = store.get("ach", {}) || {};
 let starCount = Math.max(0, Math.floor(+store.get("stars", 0)) || 0);
 let daily = store.get("daily", null);
 const ACHS = [
-  { id: "sieg1",     text: "Erster Duell-Sieg",              stars: 2, n: 1,   val: () => stats.duel },
-  { id: "sieg10",    text: "10 Duelle gewonnen",             stars: 5, n: 10,  val: () => stats.duel },
-  { id: "futter100", text: "100 Futter gefressen",           stars: 2, n: 100, val: () => stats.food },
-  { id: "futter500", text: "500 Futter gefressen",           stars: 5, n: 500, val: () => stats.food },
-  { id: "stufe5",    text: "Stufe 5 erreicht",               stars: 3, n: 5,   val: () => state.level },
-  { id: "stufe10",   text: "Stufe 10 erreicht",              stars: 5, n: 10,  val: () => state.level },
-  { id: "joker4",    text: "Jeden der 8 Joker einmal benutzt", stars: 3, n: 8, val: () => Object.keys(stats.kinds).filter(k => POWER_TYPES.includes(k)).length },
-  { id: "lang",      text: "Länge 2,0 erreicht",             stars: 3, n: 200, val: () => stats.len, show: v => (v / 100).toFixed(1).replace(".", ",") },
-  { id: "online",    text: "Online-Duell gewonnen",          stars: 3, n: 1,   val: () => stats.online },
-  { id: "serie3",    text: "3 Duelle in Folge gewonnen",     stars: 4, n: 3,   val: () => stats.bestStreak },
-  { id: "tage7",     text: "7 Tage in Folge eine Aufgabe geschafft", stars: 5, n: 7, val: () => streak.best },
-  { id: "sauber",    text: "10 Runden ohne Sprint gewonnen", stars: 3, n: 10,  val: () => stats.nosprint },
-  { id: "boss",      text: "Einen Boss besiegt",             stars: 3, n: 1,   val: () => stats.boss },
-  { id: "bosse",     text: "Alle vier Bosse besiegt",        stars: 5, n: 4,   val: () => BOSS_ORDER.filter(b => bossesBeaten[b] === true).length },
-  { id: "ueberleben", text: "Überleben gewonnen",            stars: 3, n: 1,   val: () => stats.ueberleben },
-  { id: "futter",    text: "Futterjagd gewonnen",            stars: 2, n: 1,   val: () => stats.futter },
+  { id: "sieg1",     stars: 2, n: 1,   val: () => stats.duel },
+  { id: "sieg10",    stars: 5, n: 10,  val: () => stats.duel },
+  { id: "futter100", stars: 2, n: 100, val: () => stats.food },
+  { id: "futter500", stars: 5, n: 500, val: () => stats.food },
+  { id: "stufe5",    stars: 3, n: 5,   val: () => state.level },
+  { id: "stufe10",   stars: 5, n: 10,  val: () => state.level },
+  { id: "joker4",    stars: 3, n: 8, val: () => Object.keys(stats.kinds).filter(k => POWER_TYPES.includes(k)).length },
+  { id: "lang",      stars: 3, n: 200, val: () => stats.len, show: v => fmtNum(v / 100, 1) },
+  { id: "online",    stars: 3, n: 1,   val: () => stats.online },
+  { id: "serie3",    stars: 4, n: 3,   val: () => stats.bestStreak },
+  { id: "tage7",     stars: 5, n: 7, val: () => streak.best },
+  { id: "sauber",    stars: 3, n: 10,  val: () => stats.nosprint },
+  { id: "boss",      stars: 3, n: 1,   val: () => stats.boss },
+  { id: "bosse",     stars: 5, n: 4,   val: () => BOSS_ORDER.filter(b => bossesBeaten[b] === true).length },
+  { id: "ueberleben", stars: 3, n: 1,   val: () => stats.ueberleben },
+  { id: "futter",    stars: 2, n: 1,   val: () => stats.futter },
 ];
 const TEST_DAY = /^\d{4}-\d\d-\d\d$/.test(params.get("tag") || "") ? params.get("tag") : null;   // Test-Schalter: ?tag=2026-01-05
 const dayStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1838,52 +2129,53 @@ function checkGoals() {
     if (!d.done[id] && (d.prog[id] || 0) >= t.n) {
       d.done[id] = true; starCount++; changed = true;
       if (streak.last !== d.day) { streak.n = streak.last === dayBefore(d.day) ? streak.n + 1 : 1; streak.last = d.day; streak.best = Math.max(streak.best, streak.n); }
-      notify(`⭐ Aufgabe geschafft: ${t.text}`);
+      notify(txt("goal.taskDone", { text: txt("task." + id) }));
     }
   }
-  if (!d.bonus && d.ids.every(id => d.done[id])) { d.bonus = true; starCount += 2; changed = true; notify("⭐⭐ Alle Tagesaufgaben geschafft! +2 Sterne"); }
-  for (const a of ACHS) if (!achDone[a.id] && a.val() >= a.n) { achDone[a.id] = true; starCount += a.stars; changed = true; notify(`🏅 Erfolg: ${a.text} · +${a.stars} ⭐`); }
+  if (!d.bonus && d.ids.every(id => d.done[id])) { d.bonus = true; starCount += 2; changed = true; notify(txt("goal.allTasks")); }
+  for (const a of ACHS) if (!achDone[a.id] && a.val() >= a.n) { achDone[a.id] = true; starCount += a.stars; changed = true; notify(txt("goal.achDone", { text: txt("ach." + a.id), n: a.stars })); }
   if (changed) { saveGoals(); refreshGoalBtn(); }
 }
-function refreshGoalBtn() { const d = ensureDaily(); $("goalBtn").querySelector("span").textContent = `Ziele ${d.ids.filter(id => d.done[id]).length}/3`; refreshProfile(); }
+function refreshGoalBtn() { const d = ensureDaily(); $("goalBtn").querySelector("span").textContent = txt("tile.goals", { n: d.ids.filter(id => d.done[id]).length }); refreshProfile(); }
 /** Kleine Profilzeile im Menü: Stufe, Sterne, Siege, Tages-Serie */
 function refreshProfile() {
   const d = ensureDaily(), on = streak.n > 0 && (streak.last === d.day || streak.last === dayBefore(d.day));
-  const parts = [`🏅 Stufe ${state.level}`, `⭐ ${starCount}`, `🏆 ${state.wins}`].concat(on ? [`🔥 ${streak.n}`] : []);
+  const parts = [txt("profile.level", { n: state.level }), `⭐ ${starCount}`, `🏆 ${state.wins}`].concat(on ? [`🔥 ${streak.n}`] : []);
   const el = $("profile"); el.innerHTML = "";
   for (const t of parts) { const sp = document.createElement("span"); sp.textContent = t; el.appendChild(sp); }
 }
 /* Rekorde auf diesem Gerät (sd_records): {id: {v: Wert, d: Tag}}; low = kleiner ist besser */
 const records = store.get("records", {}) || {};
-const fmtLen = v => v.toFixed(2).replace(".", ","), fmtTime = v => (v >= 60 ? `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")} min` : `${v.toFixed(1).replace(".", ",")} s`);
+const fmtLen = v => fmtNum(v, 2), fmtTime = v => (v >= 60 ? `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")} min` : `${fmtNum(v, 1)} s`);
 const RECS = [
-  { id: "len",    text: "Längster Wurm",                         fmt: fmtLen },
-  { id: "food",   text: "Meiste Futter in einer Runde",          fmt: v => String(v) },
-  { id: "alive",  text: "Am längsten überlebt (eine Runde)",     fmt: fmtTime },
-  { id: "streak", text: "Längste Sieges-Serie",                  fmt: v => `${v} ${v === 1 ? "Duell" : "Duelle"}` },
-  { id: "duel",   text: "Schnellster Duell-Sieg gegen Computer", fmt: fmtTime, low: true },
-  { id: "futter", text: "Beste Futterjagd (Länge am Ende)",      fmt: fmtLen },
-].concat(BOSS_ORDER.map(b => ({ id: "boss_" + b, text: `Schnellster Sieg gegen ${BOSS_INFO[b].name}`, fmt: fmtTime, low: true })));
+  { id: "len",    fmt: fmtLen },
+  { id: "food",   fmt: v => String(v) },
+  { id: "alive",  fmt: fmtTime },
+  { id: "streak", fmt: v => `${v} ${plural(v, "w.duel1", "w.duelN")}` },
+  { id: "duel",   fmt: fmtTime, low: true },
+  { id: "futter", fmt: fmtLen },
+].concat(BOSS_ORDER.map(b => ({ id: "boss_" + b, boss: b, fmt: fmtTime, low: true })));
+const recText = def => (def.boss ? txt("rec.boss", { name: bossName(def.boss) }) : txt("rec." + def.id));
 /** Neuen Wert eintragen, wenn er besser ist. Meldung nur, wenn es vorher schon einen Rekord gab */
 function setRecord(id, v) {
   const def = RECS.find(r => r.id === id); if (!def || app.mode === "duo" || app.kind === "uebung" || !(v > 0)) return false;
   const old = records[id];
   if (old && !(def.low ? v < old.v - 1e-6 : v > old.v + 1e-6)) return false;
   records[id] = { v: Math.round(v * 100) / 100, d: today() }; store.set("records", records);
-  if (old) notify(`🏆 Neuer Rekord: ${def.text} – ${def.fmt(v)}`);
+  if (old) notify(txt("rec.new", { text: recText(def), v: def.fmt(v) }));
   return true;
 }
 let goalTab = "goals";
 function buildRecordList() {
   const list = $("goalList"); list.innerHTML = "";
-  const head = document.createElement("div"); head.className = "ghead"; head.textContent = "Deine Bestwerte auf diesem Handy"; list.append(head);
+  const head = document.createElement("div"); head.className = "ghead"; head.textContent = txt("rec.head"); list.append(head);
   for (const def of RECS) {
     const r = records[def.id], el = document.createElement("div"); el.className = "goal" + (r ? " done" : ""); el.dataset.rec = def.id;
     const top = document.createElement("div"); top.className = "gr";
-    const a = document.createElement("span"); a.textContent = def.text;
+    const a = document.createElement("span"); a.textContent = recText(def);
     const b = document.createElement("span"); b.textContent = r ? def.fmt(r.v) : "–";
     top.append(a, b); el.append(top);
-    if (r) { const sub = document.createElement("div"); sub.className = "sub"; const [y, m, dd] = r.d.split("-"); sub.textContent = `am ${dd}.${m}.${y}`; el.append(sub); }
+    if (r) { const sub = document.createElement("div"); sub.className = "sub"; const [y, m, dd] = r.d.split("-"); sub.textContent = txt("rec.on", { date: fmtDate(new Date(+y, m - 1, +dd)) }); el.append(sub); }
     list.append(el);
   }
 }
@@ -1893,7 +2185,8 @@ function showGoalTab(tab) {
 }
 function buildGoalList() {
   const d = ensureDaily(), list = $("goalList"); list.innerHTML = "";
-  $("goalTitle").textContent = `⭐ ${starCount} ${starCount === 1 ? "Stern" : "Sterne"}` + (streak.n > 0 && (streak.last === d.day || streak.last === dayBefore(d.day)) ? ` · 🔥 ${streak.n} ${streak.n === 1 ? "Tag" : "Tage"} in Folge` : "");
+  $("goalTitle").textContent = txt("goal.head", { n: starCount, stars: plural(starCount, "w.star1", "w.starN") }) +
+    (streak.n > 0 && (streak.last === d.day || streak.last === dayBefore(d.day)) ? txt("goal.streak", { n: streak.n, days: plural(streak.n, "w.day1", "w.dayN") }) : "");
   const row = (label, val, n, done, reward, show) => {
     const el = document.createElement("div"); el.className = "goal" + (done ? " done" : "");
     const top = document.createElement("div"); top.className = "gr";
@@ -1904,11 +2197,11 @@ function buildGoalList() {
     const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("i"); fill.style.width = `${Math.round(Math.min(1, val / n) * 100)}%`; bar.append(fill);
     el.append(top, bar); list.append(el);
   };
-  const head = txt => { const h = document.createElement("div"); h.className = "ghead"; h.textContent = txt; list.append(h); };
-  head("Heute (je 1 ⭐, alle drei: +2 ⭐)");
-  for (const id of d.ids) { const t = TASKS.find(x => x.id === id); row(t.text, d.done[id] ? t.n : d.prog[id] || 0, t.n, !!d.done[id], "+1 ⭐", t.show); }
-  head("Erfolge");
-  for (const a of ACHS) row(a.text, a.val(), a.n, !!achDone[a.id], `+${a.stars} ⭐`, a.show);
+  const head = label => { const h = document.createElement("div"); h.className = "ghead"; h.textContent = label; list.append(h); };
+  head(txt("goal.today"));
+  for (const id of d.ids) { const t = TASKS.find(x => x.id === id); row(txt("task." + id), d.done[id] ? t.n : d.prog[id] || 0, t.n, !!d.done[id], "+1 ⭐", t.show); }
+  head(txt("goal.achs"));
+  for (const a of ACHS) row(txt("ach." + a.id), a.val(), a.n, !!achDone[a.id], `+${a.stars} ⭐`, a.show);
 }
 /** Pro Bild in einer echten Partie: Länge, Überlebenszeit, Sprint-Nutzung, Phasenwechsel, Countdown-Töne */
 function trackFrame(view, dt) {
@@ -1986,7 +2279,7 @@ function clipTick(view, now) {
 function refreshClipBtn() {
   const b = $("clipBtn"), show = inGame() && app.endShown && (!!clip.blob || clip.finalizeAt > 0);
   b.classList.toggle("hidden", !show); b.disabled = !clip.blob;
-  b.textContent = clip.blob ? "🎬 Clip speichern" : "🎬 Clip wird erstellt …";
+  b.textContent = txt(clip.blob ? "end.clip" : "clip.making");
 }
 async function saveClip() {
   if (!clip.blob) return;
@@ -1995,18 +2288,13 @@ async function saveClip() {
   catch (e) { if (e && e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-  showToast("Clip gespeichert");
+  showToast(txt("clip.saved"));
 }
 
 /* ================================================================
    Übungsrunde beim ersten Start: lenken, Futter fressen, Joker sammeln – dann direkt ins erste Duell
    ================================================================ */
-const TUT = [
-  "👆 Finger aufs Spielfeld legen und in eine Richtung ziehen – so lenkst du deinen Wurm.",
-  "✨ Friss 3 leuchtende Punkte. Jeder macht dich länger.",
-  "🎁 Fahr durch den Joker! Joker geben dir besondere Kräfte.",
-  "🎉 Super! Jetzt dein erstes Duell: Fahr nicht gegen die Wand oder den Gegner!",
-];
+const TUT = [0, 1, 2, 3];                                         // Texte: tut.0 bis tut.3
 const tutDone = () => store.get("tut", false) === true || state.level > 1 || stats.duel > 0;
 function startTutorial() {
   app.mode = "solo"; app.kind = "uebung"; app.me = 0; app.oppName = "";
@@ -2019,7 +2307,7 @@ function startTutorial() {
 }
 function refreshTut() {
   const T = app.tut; if (!T) return;
-  $("tutText").textContent = TUT[T.step] + (T.step === 1 ? ` (${Math.min(3, T.food)}/3)` : "");
+  $("tutText").textContent = txt("tut." + T.step) + (T.step === 1 ? ` (${Math.min(3, T.food)}/3)` : "");
   $("tutDots").innerHTML = TUT.map((_, k) => `<i class="${k <= T.step ? "on" : ""}"></i>`).join("");
 }
 function tutTick(view) {
@@ -2086,16 +2374,16 @@ function buildGift() {
   const nd = giftNextDay(), box = $("giftDays"); box.innerHTML = "";
   GIFT_STARS.forEach((st, k) => {
     const d = document.createElement("div"); d.className = k + 1 < nd ? "past" : k + 1 === nd ? "now" : "";
-    d.innerHTML = `<b>${k + 1 < nd ? "✓" : "⭐" + (st > 1 ? st : "")}</b>Tag ${k + 1}`; box.appendChild(d);
+    d.innerHTML = `<b>${k + 1 < nd ? "✓" : "⭐" + (st > 1 ? st : "")}</b>${txt("gift.day", { n: k + 1 })}`; box.appendChild(d);
   });
   const st = GIFT_STARS[nd - 1];
-  $("giftNote").textContent = `Heute: ${st} ${st === 1 ? "Stern" : "Sterne"}. Komm jeden Tag wieder – am 7. Tag gibt es 3 ⭐.`;
+  $("giftNote").textContent = txt("gift.note", { n: st, stars: plural(st, "w.star1", "w.starN") });
 }
 function takeGift() {
   const nd = giftNextDay(), st = GIFT_STARS[nd - 1];
   gift.last = today(); gift.n = nd; store.set("gift", gift);
   starCount += st; saveGoals(); refreshProfile(); confetti();
-  initAudio(); showToast(`🎁 +${st} ⭐ – du hast jetzt ${starCount} ${starCount === 1 ? "Stern" : "Sterne"}`);
+  initAudio(); showToast(txt("gift.toast", { n: st, total: starCount, stars: plural(starCount, "w.star1", "w.starN") }));
   showPanel("menuPanel");
 }
 
@@ -2106,7 +2394,7 @@ const validId = id => (typeof id === "string" && /^[a-z0-9]{6,16}$/.test(id) && 
 /** Namen: eigener (sd_name) wird beim Verbinden mitgeschickt; beim Freund gespeichert als rivals[id].n, eigener Spitzname als .nick */
 const cleanName = v => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 14) : "");
 state.name = cleanName(store.get("name", ""));
-const rivalName = id => { const r = id && rivals[id]; return (r && (r.nick || r.n)) || "Freund"; };
+const rivalName = id => { const r = id && rivals[id]; return (r && (r.nick || r.n)) || txt("rival.default"); };
 /** Freund ist bekannt: Namen merken, in der Anzeige verwenden, Bilanz zur Begrüßung zeigen */
 function meetRival(id, name) {
   app.rival = validId(id); if (!app.rival) return;
@@ -2114,12 +2402,12 @@ function meetRival(id, name) {
   const nm = cleanName(name); if (nm) r.n = nm;
   r.t = Date.now(); store.set("rivals", rivals);
   app.oppName = rivalName(app.rival);
-  if (r.w + r.l + r.d > 0) showToast(`Bilanz gegen ${app.oppName}: ${r.w} : ${r.l}`);
+  if (r.w + r.l + r.d > 0) showToast(txt("rival.greet", { name: app.oppName, w: r.w, l: r.l }));
 }
 function buildRivalList() {
   const list = $("rivalList"); list.innerHTML = "";
   const ids = Object.keys(rivals).filter(validId).sort((a, b) => (rivals[b].t || 0) - (rivals[a].t || 0));
-  if (!ids.length) { const e = document.createElement("div"); e.className = "note"; e.textContent = "Noch keine Gegner. Lade einen Freund unter „Online“ ein!"; list.append(e); return; }
+  if (!ids.length) { const e = document.createElement("div"); e.className = "note"; e.textContent = txt("rival.none"); list.append(e); return; }
   for (const id of ids) {
     const r = rivals[id], el = document.createElement("div"); el.className = "goal" + (r.w > r.l ? " done" : "");
     const top = document.createElement("div"); top.className = "gr";
@@ -2128,8 +2416,10 @@ function buildRivalList() {
     const sc = document.createElement("span"); sc.textContent = `${r.w} : ${r.l}`;
     top.append(inp, sc);
     const sub = document.createElement("div"); sub.className = "sub";
-    sub.textContent = [`${r.w + r.l + r.d} Duelle`, r.d ? `${r.d}× unentschieden` : "", r.s >= 2 ? `🔥 ${r.s} Siege in Folge` : r.s <= -2 ? `${-r.s} Niederlagen in Folge` : "",
-      r.t ? `zuletzt ${new Date(r.t).toLocaleDateString("de-DE")}` : ""].filter(Boolean).join(" · ");
+    const nd = r.w + r.l + r.d;
+    sub.textContent = [txt("rival.duels", { n: nd, duels: plural(nd, "w.duel1", "w.duelN") }), r.d ? txt("rival.draws", { n: r.d }) : "",
+      r.s >= 2 ? txt("rival.winStreak", { n: r.s }) : r.s <= -2 ? txt("rival.loseStreak", { n: -r.s }) : "",
+      r.t ? txt("rival.last", { date: fmtDate(r.t) }) : ""].filter(Boolean).join(" · ");
     el.append(top, sub); list.append(el);
   }
 }
@@ -2139,7 +2429,8 @@ function confetti() {
   for (let k = 0; k < 110; k++) app.particles.push({ x: Math.random() * W, y: -20 - Math.random() * 260, vx: (Math.random() - 0.5) * 160, vy: 120 + Math.random() * 220,
     g: 320, life: 2.6 + Math.random() * 1.4, max: 4, s: 5 + Math.random() * 5, c: cols[k % cols.length], conf: true, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 });
 }
-function refreshSkinBtn() { $("skinBtn").querySelector("span").textContent = skinById(state.skin).name; }
+function refreshSkinBtn() { $("skinBtn").querySelector("span").textContent = skinName(skinById(state.skin)); }
+const refreshSoloBtn = () => ($("soloBtn").innerHTML = txt("menu.play", { n: state.level }));
 function showPanel(id) { for (const p of PANELS) $(p).classList.toggle("hidden", p !== id); }
 const rndSeed = () => (Math.random() * 4294967296) >>> 0;
 
@@ -2163,7 +2454,7 @@ function toMenu(msg) {
   $("sprintBtn").classList.add("hidden"); $("sprintBtn2").classList.add("hidden"); $("quitBtn").classList.add("hidden"); $("emoBtn").classList.add("hidden"); $("emoBar").classList.add("hidden");
   clipStopAll(false); app.emotes = []; app.paused = false; app.tut = null;
   $("pauseBtn").classList.add("hidden"); $("tutBox").classList.add("hidden");
-  $("soloBtn").innerHTML = `▶ SPIELEN<small>gegen Computer · Stufe ${state.level}</small>`;
+  refreshSoloBtn();
   app.preview = null; refreshSkinBtn();
   const st = $("menuStatus"); st.textContent = msg || ""; st.className = "status" + (msg ? " err" : "");
   showPanel(giftDue() && !params.get("join") ? (buildGift(), "giftPanel") : "menuPanel");
@@ -2188,14 +2479,14 @@ function startSolo(kind = "duell") {
   if (!MODES[kind]) kind = "duell";
   app.mode = "solo"; app.kind = kind; app.me = 0;
   let bots;
-  if (kind === "ueberleben") { const bl = Math.max(1, L - 1); bots = [null, new Bot(bl, s), new Bot(bl, s + 1), new Bot(bl, s + 2)]; app.oppName = "3 Computer"; }
+  if (kind === "ueberleben") { const bl = Math.max(1, L - 1); bots = [null, new Bot(bl, s), new Bot(bl, s + 1), new Bot(bl, s + 2)]; app.oppName = txt("opp.three"); }
   else if (kind === "boss") {
     const B = BOSSES[app.boss] || BOSSES.riese, bl = Math.min(10, L + B.plus);
     bots = [null]; for (let k = 0; k < B.n; k++) bots.push(new Bot(bl, s + k));
-    app.oppName = BOSS_INFO[app.boss].name.toUpperCase();
+    app.oppName = bossName(app.boss).toUpperCase();
   }
-  else if (kind === "duell" && L === 1 && !store.get("first", false)) { bots = [null, new Bot(0, s)]; app.oppName = "Computer · Anfänger"; }   // allererstes Duell: Stufe 0
-  else { bots = [null, new Bot(L, s)]; app.oppName = `Computer · St. ${L}`; }
+  else if (kind === "duell" && L === 1 && !store.get("first", false)) { bots = [null, new Bot(0, s)]; app.oppName = txt("opp.beginner"); }   // allererstes Duell: Stufe 0
+  else { bots = [null, new Bot(L, s)]; app.oppName = txt("opp.cpu", { n: L }); }
   app.match = new Match(s, bots, { mode: kind, arena: state.arena, boss: app.boss });
   app.skins = pickSkins(bots.length, kind === "boss" ? BOSS_INFO[app.boss].skin : SKINS[L % SKINS.length].id);
   if (kind === "boss" && bots.length > 2) app.skins[2] = app.skins[1];      // Zwillinge sehen gleich aus
@@ -2206,7 +2497,7 @@ function startSolo(kind = "duell") {
 const TOUR = ["saeulen", "karussell", "portale"];
 function startTour() { app.tour = { k: 0, wins: [0, 0], done: false }; startDuo(); }
 function startDuo() {
-  app.mode = "duo"; app.kind = "duell"; app.me = 0; app.oppName = "SPIELER 2";
+  app.mode = "duo"; app.kind = "duell"; app.me = 0; app.oppName = txt("hud.p", { n: 2 });
   const t = app.tour && !app.tour.done ? app.tour : null;
   app.match = new Match(rndSeed(), [null, null], t ? { arena: TOUR[t.k], winRounds: 2 } : { arena: state.arena });
   app.skins = [state.skin, otherSkin(state.skin, "bonbon")];
@@ -2228,10 +2519,10 @@ function hostGame() {
   initAudio();
   app.code = String(1000 + Math.floor(Math.random() * 9000));
   app.mode = "lobby"; app.guestSkin = null;
-  $("lobbyCode").textContent = app.code; $("lobbyStatus").textContent = "Verbinde …"; $("lobbyStatus").className = "status";
+  $("lobbyCode").textContent = app.code; $("lobbyStatus").textContent = txt("connecting"); $("lobbyStatus").className = "status";
   showPanel("lobbyPanel");
   const net = (app.net = makeTransport(app.code, "host"));
-  net.onready = () => { if (app.net === net) $("lobbyStatus").textContent = "Warte auf deinen Freund …"; };
+  net.onready = () => { if (app.net === net) $("lobbyStatus").textContent = txt("lobby.wait"); };
   net.onopen = () => { if (app.net === net) { app.rival = null; startNetMatch(); net.send({ k: "hi", id: myId, nm: state.name }); } };
   net.onmessage = m => {
     if (app.net !== net || !m || app.mode !== "host") return;
@@ -2244,30 +2535,30 @@ function hostGame() {
     else if (m.k === "again" && app.match.over) startNetMatch();
     else if (m.k === "pause") app.friendAway = true;
     else if (m.k === "resume") { if (app.friendAway) app.pauseUntil = performance.now() + 1500; app.friendAway = false; }
-    else if (m.k === "bye") toMenu("Dein Freund hat das Spiel verlassen.");
+    else if (m.k === "bye") toMenu(txt("net.left"));
   };
-  net.onclose = () => { if (app.net === net) toMenu("Verbindung getrennt."); };
+  net.onclose = () => { if (app.net === net) toMenu(txt("net.lost")); };
   net.onerror = type => {
     if (app.net !== net) return;
     if (type === "unavailable-id") { net.close(); app.net = null; hostGame(); return; }      // Code schon vergeben → neuer Code
-    if (app.mode === "lobby") { $("lobbyStatus").textContent = type === "lib" || type === "network" || type === "server-error" ? "Keine Verbindung zum Vermittlungsdienst. Internet prüfen und nochmal versuchen." : "Verbindung nicht möglich (" + type + ")."; $("lobbyStatus").className = "status err"; }
+    if (app.mode === "lobby") { $("lobbyStatus").textContent = type === "lib" || type === "network" || type === "server-error" ? txt("net.noBroker") : txt("net.fail", { type }); $("lobbyStatus").className = "status err"; }
   };
 }
 function joinGame(code) {
   code = String(code || "").replace(/\D/g, "");
   const st = { set textContent(t) { $("menuStatus").textContent = t; $("onlineStatus").textContent = t; },
                set className(c) { $("menuStatus").className = c; $("onlineStatus").className = c; } };   // Meldung im Menü und im Online-Bereich
-  if (code.length !== 4) { st.textContent = "Bitte den 4-stelligen Code eingeben."; st.className = "status err"; return; }
+  if (code.length !== 4) { st.textContent = txt("join.digits"); st.className = "status err"; return; }
   initAudio();
-  st.textContent = "Verbinde …"; st.className = "status";
+  st.textContent = txt("connecting"); st.className = "status";
   if (app.net) { try { app.net.close(); } catch {} }
   app.code = code;
   const net = (app.net = makeTransport(code, "guest"));
-  const timeout = setTimeout(() => { if (app.net === net && !net.open) { net.close(); app.net = null; toMenu("Keine Verbindung zustande gekommen. Anderes WLAN oder mobile Daten probieren."); } }, 20000);
+  const timeout = setTimeout(() => { if (app.net === net && !net.open) { net.close(); app.net = null; toMenu(txt("join.timeout")); } }, 20000);
   net.onopen = () => {
     if (app.net !== net) return;
     clearTimeout(timeout);
-    app.mode = "guest"; app.kind = "duell"; app.me = 1; app.oppName = "Freund"; app.match = null; app.gv = newGuestView(); app.rival = null;
+    app.mode = "guest"; app.kind = "duell"; app.me = 1; app.oppName = txt("rival.default"); app.match = null; app.gv = newGuestView(); app.rival = null;
     begin();
     app.skins = [otherSkin(state.skin, null), state.skin];
     net.send({ k: "hello", sk: state.skin, id: myId, nm: state.name });
@@ -2279,13 +2570,13 @@ function joinGame(code) {
     else if (m.k === "emo" && Number.isInteger(m.e) && m.e >= 0 && m.e < EMOTES.length) showEmote(0, m.e);
     else if (m.k === "pause") app.hostAway = true;
     else if (m.k === "resume") app.hostAway = false;
-    else if (m.k === "bye") toMenu("Dein Freund hat das Spiel verlassen.");
+    else if (m.k === "bye") toMenu(txt("net.left"));
   };
-  net.onclose = () => { if (app.net === net) { clearTimeout(timeout); toMenu("Verbindung getrennt."); } };
+  net.onclose = () => { if (app.net === net) { clearTimeout(timeout); toMenu(txt("net.lost")); } };
   net.onerror = type => {
     if (app.net !== net || net.open) return;
     clearTimeout(timeout); net.close(); app.net = null;
-    toMenu(type === "peer-unavailable" ? `Kein offenes Spiel mit Code ${code} gefunden.` : "Verbindung nicht möglich. Internet prüfen und nochmal versuchen.");
+    toMenu(type === "peer-unavailable" ? txt("join.notFound", { code }) : txt("join.fail"));
   };
 }
 
@@ -2297,52 +2588,52 @@ function showEnd(view) {
   const coop = view.mode === "boss" && view.snakes.filter(b => !b.boss).length > 1;
   const bl = view.snakes.findIndex(b => b.boss), mine = view.scores[myTeam(view)];
   const others = view.mode === "boss" ? [view.scores[teamOf(view, bl)]] : view.scores.filter((_, i) => i !== app.me);
-  const score = others.length === 1 ? `${mine} : ${others[0]}` : `${mine} : ${Math.max(...others)} (bester Gegner)`;
-  let sub = `Endstand ${duo ? `${view.scores[0]} : ${view.scores[1]}` : score}`;
+  const score = others.length === 1 ? `${mine} : ${others[0]}` : txt("end.bestFoe", { a: mine, b: Math.max(...others) });
+  let sub = txt("end.score", { s: duo ? `${view.scores[0]} : ${view.scores[1]}` : score });
   if (app.mode === "solo") {
     if (app.kind === "duell") {
       store.set("first", true);                                                // ab jetzt kein Anfänger-Computer mehr
       if (won) {
-        state.wins++; state.level++; save(); sub += ` · Stufe ${state.level} freigeschaltet`;
+        state.wins++; state.level++; save(); sub += txt("end.levelUp", { n: state.level });
         const neu = SKINS.find(k => k.unlock === state.level);
-        if (neu) sub += ` · Neues Wurm-Design: ${neu.name}`;
+        if (neu) sub += txt("end.newSkin", { name: skinName(neu) });
       }
-      $("againBtn").textContent = won ? `Weiter: Stufe ${state.level}` : "Nochmal versuchen";
-    } else $("againBtn").textContent = "Nochmal";
+      $("againBtn").textContent = won ? txt("end.nextLevel", { n: state.level }) : txt("end.retry");
+    } else $("againBtn").textContent = txt("end.again");
     if (app.kind === "boss" && won) {                                          // Boss besiegt: nächsten freischalten
       const first = bossesBeaten[app.boss] !== true, next = BOSS_ORDER[BOSS_ORDER.indexOf(app.boss) + 1];
       bossesBeaten[app.boss] = true; store.set("bosses", bossesBeaten);
-      if (first && next) { sub += ` · Neuer Boss freigeschaltet: ${BOSS_INFO[next].name}`; app.boss = next; $("againBtn").textContent = `Weiter: ${BOSS_INFO[next].name}`; }
+      if (first && next) { sub += txt("end.newBoss", { name: bossName(next) }); app.boss = next; $("againBtn").textContent = txt("end.next", { name: bossName(next) }); }
     }
-  } else $("againBtn").textContent = "Revanche";
-  if (coop) sub += won ? "\nIhr habt den Boss gemeinsam besiegt! 🤝" : draw ? "" : "\nDer Boss war diesmal stärker – nochmal zusammen!";
+  } else $("againBtn").textContent = txt("end.rematch");
+  if (coop) sub += won ? "\n" + txt("end.coopWin") : draw ? "" : "\n" + txt("end.coopLose");
   else if ((app.mode === "host" || app.mode === "guest") && app.rival) {           // Bilanz gegen diesen Freund
     const r = rivals[app.rival] || (rivals[app.rival] = { w: 0, l: 0, d: 0, s: 0 }), friend = 1 - app.me; r.t = Date.now();
     if (won) { r.w++; r.s = r.s > 0 ? r.s + 1 : 1; } else if (draw) r.d++; else if (w === friend) { r.l++; r.s = r.s < 0 ? r.s - 1 : -1; }
-    else sub += "\nEin Computer-Wurm hat gewonnen – zählt nicht für eure Bilanz.";        // Überleben: gegen Bots verloren
+    else sub += "\n" + txt("end.cpuWon");        // Überleben: gegen Bots verloren
     store.set("rivals", rivals);
-    sub += `\nBilanz gegen ${rivalName(app.rival)}: ${r.w} : ${r.l}` + (r.d ? ` (${r.d}× unentschieden)` : "") +
-      (r.s >= 2 ? ` · 🔥 ${r.s} Siege in Folge` : r.s <= -2 ? ` · ${-r.s} Niederlagen in Folge` : "");
+    sub += "\n" + txt("rival.greet", { name: rivalName(app.rival), w: r.w, l: r.l }) + (r.d ? ` (${txt("rival.draws", { n: r.d })})` : "") +
+      (r.s >= 2 ? " · " + txt("rival.winStreak", { n: r.s }) : r.s <= -2 ? " · " + txt("rival.loseStreak", { n: -r.s }) : "");
   }
-  const title = view.mode === "boss" && won ? `${BOSS_INFO[view.boss] ? BOSS_INFO[view.boss].name : "Boss"} besiegt! 👑` : "Duell gewonnen! 🏆";
-  $("endTitle").innerHTML = draw ? "Unentschieden" : duo ? `<span class="win">Spieler ${w + 1} gewinnt! 🏆</span>` :
-    won ? `<span class="win">${title}</span>` : `<span class="lose">${app.kind === "boss" ? "Der Boss war stärker" : "Duell verloren"}</span>`;
+  const title = view.mode === "boss" && won ? txt("end.bossBeaten", { name: BOSS_INFO[view.boss] ? bossName(view.boss) : "Boss" }) : txt("end.won");
+  $("endTitle").innerHTML = draw ? txt("ban.draw") : duo ? `<span class="win">${txt("end.pWins", { n: w + 1 })}</span>` :
+    won ? `<span class="win">${title}</span>` : `<span class="lose">${txt(app.kind === "boss" ? "end.bossStronger" : "end.lost")}</span>`;
   $("endSub").textContent = sub;
   showPanel("endPanel"); refreshClipBtn();
   if (duo && app.tour && !app.tour.done) {                                    // Turnier: Station auswerten
     const T = app.tour; if (w >= 0) T.wins[w]++; T.k++;
-    const ARN = a => ARENA_NAME[a], stand = `Turnier ${T.wins[0]} : ${T.wins[1]}`;
+    const ARN = arenaName, stand = txt("tour.score", { a: T.wins[0], b: T.wins[1] });
     T.done = T.wins[0] >= 2 || T.wins[1] >= 2 || T.k >= TOUR.length;
     if (T.done) {
       const tw = T.wins[0] === T.wins[1] ? -1 : T.wins[0] > T.wins[1] ? 0 : 1;
-      $("endTitle").innerHTML = tw < 0 ? "Turnier unentschieden" : `<span class="win">Spieler ${tw + 1} gewinnt das Turnier! 🏆</span>`;
-      $("endSub").textContent = `${stand} · letzte Arena: ${ARN(TOUR[T.k - 1])} ${view.scores[0]} : ${view.scores[1]}`;
-      $("againBtn").textContent = "Neues Turnier";
+      $("endTitle").innerHTML = tw < 0 ? txt("tour.draw") : `<span class="win">${txt("tour.win", { n: tw + 1 })}</span>`;
+      $("endSub").textContent = `${stand} · ${txt("tour.last", { name: ARN(TOUR[T.k - 1]), a: view.scores[0], b: view.scores[1] })}`;
+      $("againBtn").textContent = txt("tour.new");
       if (tw >= 0) { confetti(); setTimeout(confetti, 600); [523, 659, 784, 1047, 1319].forEach((f, k) => setTimeout(() => tone(f, k === 4 ? 0.6 : 0.16, "triangle", 0.3), k * 140)); }
     } else {
-      $("endTitle").innerHTML = draw ? `${ARN(TOUR[T.k - 1])}: unentschieden` : `<span class="win">${ARN(TOUR[T.k - 1])}: Spieler ${w + 1} gewinnt!</span>`;
-      $("endSub").textContent = `${stand} · Nächste Arena: ${ARN(TOUR[T.k])}`;
-      $("againBtn").textContent = `Weiter: ${ARN(TOUR[T.k])}`;
+      $("endTitle").innerHTML = draw ? txt("tour.arenaDraw", { name: ARN(TOUR[T.k - 1]) }) : `<span class="win">${txt("tour.arenaWin", { name: ARN(TOUR[T.k - 1]), n: w + 1 })}</span>`;
+      $("endSub").textContent = `${stand} · ${txt("tour.nextArena", { name: ARN(TOUR[T.k]) })}`;
+      $("againBtn").textContent = txt("end.next", { name: ARN(TOUR[T.k]) });
       if (!draw) tone(784, 0.25, "triangle", 0.3);
     }
     return;
@@ -2509,19 +2800,20 @@ $("tourBtn").onclick = startTour;
 /* Boss-Auswahl: besiegte Bosse grün umrandet, gesperrte grau mit Hinweis */
 function buildBossList() {
   const list = $("bossList"); list.innerHTML = "";
-  $("bossTitle").textContent = `👑 Bosse · ${BOSS_ORDER.filter(b => bossesBeaten[b] === true).length}/4 besiegt`;
+  $("bossTitle").textContent = txt("boss.title", { n: BOSS_ORDER.filter(b => bossesBeaten[b] === true).length });
   BOSS_ORDER.forEach((id, k) => {
     const info = BOSS_INFO[id], open = bossOpen(id), beaten = bossesBeaten[id] === true;
     const b = document.createElement("button"); b.className = "btn" + (k % 2 ? " alt" : "") + (open ? "" : " locked") + (beaten ? " beaten" : ""); b.dataset.boss = id;
-    b.textContent = `${info.icon} ${info.name}${beaten ? " ✓" : ""}`;
-    const sm = document.createElement("small"); sm.textContent = open ? info.text : `🔒 Besiege zuerst: ${BOSS_INFO[BOSS_ORDER[k - 1]].name}`; b.appendChild(sm);
-    b.onclick = () => { if (!open) { showToast(`🔒 Erst ${BOSS_INFO[BOSS_ORDER[k - 1]].name} besiegen`); return; } app.boss = id; startSolo("boss"); };
+    b.textContent = `${info.icon} ${bossName(id)}${beaten ? " ✓" : ""}`;
+    const prev = k > 0 ? bossName(BOSS_ORDER[k - 1]) : "";
+    const sm = document.createElement("small"); sm.textContent = open ? txt("boss." + id + ".text") : txt("boss.locked", { name: prev }); b.appendChild(sm);
+    b.onclick = () => { if (!open) { showToast(txt("boss.lockedToast", { name: prev })); return; } app.boss = id; startSolo("boss"); };
     list.appendChild(b);
   });
 }
 $("bossBtn").onclick = () => { buildBossList(); showPanel("bossPanel"); };
 $("bossBack").onclick = () => showPanel("modePanel");
-const refreshArenaBtn = () => { $("arenaBtn").querySelector("span").textContent = ARENA_NAME[state.arena]; $("lobbyArenaBtn").textContent = `🏟️ ${ARENA_NAME[state.arena]}`; };
+const refreshArenaBtn = () => { $("arenaBtn").querySelector("span").textContent = arenaName(state.arena); $("lobbyArenaBtn").textContent = `🏟️ ${arenaName(state.arena)}`; };
 const nextArena = () => { const ids = Object.keys(ARENAS); state.arena = ids[(ids.indexOf(state.arena) + 1) % ids.length]; save(); refreshArenaBtn(); };
 $("arenaBtn").onclick = () => { nextArena(); startDemo(); };          // das Demo-Duell zeigt die gewählte Arena sofort
 $("lobbyArenaBtn").onclick = () => { nextArena(); if (app.mode === "lobby") startDemo(); };
@@ -2529,9 +2821,8 @@ $("onlineBtn").onclick = () => { $("onlineStatus").textContent = ""; showPanel("
 $("onlineBack").onclick = () => showPanel("menuPanel");
 /* Online-Spielart (wählt der Gastgeber in der Lobby) */
 const NET_MODES = ["duell", "futter", "ueberleben"].concat(BOSS_ORDER.map(b => "boss:" + b));
-const NET_MODE_NAME = { duell: "🎮 Duell", futter: "🍎 Futterjagd", ueberleben: "🐍 Überleben (+2 Computer)" };
-for (const b of BOSS_ORDER) NET_MODE_NAME["boss:" + b] = `👑 Zu zweit gegen ${BOSS_INFO[b].name}`;
-const refreshNetModeBtn = () => ($("netModeBtn").textContent = NET_MODE_NAME[state.netmode]);
+const netModeName = m => (m.startsWith("boss:") ? txt("netmode.boss", { name: bossName(m.slice(5)) }) : txt("netmode." + m));
+const refreshNetModeBtn = () => ($("netModeBtn").textContent = netModeName(state.netmode));
 $("netModeBtn").onclick = () => { state.netmode = NET_MODES[(NET_MODES.indexOf(state.netmode) + 1) % NET_MODES.length]; save(); refreshNetModeBtn(); };
 refreshNetModeBtn();
 refreshArenaBtn();
@@ -2552,7 +2843,7 @@ EMOTES.forEach((em, k) => {
 });
 $("emoBtn").onclick = () => $("emoBar").classList.toggle("hidden");
 $("clipBtn").onclick = saveClip;
-const refreshClipToggle = () => ($("clipToggle").textContent = `🎬 Clips: ${state.clip ? "an" : "aus"}`);
+const refreshClipToggle = () => ($("clipToggle").textContent = txt("set.clip", { state: txt(state.clip ? "set.on" : "set.off") }));
 $("clipToggle").onclick = () => { state.clip = !state.clip; save(); refreshClipToggle(); };
 refreshClipToggle();
 $("hostBtn").onclick = hostGame;
@@ -2560,7 +2851,7 @@ $("joinBtn").onclick = () => joinGame($("codeInput").value);
 $("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") joinGame($("codeInput").value); });
 $("lobbyCancel").onclick = () => toMenu();
 $("helpBtn").onclick = () => showPanel("helpPanel");
-const refreshSteerBtn = () => ($("steerBtn").textContent = state.steer === "finger" ? "👆 Lenkung: Zum Finger" : "🕹️ Lenkung: Kreis");
+const refreshSteerBtn = () => ($("steerBtn").textContent = txt(state.steer === "finger" ? "set.steer.finger" : "set.steer.kreis"));
 $("steerBtn").onclick = () => { state.steer = state.steer === "finger" ? "kreis" : "finger"; save(); refreshSteerBtn(); };
 refreshSteerBtn();
 /* Auswahl-Übersicht: eine Kachel pro Design mit kleiner Vorschau (drei Glieder und Kopf) */
@@ -2591,8 +2882,8 @@ function buildSkinGrid() {
     t.className = "skintile" + (k.id === state.skin ? " sel" : "") + (free ? "" : " locked");
     t.dataset.id = k.id;
     const c = document.createElement("canvas"); drawSkinPreview(c, k);
-    const name = document.createElement("span"); name.textContent = k.name;
-    const sub = document.createElement("small"); sub.textContent = free ? "" : !levelOk ? `🔒 ab Stufe ${k.unlock}` : `⭐ ${k.stars}`;
+    const name = document.createElement("span"); name.textContent = skinName(k);
+    const sub = document.createElement("small"); sub.textContent = free ? "" : !levelOk ? txt("skin.fromLevel", { n: k.unlock }) : `⭐ ${k.stars}`;
     t.append(c, name, sub);
     t.onclick = () => {
       const st = $("skinStatus");
@@ -2601,13 +2892,13 @@ function buildSkinGrid() {
         if (armed === k.id) {                              // zweites Tippen: freischalten
           starCount -= k.stars; owned[k.id] = true; state.skin = k.id; app.preview = null; save(); saveGoals();
           demoSkins(); refreshSkinBtn(); buildSkinGrid();
-          $("skinStatus").textContent = `${k.name} freigeschaltet! Du hast noch ${starCount} ⭐.`;
+          $("skinStatus").textContent = txt("skin.unlocked", { name: skinName(k), n: starCount });
           return;
         }
-        armed = k.id; app.preview = k.id; st.textContent = `Nochmal tippen: ${k.name} für ${k.stars} ⭐ freischalten (du hast ${starCount} ⭐).`;
+        armed = k.id; app.preview = k.id; st.textContent = txt("skin.tapAgain", { name: skinName(k), cost: k.stars, n: starCount });
       }
-      else if (forStars && levelOk) { armed = null; app.preview = k.id; st.textContent = `${k.name} kostet ${k.stars} ⭐, du hast ${starCount}. Sterne gibt es für Aufgaben und Erfolge.`; }
-      else { armed = null; app.preview = k.id; st.textContent = `${k.name} gibt es ab Stufe ${k.unlock}. Du spielst weiter mit ${skinById(state.skin).name}.`; }
+      else if (forStars && levelOk) { armed = null; app.preview = k.id; st.textContent = txt("skin.cost", { name: skinName(k), cost: k.stars, n: starCount }); }
+      else { armed = null; app.preview = k.id; st.textContent = txt("skin.level", { name: skinName(k), lv: k.unlock, cur: skinName(skinById(state.skin)) }); }
       demoSkins(); refreshSkinBtn();
       for (const el of grid.children) el.classList.toggle("sel", el.dataset.id === state.skin);
     };
@@ -2618,7 +2909,10 @@ $("skinBtn").onclick = () => { $("skinStatus").textContent = ""; buildSkinGrid()
 $("skinDone").onclick = () => { app.preview = null; demoSkins(); refreshSkinBtn(); refreshProfile(); showPanel("menuPanel"); };
 
 $("helpClose").onclick = () => showPanel("menuPanel");
-const refreshVibBtn = () => ($("vibBtn").textContent = `📳 Vibration: ${state.vib ? "an" : "aus"}`);
+/* Sprache umschalten (der Reihe nach durch alle Sprachen der Übersetzungsliste) */
+const refreshLangBtn = () => ($("langBtn").textContent = txt("set.lang"));
+$("langBtn").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("lang", lang); applyLang(); };
+const refreshVibBtn = () => ($("vibBtn").textContent = txt("set.vib", { state: txt(state.vib ? "set.on" : "set.off") }));
 $("vibBtn").onclick = () => { state.vib = !state.vib; save(); refreshVibBtn(); if (state.vib && navigator.vibrate) try { navigator.vibrate(30); } catch {} };
 refreshVibBtn();
 $("goalBtn").onclick = () => { showGoalTab("goals"); showPanel("goalPanel"); };
@@ -2630,27 +2924,30 @@ $("nameInput").addEventListener("change", () => { state.name = cleanName($("name
 $("rivalBtn").onclick = () => { buildRivalList(); showPanel("rivalPanel"); };
 $("rivalDone").onclick = () => showPanel("onlinePanel");
 $("menuBtn").onclick = () => toMenu();
-$("quitBtn").onclick = () => { if (confirm("Spiel wirklich verlassen?")) toMenu(); };
+$("quitBtn").onclick = () => { if (confirm(txt("quit.confirm"))) toMenu(); };
 $("againBtn").onclick = () => {
   if (app.mode === "solo") startSolo(app.kind);
   else if (app.mode === "duo") { if (app.tour && app.tour.done) startTour(); else startDuo(); }
   else if (app.mode === "host") startNetMatch();
-  else if (app.mode === "guest" && app.net) { app.net.send({ k: "again" }); showToast("Revanche angefragt …"); }
+  else if (app.mode === "guest" && app.net) { app.net.send({ k: "again" }); showToast(txt("rematch.asked")); }
 };
 $("shareBtn").onclick = async () => {
   const url = `${location.origin}${location.pathname}?join=${app.code}${LOCAL_NET ? "&net=local" : ""}`;
-  const textMsg = `Worm Attack gegen mich? Code ${app.code}`;
+  const textMsg = txt("share.text", { code: app.code });
   try {
     if (navigator.share) await navigator.share({ title: "Worm Attack", text: textMsg, url });
-    else { await navigator.clipboard.writeText(url); showToast("Link kopiert"); }
-  } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(url); showToast("Link kopiert"); } catch { showToast(url); } } }
+    else { await navigator.clipboard.writeText(url); showToast(txt("link.copied")); }
+  } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(url); showToast(txt("link.copied")); } catch { showToast(url); } } }
 };
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
-window.SD = { startTour, startTutorial, snd, gift, app, state, records, setRecord, rivalsList: () => rivals, input, input2, Sim, Bot, Match, SKINS, ARENAS, BOSSES, bossesBeaten, clip, rivals, startSolo, startDuo, skinsReady: false,
+window.SD = { i18n: { TEXTE, missing: () => [...i18nMissing], lang: () => lang, txt }, startTour, startTutorial, snd, gift, app, state, records, setRecord, rivalsList: () => rivals, input, input2, Sim, Bot, Match, SKINS, ARENAS, BOSSES, bossesBeaten, clip, rivals, startSolo, startDuo, skinsReady: false,
   goals: { stats, streak, achDone, owned, TASKS, ACHS, today, daily: () => ensureDaily(), stars: () => starCount, setStars: n => { starCount = n; saveGoals(); }, bump, check: checkGoals } };
 loadImageSkins().finally(() => { window.SD.skinsReady = true; if (!inGame()) { demoSkins(); refreshSkinBtn(); if (!$("skinPanel").classList.contains("hidden")) buildSkinGrid(); } });
 
+langRefresh.push(refreshSoloBtn, refreshSkinBtn, refreshArenaBtn, refreshGoalBtn, refreshSteerBtn, refreshVibBtn, refreshClipToggle, refreshSoundBtns,
+  refreshNetModeBtn, refreshLangBtn, () => { if (!$("giftPanel").classList.contains("hidden")) buildGift(); });
+applyLang();
 toMenu();
 if (params.get("join")) { $("codeInput").value = params.get("join"); joinGame(params.get("join")); history.replaceState(null, "", location.pathname + (LOCAL_NET ? "?net=local" : "")); }
 requestAnimationFrame(frame);

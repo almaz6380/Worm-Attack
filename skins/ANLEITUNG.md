@@ -79,12 +79,14 @@ verwendet. Sinnvoll ist Tripo für:
    ```json
    [
      { "ordner": "beispiel", "name": "Vorlage", "farbe": "#58d868", "stufe": 1 },
-     { "ordner": "drache", "name": "Smaragddrache", "farbe": "#2fbf9f", "stufe": 1, "seitlich": true },
+     { "ordner": "drache", "name": "Smaragddrache", "name_en": "Emerald Dragon", "farbe": "#2fbf9f", "stufe": 1, "seitlich": true },
      { "ordner": "lava", "name": "Lavawurm", "farbe": "#ff6a2b", "stufe": 1 }
    ]
    ```
    - `ordner`: Name deines Ordners. Nur Buchstaben, Zahlen, `-` und `_`.
    - `name`: so heißt das Design im Spiel (höchstens 18 Zeichen).
+   - `name_en` (freiwillig): der englische Name, den Spieler mit englischem Handy sehen. Fehlt er, steht dort der
+     deutsche Name.
    - `farbe`: Hauptfarbe für Punkteanzeige und Leuchten, als Farbcode wie `#ff6a2b`.
    - `stufe`: ab welcher Stufe gegen den Computer das Design frei ist. `1` heißt sofort.
    - `seitlich` (freiwillig): `true`, wenn der Kopf von der Seite gezeichnet ist (siehe oben).

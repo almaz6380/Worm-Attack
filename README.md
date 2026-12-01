@@ -1,5 +1,11 @@
 # Worm Attack
 
+**English:** A free worm duel for your phone. Play the computer, beat four bosses, team up or compete with friends
+online, or play two players on one phone. Steer with your thumb, eat food to grow, grab power-ups and cut your
+opponent off. The game speaks English and German (it follows your phone's language; switch under “Rules”).
+Play it at `https://almaz6380.github.io/Worm-Attack/`.
+
+**Deutsch:**
 Schlangen-Duell fürs Handy: **gegen den Computer**, **online gegen Freunde** oder **zu zweit an einem Handy**. Die Schlangen bewegen
 sich frei und fließend, nicht im Raster. Kostenlos, ohne Anmeldung, ohne API-Keys und ohne eigenen Server.
 
@@ -168,8 +174,13 @@ oder teilt der Knopf „🎬 Clip speichern“ das Video der letzten Runde, zum 
   Spielstand. Die Spuren baut der Gast selbst mit, zweimal pro Sekunde kommt ein voller Abgleich.
   Bibliothek: `peerjs@1.5.5` über jsDelivr.
 
+## Sprachen
+Das Spiel gibt es auf Englisch (Hauptsprache) und Deutsch. Es nimmt die Sprache des Handys und lässt sich unter
+„Regeln“ mit 🌐 umschalten. Alle Texte stehen in der Übersetzungsliste in `index.html`.
+
 ## Tests
 ```bash
+node tests/i18n.test.js                # Übersetzungen vollständig, kein deutscher Text außerhalb der Liste
 node tests/sim.test.js                 # Determinismus, Rundenverlauf, Bot-Stufen (nur Node)
 python3 -m http.server 8766 &          # App lokal starten
 node tests/ui.test.js                  # Partie gegen den Computer im simulierten iPhone (Playwright)

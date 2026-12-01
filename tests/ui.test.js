@@ -9,7 +9,7 @@ fs.mkdirSync(shots, { recursive: true });
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const ctx = await browser.newContext({ ...devices["iPhone 13"], locale: "de-DE" });   // die bisherigen Prüfungen laufen auf Deutsch
   // Vibration mitschreiben (echte Geräte vibrieren, im Test zählen wir die Aufrufe)
   await ctx.addInitScript(() => { window.__vib = []; try { Object.defineProperty(navigator, "vibrate", { value: p => { window.__vib.push(p); return true; }, configurable: true }); } catch {} });
   const page = await ctx.newPage();
@@ -425,7 +425,7 @@ fs.mkdirSync(shots, { recursive: true });
 
   // Fehlt ein Bild, fällt das Design auf die eingebaute Darstellung zurück und das Spiel läuft trotzdem
   // (eigener Browser-Kontext ohne Service-Worker, damit das Bild wirklich fehlt)
-  const ctx2 = await browser.newContext({ ...devices["iPhone 13"], serviceWorkers: "block" });
+  const ctx2 = await browser.newContext({ ...devices["iPhone 13"], locale: "de-DE", serviceWorkers: "block" });
   const page2 = await ctx2.newPage();
   const crashes = [];
   page2.on("pageerror", e => crashes.push(e.message));
@@ -449,6 +449,67 @@ fs.mkdirSync(shots, { recursive: true });
   await page2.waitForTimeout(500);
   await page2.screenshot({ path: path.join(shots, "6-bild-fehlt.png") });
   check(fb.there && fb.img === null && crashes.length === 0, `Fehlendes Bild: Design bleibt mit eingebauter Darstellung spielbar${crashes.length ? " – " + crashes.join("; ") : ""}`);
+  // ---------- Englisch (Hauptsprache): englisch eingestelltes iPhone ----------
+  const GERMAN = /[äöüÄÖÜß]|\b(der|das|und|nicht|ist|du|dein|deine|Runde|Spiel|Spieler|Gegner|gewinnt|gewonnen|verloren|Freund|Sterne?|Stufe|Leben|Nochmal|Weiter|Zurück|Fertig|Verbinde|Warte|für|auf|ein|eine|kein|oder|Aufgaben?|Erfolge?|Tag|Wurm|Lenkung|Unentschieden|gegen|Klassisch|Säulen|Spielarten|Regeln|Ziele|Spielen|Minze|Bonbon|Abholen|Verstanden|Sprache)\b/;
+  const ctx3 = await browser.newContext({ ...devices["iPhone 13"], locale: "en-US" });
+  const en = await ctx3.newPage();
+  const enErr = []; en.on("pageerror", e => enErr.push(e.message)); en.on("console", m => m.type() === "error" && enErr.push(m.text()));
+  await en.goto(URL + "?tag=2026-03-10");
+  await en.waitForSelector("#giftPanel:not(.hidden)", { timeout: 5000 });
+  const gEn = await en.evaluate(() => [SD.i18n.lang(), document.getElementById("giftPanel").innerText]);
+  check(gEn[0] === "en" && gEn[1].includes("daily gift") && gEn[1].includes("Collect"), "Englisches Handy ⇒ Spiel startet auf Englisch (Geschenk: „Your daily gift“)");
+  await en.click("#giftTake");
+  await en.waitForFunction(() => SD.skinsReady, null, { timeout: 10000 });
+  // alle Panels öffnen und nach deutschen Wörtern suchen
+  const visibleText = () => en.evaluate(() => [...document.querySelectorAll(".panel:not(.hidden), .tutbox:not(.hidden)")].map(p => p.innerText).join(" | "));
+  const panelCheck = [];
+  const look = async (name, open, close) => {
+    if (open) await open(); await en.waitForTimeout(250);
+    const tx = await visibleText(), m = tx.match(GERMAN);
+    panelCheck.push(m ? `${name}: „${m[0]}“ in „${tx.slice(Math.max(0, tx.indexOf(m[0]) - 30), tx.indexOf(m[0]) + 30)}“` : null);
+    await en.screenshot({ path: path.join(shots, `en-${name}.png`) });
+    if (close) await close();
+  };
+  await look("menue");
+  await look("spielarten", () => en.click("#modeBtn"));
+  await look("bosse", () => en.click("#bossBtn"), () => en.click("#bossBack").then(() => en.click("#modeBack")));
+  await look("online", () => en.click("#onlineBtn"));
+  await look("gegner", () => en.click("#rivalBtn"), () => en.click("#rivalDone").then(() => en.click("#onlineBack")));
+  await look("ziele", () => en.click("#goalBtn"));
+  await look("rekorde", () => en.click("#tabRecords"), () => en.click("#goalDone"));
+  await look("wuerme", () => en.click("#skinBtn"));
+  await en.click('.skintile[data-id="einhorn"]');
+  await look("wurm-gesperrt", null, () => en.click("#skinDone"));
+  await look("regeln", () => en.click("#helpBtn"), () => en.click("#helpClose"));
+  const bad = panelCheck.filter(Boolean);
+  check(bad.length === 0, `Alle Panels auf Englisch ohne deutsche Wörter${bad.length ? ": " + bad.join(" · ") : ""}`);
+  // Übungsrunde, erstes Duell im Schnelldurchlauf, Ergebnis
+  await en.click("#soloBtn");
+  const tuEn = await en.textContent("#tutText");
+  check(/drag/.test(tuEn) && !GERMAN.test(tuEn), `Übungsrunde auf Englisch („${tuEn.slice(0, 50)}…“)`);
+  await en.click("#tutSkip");
+  await en.waitForFunction(() => SD.app.kind === "duell" && SD.app.match.phase === "play", null, { timeout: 8000 });
+  await en.click("#pauseBtn"); await look("pause", null, () => en.click("#resumeBtn"));
+  await en.screenshot({ path: path.join(shots, "en-spiel.png") });
+  await en.evaluate(() => { const m = SD.app.match; m.bots[0] = new SD.Bot(10, 5); m.bots[1] = new SD.Bot(1, 6); let g = 0; while (!m.over && g++ < 60 * 70 * 9) m.tick(); });
+  await en.waitForSelector("#endPanel:not(.hidden)", { timeout: 8000 });
+  await en.waitForTimeout(400);
+  await look("ergebnis");
+  const endEn = await en.evaluate(() => document.getElementById("endTitle").textContent + " · " + document.getElementById("endSub").textContent + " · " + document.getElementById("againBtn").textContent);
+  check(/Duel won|Duel lost|Draw/.test(endEn) && !GERMAN.test(endEn), `Ergebnis auf Englisch: ${endEn}`);
+  await en.click("#menuBtn");
+  const miss = await en.evaluate(() => SD.i18n.missing());
+  check(miss.length === 0 && enErr.length === 0, `Kein Text fehlt, keine Fehler${miss.length ? ": " + miss.join(", ") : ""}${enErr.length ? " · " + enErr.join("; ") : ""}`);
+  // Umschalten auf Deutsch und zurück, die Wahl bleibt gespeichert
+  await en.click("#helpBtn"); await en.click("#langBtn");
+  const de1 = await en.evaluate(() => [SD.i18n.lang(), document.getElementById("helpClose").textContent, document.getElementById("soloBtn").textContent, document.documentElement.lang]);
+  check(de1[0] === "de" && de1[1] === "Verstanden" && de1[2].includes("SPIELEN") && de1[3] === "de", `Umschalten: sofort alles auf Deutsch (${de1[1]}, ${de1[2]})`);
+  await en.reload(); await en.waitForTimeout(600);
+  check((await en.evaluate(() => SD.i18n.lang())) === "de", "Gewählte Sprache bleibt nach dem Neuladen erhalten");
+  await en.click("#helpBtn"); await en.click("#langBtn");
+  check((await en.evaluate(() => [SD.i18n.lang(), JSON.parse(localStorage.getItem("sd_lang"))].join())) === "en,en", "Zurück auf Englisch");
+  await ctx3.close();
+
   console.log(`Screenshots: ${shots}`);
   await browser.close();
   process.exit(failed ? 1 : 0);

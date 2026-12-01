@@ -13,11 +13,12 @@ fs.mkdirSync(shots, { recursive: true });
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const ctx = await browser.newContext({ ...devices["iPhone 13"], locale: "de-DE" });     // Gastgeber auf Deutsch
   await ctx.addInitScript(() => { try { if (!localStorage.getItem("sd_name")) localStorage.setItem("sd_name", '"Anna"'); } catch {} });
   // Tägliches Geschenk als schon abgeholt markieren, damit das Menü direkt erscheint
   await ctx.addInitScript(() => { try { const d = new Date(), s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; localStorage.setItem("sd_gift", JSON.stringify({ last: s, n: 1 })); } catch {} });   // beide Fenster teilen sich den Speicher
   const host = await ctx.newPage(), guest = await ctx.newPage();
+  await guest.addInitScript(() => { try { Object.defineProperty(navigator, "languages", { get: () => ["en-US"] }); Object.defineProperty(navigator, "language", { get: () => "en-US" }); } catch {} });   // Gast auf Englisch
   const errors = [];
   for (const [n, p] of [["Gastgeber", host], ["Gast", guest]]) {
     p.on("pageerror", e => errors.push(`${n}: ${e.message}`));
@@ -123,9 +124,9 @@ fs.mkdirSync(shots, { recursive: true });
   await guest.waitForSelector("#endPanel:not(.hidden)", { timeout: 8000 }).catch(() => {});
   const ends = [await host.evaluate(() => [document.getElementById("endTitle").textContent, document.getElementById("endSub").textContent]),
                 await guest.evaluate(() => [document.getElementById("endTitle").textContent, document.getElementById("endSub").textContent])];
-  check(/gewonnen|verloren|Unentschieden/.test(ends[0][0]) && /gewonnen|verloren|Unentschieden/.test(ends[1][0]), `Ergebnis Gastgeber: ${ends[0].join(" · ")} | Gast: ${ends[1].join(" · ")}`);
-  check(ends[0][0] !== ends[1][0] || ends[0][0].includes("Unentschieden"), "Beide sehen das passende Gegenstück (Sieg/Niederlage)");
-  check(ends[0][1].includes("Bilanz gegen Anna") && ends[1][1].includes("Bilanz gegen Anna"), "Beide sehen die Bilanz mit dem Namen des Freundes (Anna)");
+  check(/gewonnen|verloren|Unentschieden/.test(ends[0][0]) && /Duel won|Duel lost|Draw/.test(ends[1][0]), `Ergebnis Gastgeber (Deutsch): ${ends[0].join(" · ")} | Gast (Englisch): ${ends[1].join(" · ")}`);
+  check(/gewonnen/.test(ends[0][0]) === /lost/.test(ends[1][0]) || /Unentschieden/.test(ends[0][0]), "Beide sehen das passende Gegenstück (Sieg/Niederlage), jeder in seiner Sprache");
+  check(ends[0][1].includes("Bilanz gegen Anna") && ends[1][1].includes("Record vs Anna"), "Beide sehen die Bilanz mit dem Namen des Freundes (Anna)");
   const rv = await host.evaluate(() => { const r = SD.rivalsList(), id = SD.app.rival; return { name: r[id] && r[id].n, opp: SD.app.oppName, t: r[id] && r[id].t > 0 }; });
   check(rv.name === "Anna" && rv.opp === "Anna" && rv.t, `Name des Freundes gespeichert und oben angezeigt (${rv.opp})`);
   await guest.screenshot({ path: path.join(shots, `online-${MODE}-4-ende-gast.png`) });
@@ -152,7 +153,7 @@ fs.mkdirSync(shots, { recursive: true });
   await guest.bringToFront();
   await guest.waitForSelector("#endPanel:not(.hidden)", { timeout: 8000 }).catch(() => {});
   const ue2 = await guest.evaluate(() => [document.getElementById("endTitle").textContent, document.getElementById("endSub").textContent]);
-  check(/gewonnen|verloren|Unentschieden/.test(ue2[0]) && /Bilanz/.test(ue2[1]), `Online-Überleben endet beim Gast: ${ue2.join(" · ").replace(/\n/g, " · ")}`);
+  check(/won|lost|Draw/.test(ue2[0]) && /Record|computer worm/.test(ue2[1]), `Online-Überleben endet beim Gast: ${ue2.join(" · ").replace(/\n/g, " · ")}`);
 
   // Boss zu zweit: beide Freunde gemeinsam gegen die Zwillinge
   await host.evaluate(() => { SD.state.netmode = "boss:zwillinge"; });
@@ -171,7 +172,7 @@ fs.mkdirSync(shots, { recursive: true });
   await guest.waitForSelector("#endPanel:not(.hidden)", { timeout: 8000 }).catch(() => {});
   const ce = [await host.evaluate(() => document.getElementById("endTitle").textContent + " · " + document.getElementById("endSub").textContent),
               await guest.evaluate(() => document.getElementById("endTitle").textContent + " · " + document.getElementById("endSub").textContent)];
-  check(/gemeinsam|stärker/.test(ce[0]) && /gemeinsam|stärker/.test(ce[1]) && ce[0].split(" · ")[0] === ce[1].split(" · ")[0], `Boss zu zweit endet für beide gleich: ${ce[1].replace(/\n/g, " · ")}`);
+  check(/gemeinsam|stärker/.test(ce[0]) && /together/.test(ce[1]) && /besiegt/.test(ce[0]) === /beaten/.test(ce[1]), `Boss zu zweit endet für beide gleich: ${ce[0].replace(/\n/g, " · ")} | ${ce[1].replace(/\n/g, " · ")}`);
 
   // Gastgeber verlässt ⇒ Gast landet mit Hinweis im Menü
   host.on("dialog", d => d.accept());
@@ -183,7 +184,7 @@ fs.mkdirSync(shots, { recursive: true });
   // Falscher Code ⇒ klare Meldung
   await guest.click("#onlineBtn"); await guest.fill("#codeInput", "0000"); await guest.click("#joinBtn");
   await guest.waitForFunction(() => document.getElementById("menuStatus").classList.contains("err"), null, { timeout: 25000 }).catch(() => {});
-  check((await guest.textContent("#menuStatus")).includes("Kein offenes Spiel"), `Falscher Code: „${(await guest.textContent("#menuStatus")).trim()}“`);
+  check((await guest.textContent("#menuStatus")).includes("No open game"), `Falscher Code: „${(await guest.textContent("#menuStatus")).trim()}“`);
 
   check(errors.length === 0, `Keine Konsolenfehler${errors.length ? ": " + errors.join("; ") : ""}`);
   await browser.close();

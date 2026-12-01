@@ -60,6 +60,9 @@ Bilder für neue Wurm-Designs kannst du einfach in den Chat schicken.
 7. **Acht weitere Designs** (von Claude gezeichnet), Auswahl-Übersicht, Prompts für alle Designs.
 8. **Sprint per Doppeltipp.**
 9. **Effekte, Tagesaufgaben, Erfolge, Sterne-Designs.**
+16. **Store-Plan, Schritt 2 (Sprachen):** Das Spiel spricht Englisch und Deutsch. Es richtet sich nach der Sprache des
+    Handys, umschaltbar unter „Regeln“ (🌐). Alle Texte stehen in einer Übersetzungsliste, weitere Sprachen kommen dort
+    als neue Spalte dazu.
 15. **Store-Plan, Schritt 1 (Spielspaß):** Übungsrunde beim ersten Start, erstes Duell gegen einen Anfänger-Computer,
     Pause-Knopf, Musik mit Schaltern für Töne und Musik, tägliches Geschenk, drei neue Sterne-Designs.
 14. **Alles fertig gemacht:** Turnier zu zweit an einem Handy (drei Arenen), Online-Pause mit Hinweis („… ist kurz
@@ -107,6 +110,8 @@ zurückmelden:
 - **Spielarten:** Ist der Boss zu schwer oder zu leicht? Ist Überleben gegen drei zu chaotisch?
 - **Zwei Spieler:** Kommt ihr euch mit den Fingern in die Quere? Stört, dass die Schrift für den oberen Spieler auf
   dem Kopf steht?
+- **Englisch:** Klingen die englischen Texte und Namen gut? (Joker heißen dort „power-ups“, die Bosse Giant, Bolt,
+  Twins, Bomber.)
 - **Erster Start:** Ist die Übungsrunde verständlich? Ist das erste Duell gegen den Anfänger zu leicht oder zu schwer?
 - **Musik:** Gefällt sie dir, oder nervt sie nach einer Weile? (Abschaltbar unter „Regeln“ und in der Pause.)
 - **Startbildschirm:** Gefällt er dir? Findest du alles (Lenkart steht jetzt unter „Regeln“)?
@@ -146,7 +151,7 @@ Deine Entscheidungen: **Google Play und Apple**, **Englisch als Hauptsprache plu
 | Schritt | Inhalt | Stand |
 | --- | --- | --- |
 | 1 | Spielspaß: Übungsrunde, Anfänger-Duell, Pause, Musik, tägliches Geschenk, neue Designs | ✅ erledigt, bitte auf dem Handy testen |
-| 2 | Englisch als Hauptsprache, Deutsch dazu: alle Texte in eine Übersetzungsliste, Sprache automatisch nach Handy, Umschalter | offen |
+| 2 | Englisch als Hauptsprache, Deutsch dazu: alle Texte in eine Übersetzungsliste, Sprache automatisch nach Handy, Umschalter | ✅ erledigt. Englische Texte vor der Veröffentlichung von einem Muttersprachler gegenlesen lassen |
 | 3 | Store-Unterlagen: Name prüfen, App-Symbol 1024 px, Store-Bilder und -Texte (EN/DE), Datenschutzerklärung, Altersfreigabe | offen. **Du:** Kontakt-E-Mail, ob dein Name im Store stehen darf |
 | 4 | Echte App mit Capacitor (Android und iPhone aus demselben Spiel), Vibration auch am iPhone, Bauen auf GitHub ohne eigenen Mac | offen |
 | 5 | Veröffentlichen: Google (25 $ einmalig, 12 Tester 14 Tage geschlossener Test), Apple (99 $ pro Jahr, TestFlight, Prüfung) | offen. **Du:** Konten anlegen, Tester finden |
@@ -155,7 +160,7 @@ Deine Entscheidungen: **Google Play und Apple**, **Englisch als Hauptsprache plu
 Weiterhin offen, weil es deine Rückmeldung braucht: Schwierigkeit für Menschen, direktere Lenkung des Gastes online,
 TURN-Server für schwierige Netze (eigener Vermittlungsdienst kostet ein paar Euro im Monat).
 
-**Empfehlung von Claude:** Jetzt Schritt 1 auf dem Handy ausprobieren (am besten mit gelöschten Website-Daten, dann
+**Empfehlung von Claude:** Schritt 1 und 2 auf dem Handy ausprobieren (Sprache unter „Regeln“ umschalten) (am besten mit gelöschten Website-Daten, dann
 siehst du alles wie ein neuer Spieler), auch online mit einem Freund. Danach Schritt 2 (Englisch).
 
 ## Wo was liegt
