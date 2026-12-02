@@ -142,7 +142,7 @@ Play. Jeder Lauf hat automatisch eine höhere Versionsnummer.
    `store/texte/en/titel.txt`, Hauptsprache Englisch (USA), die eben angelegte Bundle ID, SKU `wormattack`.
 4. **Zugangsschlüssel für GitHub** (damit GitHub die App selbst hochlädt):
    - App Store Connect → Benutzer und Zugriff → Integrationen → App Store Connect API → Schlüssel erzeugen,
-     Rolle **App Manager**.
+     Rolle **Admin** (App Manager reicht nicht: GitHub muss das Unterschreibe-Zertifikat selbst anlegen dürfen).
    - Die Datei `AuthKey_XXXX.p8` herunterladen (geht nur einmal!) und sicher aufbewahren.
    - Notieren: **Schlüssel-ID** und oben die **Issuer ID**.
    - Deine **Team ID** steht unter https://developer.apple.com/account → Membership details.

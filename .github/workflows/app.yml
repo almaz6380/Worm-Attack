@@ -27,7 +27,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Spiel in die App kopieren
         working-directory: app
-        run: npm ci && node kopieren.js && npx cap sync android
+        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 && node kopieren.js && npx cap sync android
       - name: Test-App bauen (APK, mit Probe-Werbung)
         working-directory: app
         run: |
@@ -63,14 +63,16 @@ jobs:
         with: { node-version: 24 }
       - name: Spiel in die App kopieren
         working-directory: app
-        run: npm ci && node kopieren.js && npx cap sync ios
+        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 && node kopieren.js && npx cap sync ios
       - name: Kontroll-Bau für den Simulator
         working-directory: app/ios/App
         run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 30
       - name: Unterschreiben und zu TestFlight hochladen
         if: env.APPLE_API_KEY_P8 != ''
         working-directory: app/ios/App
+        shell: bash
         run: |
+          set -eo pipefail                                   # Fehler von xcodebuild nicht durch „| tail“ verschlucken
           KEY="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY_ID.p8"; printf '%s' "$APPLE_API_KEY_P8" > "$KEY"
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $APPLE_API_KEY_ID -authenticationKeyIssuerID $APPLE_API_ISSUER_ID"
           sed "s/TEAM_ID_PLATZHALTER/$APPLE_TEAM_ID/" ../../ios-export/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
