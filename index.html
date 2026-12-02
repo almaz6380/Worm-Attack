@@ -131,6 +131,7 @@
   .giftdays div b { display: block; font-size: 15px; color: var(--text); }
   .giftdays div.past { border-color: rgba(61,220,132,0.5); color: var(--good); }
   .giftdays div.now { border: 2px solid var(--accent); background: rgba(255,211,77,0.16); color: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+  .privacy { text-align: center; font-size: 12.5px; color: var(--muted); text-decoration: underline; }
   .quit { position: absolute; left: 12px; top: max(10px, env(safe-area-inset-top)); width: 38px; height: 38px; border-radius: 50%;
     border: 1px solid var(--line); background: rgba(10,12,20,0.7); color: var(--muted); font: inherit; font-size: 16px; }
 </style>
@@ -296,6 +297,7 @@
       <button class="btn ghost small2" id="tutAgain" data-i18n="set.tut">🎓 Start tutorial</button>
       <button class="btn small2" id="helpClose" data-i18n="help.close">Got it</button>
     </div>
+    <a class="privacy" id="privacyLink" href="datenschutz.html" data-i18n="set.privacy">🔒 Privacy policy</a>
   </div>
 </div>
 
@@ -924,7 +926,7 @@ const TEXTE = {
       </ul>`,
     "set.steer.kreis": "🕹️ Steer: Joystick", "set.steer.finger": "👆 Steer: Finger",
     "set.fx": "{icon} Sounds: {state}", "set.music": "🎵 Music: {state}", "set.vib": "📳 Vibration: {state}", "set.clip": "🎬 Clips: {state}",
-    "set.on": "on", "set.off": "off", "set.lang": "🌐 English", "set.tut": "🎓 Tutorial", "help.close": "Got it",
+    "set.on": "on", "set.off": "off", "set.lang": "🌐 English", "set.tut": "🎓 Tutorial", "help.close": "Got it", "set.privacy": "🔒 Privacy policy",
     // Wörter mit Einzahl und Mehrzahl
     "w.star1": "star", "w.starN": "stars", "w.day1": "day", "w.dayN": "days", "w.life1": "life", "w.lifeN": "lives", "w.duel1": "duel", "w.duelN": "duels",
     // Namen
@@ -1072,7 +1074,7 @@ const TEXTE = {
       </ul>`,
     "set.steer.kreis": "🕹️ Lenkung: Kreis", "set.steer.finger": "👆 Lenkung: Zum Finger",
     "set.fx": "{icon} Töne: {state}", "set.music": "🎵 Musik: {state}", "set.vib": "📳 Vibration: {state}", "set.clip": "🎬 Clips: {state}",
-    "set.on": "an", "set.off": "aus", "set.lang": "🌐 Deutsch", "set.tut": "🎓 Übungsrunde", "help.close": "Verstanden",
+    "set.on": "an", "set.off": "aus", "set.lang": "🌐 Deutsch", "set.tut": "🎓 Übungsrunde", "help.close": "Verstanden", "set.privacy": "🔒 Datenschutzerklärung",
     "w.star1": "Stern", "w.starN": "Sterne", "w.day1": "Tag", "w.dayN": "Tage", "w.life1": "Leben", "w.lifeN": "Leben", "w.duel1": "Duell", "w.duelN": "Duelle",
     "arena.klassisch": "Klassisch", "arena.saeulen": "Säulen", "arena.karussell": "Karussell", "arena.portale": "Portale",
     "power.turbo": "Turbo", "power.ghost": "Geist", "power.scissors": "Schere", "power.wall": "Mauer", "power.magnet": "Magnet", "power.ice": "Eis", "power.shield": "Schild", "power.bomb": "Bombe",
@@ -1356,6 +1358,18 @@ const bossesBeaten = store.get("bosses", {}) || {};                // besiegte B
 const bossOpen = id => { const k = BOSS_ORDER.indexOf(id); return k <= 0 || bossesBeaten[BOSS_ORDER[k - 1]] === true; };
 const PEER_URL = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js";
 const params = new URLSearchParams(location.search);
+/* Läuft das Spiel als App (Capacitor)? Dann gibt es Zusatzfunktionen über die App: Vibration, Teilen, Zurück-Taste */
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const plugin = name => (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+/* Belohnungs-Video (Schritt 6, siehe store/GELD.md): vorbereitet, aber ABGESCHALTET. Erst einschalten, wenn es ein
+   Werbekonto gibt, die Datenschutzerklärung und die Store-Formulare angepasst sind. Solange REWARD.on falsch ist,
+   gibt es keinen Knopf, kein Nachladen und keine Datenweitergabe. */
+const REWARD = { on: false, stars: 1, perDay: 3 };
+function rewardReady() { return REWARD.on && NATIVE && !!plugin("AdMob"); }
+async function watchReward() {                        // liefert true, wenn das Video ganz angesehen wurde
+  if (!rewardReady()) return false;
+  try { const r = await plugin("AdMob").showRewardVideoAd(); return !!(r && r.amount); } catch (e) { return false; }
+}
 const LOCAL_NET = params.get("net") === "local";      // Test-Verbindung zwischen zwei Tabs, ohne Internet
 
 const app = {
@@ -1946,7 +1960,12 @@ function guestView(nowMs) {
 /* Ereignisse → Töne, Funken, Hinweise */
 const view0 = () => app.view || { mode: "duell", snakes: [] };
 /** Vibration (nur Android; iPhones unterstützen das im Browser nicht) */
-function vib(pattern) { if (!state.vib || !inGame() || !navigator.vibrate) return; try { navigator.vibrate(pattern); } catch {} }
+function vib(pattern) {
+  if (!state.vib || !inGame()) return;
+  const H = plugin("Haptics");                                     // in der App: auch auf dem iPhone
+  if (H) { try { if (Array.isArray(pattern)) H.vibrate({ duration: pattern.reduce((a, b) => a + b, 0) }); else H.impact({ style: pattern >= 50 ? "HEAVY" : "MEDIUM" }); } catch {} return; }
+  if (!navigator.vibrate) return; try { navigator.vibrate(pattern); } catch {}
+}
 function fx(e) {
   const mine = inGame() && e.i === app.me;
   if (e.type === "eat" && mine) app.roundFood = (app.roundFood || 0) + 1;
@@ -2284,6 +2303,15 @@ function refreshClipBtn() {
 async function saveClip() {
   if (!clip.blob) return;
   const type = clip.blob.type.split(";")[0] || "video/webm", file = new File([clip.blob], `worm-attack-clip.${type.includes("mp4") ? "mp4" : "webm"}`, { type });
+  const FS = plugin("Filesystem"), SH = plugin("Share");
+  if (FS && SH) {                                                  // in der App: Datei ablegen und über das Teilen-Menü des Handys anbieten
+    try {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(clip.blob); });
+      const w = await FS.writeFile({ path: file.name, data, directory: "CACHE" });
+      await SH.share({ title: "Worm Attack", files: [w.uri] });
+    } catch (e) { if (!/cancel/i.test(String(e && e.message))) showToast(txt("clip.saved")); }
+    return;
+  }
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Worm Attack" }); return; } }
   catch (e) { if (e && e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
@@ -2910,7 +2938,7 @@ $("skinDone").onclick = () => { app.preview = null; demoSkins(); refreshSkinBtn(
 
 $("helpClose").onclick = () => showPanel("menuPanel");
 /* Sprache umschalten (der Reihe nach durch alle Sprachen der Übersetzungsliste) */
-const refreshLangBtn = () => ($("langBtn").textContent = txt("set.lang"));
+const refreshLangBtn = () => { $("langBtn").textContent = txt("set.lang"); $("privacyLink").href = `datenschutz.html?lang=${lang}`; };
 $("langBtn").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("lang", lang); applyLang(); };
 const refreshVibBtn = () => ($("vibBtn").textContent = txt("set.vib", { state: txt(state.vib ? "set.on" : "set.off") }));
 $("vibBtn").onclick = () => { state.vib = !state.vib; save(); refreshVibBtn(); if (state.vib && navigator.vibrate) try { navigator.vibrate(30); } catch {} };
@@ -2940,7 +2968,16 @@ $("shareBtn").onclick = async () => {
   } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(url); showToast(txt("link.copied")); } catch { showToast(url); } } }
 };
 
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!NATIVE && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});   // die App braucht keinen
+/* Android-Zurück-Taste in der App: im Spiel Pause, in einem Fenster zurück zum Menü, im Menü App schließen */
+if (plugin("App")) plugin("App").addListener("backButton", () => {
+  if (inGame() && !app.endShown) { if (app.mode === "solo" || app.mode === "duo") { if (app.paused) resumeGame(); else pauseGame(); } else if (confirm(txt("quit.confirm"))) toMenu(); return; }
+  if (inGame() && app.endShown) { toMenu(); return; }
+  const open = PANELS.find(id => !$(id).classList.contains("hidden"));
+  if (app.mode === "lobby") toMenu();
+  else if (open && open !== "menuPanel" && open !== "giftPanel") showPanel("menuPanel");
+  else plugin("App").exitApp();
+});
 window.SD = { i18n: { TEXTE, missing: () => [...i18nMissing], lang: () => lang, txt }, startTour, startTutorial, snd, gift, app, state, records, setRecord, rivalsList: () => rivals, input, input2, Sim, Bot, Match, SKINS, ARENAS, BOSSES, bossesBeaten, clip, rivals, startSolo, startDuo, skinsReady: false,
   goals: { stats, streak, achDone, owned, TASKS, ACHS, today, daily: () => ensureDaily(), stars: () => starCount, setStars: n => { starCount = n; saveGoals(); }, bump, check: checkGoals } };
 loadImageSkins().finally(() => { window.SD.skinsReady = true; if (!inGame()) { demoSkins(); refreshSkinBtn(); if (!$("skinPanel").classList.contains("hidden")) buildSkinGrid(); } });

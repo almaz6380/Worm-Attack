@@ -37,6 +37,16 @@ simulierte Browser auf einem Rechner.
   keine Frameworks. Einzige fremde Bibliothek: `peerjs`, fest gepinnt, nur für den Online-Modus nachgeladen.
   **Ausnahme (vom User freigegeben):** Bilder für Wurm-Designs liegen als Dateien im Ordner `skins/`, so wie die
   Icons in `icons/`. Das Spiel muss auch ohne diese Bilder starten.
+  **Weitere Ausnahmen (Store-Plan, vom User freigegeben):** `app/` verpackt das Spiel mit Capacitor als Android- und
+  iPhone-App (nur Verpackung, Build-Werkzeuge nur dort), `datenschutz.html` ist die Datenschutzerklärung, `store/`
+  enthält Store-Texte, Store-Bilder und Werkzeuge. Das Spiel selbst bleibt in `index.html` und läuft weiter ohne
+  Build im Browser.
+- **Geheimnisse nie ins Repo:** Android-Upload-Schlüssel (`.jks`), Passwörter, Apple-Schlüssel (`.p8`) liegen nur als
+  GitHub-Secrets (`WA_KEYSTORE_BASE64`, `WA_KEYSTORE_PASSWORD`, `APPLE_TEAM_ID`, `APPLE_API_KEY_ID`,
+  `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_P8`). Persönliche Daten des Users nur in `store/kontakt.json`, die er selbst
+  ausfüllt.
+- **Werbung und Käufe sind aus** (`REWARD.on = false` in `index.html`, Plan in `store/GELD.md`). Nur auf ausdrückliche
+  Anweisung einschalten, dann Datenschutz, Store-Formulare und `tests/store.test.js` mit anpassen.
 - **Keine Kosten:** keine API-Keys, kein eigener Server, keine Käufe, keine Werbung ohne ausdrückliche Anweisung.
 - **Sprachen:** Alle Texte im Spiel nur über `txt("schlüssel", {werte})` und die Übersetzungsliste `TEXTE` zwischen
   `/* TEXTE-START` und `/* TEXTE-END */`, immer in **Englisch (Hauptsprache) und Deutsch**. Feste Texte der Seite tragen
@@ -63,6 +73,12 @@ simulierte Browser auf einem Rechner.
 | `README.md` | Regeln und Anleitung für Menschen |
 | `CLAUDE.md` | Diese Arbeitsanweisung |
 | `UEBERGABE.md` | Stand, Verlauf, Rückmeldungen des Users, offene Punkte und Ideen. Nach jeder größeren Änderung nachführen |
+| `datenschutz.html` | Datenschutzerklärung EN/DE, Kontakt aus `store/kontakt.json`, im Spiel unter „Regeln“ verlinkt |
+| `store/` | `texte/{en,de}/` Store-Texte, `bilder/{en,de}/` Store-Bilder (JPG), `werkzeug/symbol.js` (App-Symbol, Startbild), `werkzeug/bilder.js` (Store-Bilder), `README.md` Anleitung zum Veröffentlichen mit Formular-Antworten, `GELD.md` Plan für Werbung und Käufe, `kontakt.json` |
+| `app/` | Capacitor-App (`io.github.almaz6380.wormattack`): `kopieren.js` kopiert das Spiel nach `www/`, `android/`, `ios/`, `assets/` (Symbol- und Startbild-Quellen), `ios-export/ExportOptions.plist` |
+| `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets) |
+| `tests/app.test.js` | Spiel mit nachgestellter App-Umgebung (`window.Capacitor`): kein Service-Worker, Zurück-Taste, Haptics, Clip über Filesystem und Share |
+| `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung aus |
 | `tests/i18n.test.js` | Übersetzungen ohne Browser: vollständig, gleiche Platzhalter, kein deutscher Text außerhalb der Liste |
 | `tests/sim.test.js` | Simulation ohne Browser: Determinismus, Rundenverlauf, Bot-Stufen, jeder neue Joker, Arenen, Spielarten |
 | `tests/ui.test.js` | Simuliertes iPhone (Playwright): Menü, Lenkung, Sprint, Designs, Aufgaben, Sterne, Effekte, Clip, Arenen, Spielarten, zwei Spieler, Emotes, eine ganze Partie |
@@ -262,6 +278,8 @@ Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der Us
 | `RECS`, `records`, `setRecord`, `buildRecordList` | Rekorde: längster Wurm, meiste Futter und längstes Überleben in einer Runde, Sieges-Serie, schnellster Duell-Sieg, beste Futterjagd, schnellster Sieg pro Boss. Zeit = `Match.playTime` (gespielte Sekunden aller Runden). Meldung nur, wenn ein alter Rekord gebrochen wird; nicht im Modus „Zwei Spieler“ |
 | `BOSS_INFO`, `bossesBeaten`, `bossOpen`, `buildBossList` | Bosse für die Oberfläche: Name, Bild, Design, Freischalten. `app.boss` = gewählter Boss |
 | `TEXTE`, `txt()`, `plural()`, `fmtNum()`, `fmtDate()`, `applyLang()`, `langRefresh` | Sprachen: Texte, Platzhalter, Einzahl/Mehrzahl, Zahlen (2,35 / 2.35) und Daten je Sprache. `applyLang()` füllt die Seite neu und ruft alle Auffrisch-Funktionen in `langRefresh`. Namen über `arenaName`, `powerName`, `bossName`, `skinName`, `netModeName`, `whyText`. Bild-Designs: `name_en` in `skins/liste.json` |
+| `NATIVE`, `plugin(name)` | Läuft das Spiel als App? Dann Vibration über Haptics, Clip über Filesystem und Share, Android-Zurück-Taste (`backButton`), kein Service-Worker. Im Browser ändert sich nichts |
+| `REWARD`, `rewardReady`, `watchReward` | Belohnungs-Video, abgeschaltet (siehe `store/GELD.md`) |
 | `window.SD` | Zugriff für Tests: `i18n` (Texte, fehlende Schlüssel, Sprache), `app`, `state`, `input`, `input2`, `Sim`, `Bot`, `Match`, `SKINS`, `ARENAS`, `BOSSES`, `bossesBeaten`, `clip`, `rivals`, `startSolo`, `startDuo`, `goals` |
 
 **Erster Start und Spielgefühl (Schritt 1 des Store-Plans):**
@@ -386,6 +404,9 @@ Der User entscheidet, was als Nächstes kommt. Frag ihn, wenn er nichts vorgibt.
 enthält die vollständige Ideenliste mit Empfehlung.
 
 ### Erledigt
+- Store-Plan Schritte 3 bis 6 (02.12.2026): App-Symbol, Datenschutzerklärung, Store-Texte und -Bilder EN/DE, Capacitor-App
+  für Android und iPhone mit Bauen auf GitHub, Anleitung `store/README.md`, Geld-Plan `store/GELD.md` (aus).
+  Die App lief noch auf keinem echten Gerät. Offen beim User: Konten, Kontaktdaten, Secrets, Tester.
 - Repo eingerichtet, GitHub Pages läuft, Spiel ist installierbar.
 - Steuerung: neuester Finger lenkt, zwei Lenkarten, Sprint per Knopf und per Doppeltipp.
 - Aussehen: Glieder-Würmer mit Gesicht, 19 Designs (9 eingebaut, 10 mit Bildern), Auswahl-Übersicht,
@@ -433,7 +454,7 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
 
 ### Nur auf ausdrückliche Anweisung
 - Rangliste oder Matchmaking mit Fremden (braucht einen Server, also Kosten klären).
-- Als Store-App verpacken (Apple 99 $ pro Jahr, Google 25 $ einmalig).
+- Werbung und Käufe einschalten (Plan in `store/GELD.md`).
 
 ## Arbeitsweise
 
@@ -446,6 +467,13 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
   node tests/online.test.js local
   ```
   Nach Änderungen am Netz-Code zusätzlich `node tests/online.test.js peer`.
+  Zusätzlich `node tests/app.test.js` und `node tests/store.test.js`.
+- **App bauen lokal** (nur zum Prüfen, sonst baut GitHub): Capacitor braucht Node 24 oder neuer. `cd app && npm ci &&
+  node kopieren.js && npx cap sync`. Android: `cd app/android && ./gradlew assembleDebug` (Android-SDK nötig). Nach dem
+  Push die Läufe prüfen: `gh api repos/almaz6380/Worm-Attack/commits/<sha>/check-runs`.
+- Sichtbare Änderungen am Spiel: Store-Bilder mit `node store/werkzeug/bilder.js` neu machen (Server auf Port 8766),
+  neues Symbol mit `node store/werkzeug/symbol.js` und danach `cd app && npm run symbole`.
+- Vor dem Einreichen einer neuen Version `store/texte/*/neu.txt` aktualisieren.
 - Wer an `Sim` oder `Bot` dreht: die Zahlen aus `sim.test.js` vorher und nachher vergleichen und im Commit nennen.
 - Bei Änderungen an der Oberfläche die Screenshots in `tests/screenshots/` ansehen (Überlappungen, Lesbarkeit).
 - Bei Änderungen an `sw.js` oder den gespeicherten Dateien `VERSION` in `sw.js` hochzählen.

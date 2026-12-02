@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Worm Attack",
+  "name": "Worm Attack: Snake Duel",
   "short_name": "Worm Attack",
   "description": "Worm duel for your phone: play the computer, beat four bosses, or challenge friends online. Free, no sign-up.",
   "lang": "en",
@@ -10,10 +10,33 @@
   "orientation": "portrait",
   "background_color": "#05060a",
   "theme_color": "#05060a",
-  "categories": ["games"],
+  "categories": [
+    "games"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

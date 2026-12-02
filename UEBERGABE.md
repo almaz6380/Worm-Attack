@@ -1,6 +1,6 @@
 # Übergabe – Worm Attack
 
-Stand: 19. November 2026. Dieses Dokument fasst alles zusammen, was man braucht, um in einer neuen Sitzung
+Stand: 2. Dezember 2026. Dieses Dokument fasst alles zusammen, was man braucht, um in einer neuen Sitzung
 sauber weiterzuarbeiten. Die technischen Einzelheiten stehen in [`CLAUDE.md`](CLAUDE.md), die Spielregeln für
 Menschen in [`README.md`](README.md).
 
@@ -12,6 +12,20 @@ Menschen in [`README.md`](README.md).
 - **Repo:** `almaz6380/Worm-Attack`, öffentlich. Alles liegt auf `main`.
 - **Kosten:** keine. Keine API-Keys, kein eigener Server.
 - **Stand:** spielbar und online. Alle automatischen Tests sind grün.
+
+## Das musst du jetzt tun (Veröffentlichung)
+
+Alles, was Claude machen kann, ist fertig. Die genaue Anleitung mit jedem Klick steht in
+[`store/README.md`](store/README.md).
+
+1. **Schlüssel sichern:** Die drei Dateien des Android-Schlüssels (im Chat vom 02.12.2026 geschickt) an zwei sicheren
+   Orten speichern. Nie ins Repo legen.
+2. **Kontaktdaten** in `store/kontakt.json` eintragen (Name, öffentliche E-Mail, Land).
+3. **Schlüssel bei GitHub hinterlegen:** `WA_KEYSTORE_BASE64` und `WA_KEYSTORE_PASSWORD` (Anleitung Teil C).
+4. **Test-App ausprobieren:** APK aus GitHub Actions aufs Android-Handy laden (Anleitung Teil B).
+5. **Google:** Konto (25 $), App anlegen, Texte und Bilder einfügen, Formulare, **12 Tester für 14 Tage** finden.
+6. **Apple:** Konto (99 $ pro Jahr), Zugangsschlüssel bei GitHub hinterlegen, TestFlight, Prüfung.
+7. Englische Store-Texte am besten von jemandem gegenlesen lassen, der gut Englisch spricht.
 
 ## So startest du eine neue Sitzung
 
@@ -60,6 +74,11 @@ Bilder für neue Wurm-Designs kannst du einfach in den Chat schicken.
 7. **Acht weitere Designs** (von Claude gezeichnet), Auswahl-Übersicht, Prompts für alle Designs.
 8. **Sprint per Doppeltipp.**
 9. **Effekte, Tagesaufgaben, Erfolge, Sterne-Designs.**
+17. **Store-Plan, Schritte 3 bis 6:** Neues App-Symbol, Datenschutzerklärung (Englisch, Deutsch, im Spiel unter
+    „Regeln“ verlinkt), Store-Texte und Store-Bilder in beiden Sprachen, echte App für Android und iPhone (Ordner
+    `app/`), die GitHub automatisch baut. In der App: Vibration auch am iPhone, Clips über das Teilen-Menü,
+    Android-Zurück-Taste. Anleitung zum Veröffentlichen (`store/README.md`), Plan für Werbung und Käufe
+    (`store/GELD.md`, noch ausgeschaltet).
 16. **Store-Plan, Schritt 2 (Sprachen):** Das Spiel spricht Englisch und Deutsch. Es richtet sich nach der Sprache des
     Handys, umschaltbar unter „Regeln“ (🌐). Alle Texte stehen in einer Übersetzungsliste, weitere Sprachen kommen dort
     als neue Spalte dazu.
@@ -152,16 +171,16 @@ Deine Entscheidungen: **Google Play und Apple**, **Englisch als Hauptsprache plu
 | --- | --- | --- |
 | 1 | Spielspaß: Übungsrunde, Anfänger-Duell, Pause, Musik, tägliches Geschenk, neue Designs | ✅ erledigt, bitte auf dem Handy testen |
 | 2 | Englisch als Hauptsprache, Deutsch dazu: alle Texte in eine Übersetzungsliste, Sprache automatisch nach Handy, Umschalter | ✅ erledigt. Englische Texte vor der Veröffentlichung von einem Muttersprachler gegenlesen lassen |
-| 3 | Store-Unterlagen: Name prüfen, App-Symbol 1024 px, Store-Bilder und -Texte (EN/DE), Datenschutzerklärung, Altersfreigabe | offen. **Du:** Kontakt-E-Mail, ob dein Name im Store stehen darf |
-| 4 | Echte App mit Capacitor (Android und iPhone aus demselben Spiel), Vibration auch am iPhone, Bauen auf GitHub ohne eigenen Mac | offen |
-| 5 | Veröffentlichen: Google (25 $ einmalig, 12 Tester 14 Tage geschlossener Test), Apple (99 $ pro Jahr, TestFlight, Prüfung) | offen. **Du:** Konten anlegen, Tester finden |
-| 6 | Später: Käufe (Design-Pakete, „ohne Werbung“) und freiwillige Belohnungs-Videos; dafür Impressum, Einwilligung, größere Datenschutzerklärung, Altersgruppe ab 13 | wenn die App im Store läuft |
+| 3 | Store-Unterlagen: Name prüfen, App-Symbol 1024 px, Store-Bilder und -Texte (EN/DE), Datenschutzerklärung, Antworten für Formulare | ✅ erledigt (`store/`). **Du:** `store/kontakt.json` ausfüllen |
+| 4 | Echte App mit Capacitor (Android und iPhone aus demselben Spiel), Vibration auch am iPhone, Bauen auf GitHub ohne eigenen Mac | ✅ gebaut, nur automatisch geprüft, **noch nie auf einem echten Gerät gelaufen** |
+| 5 | Veröffentlichen: Google (25 $ einmalig, 12 Tester 14 Tage geschlossener Test), Apple (99 $ pro Jahr, TestFlight, Prüfung) | vorbereitet. **Du:** siehe „Das musst du jetzt tun“ |
+| 6 | Später: Käufe (Design-Pakete, „ohne Werbung“) und freiwillige Belohnungs-Videos | geplant in `store/GELD.md`, im Spiel abgeschaltet. Einschalten, wenn die App im Store läuft |
 
 Weiterhin offen, weil es deine Rückmeldung braucht: Schwierigkeit für Menschen, direktere Lenkung des Gastes online,
 TURN-Server für schwierige Netze (eigener Vermittlungsdienst kostet ein paar Euro im Monat).
 
-**Empfehlung von Claude:** Schritt 1 und 2 auf dem Handy ausprobieren (Sprache unter „Regeln“ umschalten) (am besten mit gelöschten Website-Daten, dann
-siehst du alles wie ein neuer Spieler), auch online mit einem Freund. Danach Schritt 2 (Englisch).
+**Empfehlung von Claude:** Zuerst die Android-Test-App auf dem Handy ausprobieren, dann das Google-Konto anlegen
+und früh mit dem 14-Tage-Test anfangen, weil der am längsten dauert.
 
 ## Wo was liegt
 
@@ -169,7 +188,10 @@ siehst du alles wie ein neuer Spieler), auch online mit einem Freund. Danach Sch
 | --- | --- |
 | `index.html` | Das ganze Spiel |
 | `skins/` | Wurm-Bilder, `liste.json`, `ANLEITUNG.md`, `PROMPTS.md` |
-| `tests/` | Automatische Tests: Simulation, Oberfläche, Online |
+| `tests/` | Automatische Tests: Übersetzungen, Simulation, Oberfläche, Online, App, Store-Unterlagen |
+| `datenschutz.html` | Datenschutzerklärung (Englisch, Deutsch) |
+| `store/` | Store-Texte, Store-Bilder, Anleitung zum Veröffentlichen, Plan für Werbung und Käufe, `kontakt.json` |
+| `app/` | Die App für Android und iPhone (Capacitor). Gebaut wird auf GitHub (`.github/workflows/app.yml`) |
 | `CLAUDE.md` | Arbeitsanweisung für Claude: Regeln, Aufbau, Zahlen |
 | `README.md` | Spielregeln und Bedienung |
 | `UEBERGABE.md` | Dieses Dokument |

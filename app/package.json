@@ -1,0 +1,24 @@
+{
+  "name": "worm-attack-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Verpackt das Spiel (index.html) als Android- und iPhone-App mit Capacitor. Das Spiel selbst bleibt eine Datei.",
+  "scripts": {
+    "kopieren": "node kopieren.js",
+    "sync": "node kopieren.js && cap sync",
+    "symbole": "capacitor-assets generate --assetPath assets --iconBackgroundColor '#141633' --iconBackgroundColorDark '#141633' --splashBackgroundColor '#05060a' --splashBackgroundColorDark '#05060a'"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.0.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.0.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.0.0"
+  }
+}

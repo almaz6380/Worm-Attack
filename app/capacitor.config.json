@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.almaz6380.wormattack",
+  "appName": "Worm Attack",
+  "webDir": "www",
+  "backgroundColor": "#05060a",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}

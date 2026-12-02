@@ -162,6 +162,12 @@ oder teilt der Knopf „🎬 Clip speichern“ das Video der letzten Runde, zum 
   Online-Modus und die Installation brauchen.
 - Auf dem Handy öffnen und über *Teilen → Zum Home-Bildschirm* (iPhone) oder *App installieren* (Android) ablegen.
 
+## Datenschutz und App
+- Datenschutzerklärung: `https://almaz6380.github.io/Worm-Attack/datenschutz.html` (auch im Spiel unter „Regeln“).
+  Das Spiel sammelt keine Daten, alles bleibt auf dem Handy.
+- Die App für Android und iPhone liegt im Ordner `app/` und wird auf GitHub automatisch gebaut. Wie sie in die
+  Stores kommt, steht in `store/README.md`.
+
 ## Technik
 - Eine Datei `index.html`, Canvas 2D, reines JavaScript. Dazu Manifest, Service-Worker und Icons (installierbar,
   gegen den Computer auch offline spielbar).
@@ -186,5 +192,7 @@ python3 -m http.server 8766 &          # App lokal starten
 node tests/ui.test.js                  # Partie gegen den Computer im simulierten iPhone (Playwright)
 node tests/online.test.js local        # Online-Duell mit zwei Fenstern, ohne Internet
 node tests/online.test.js peer         # dasselbe über den echten PeerJS-Dienst
+node tests/app.test.js                 # Spiel als App (nachgestellte App-Umgebung): Zurück-Taste, Vibration, Teilen
+node tests/store.test.js               # Store-Texte, Bilder, Symbole, Datenschutz, keine Schlüssel im Repo
 ```
 `?net=local` in der Adresse schaltet auf eine Testverbindung zwischen zwei Tabs desselben Browsers um.
