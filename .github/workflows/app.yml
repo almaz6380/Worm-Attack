@@ -22,12 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24 }
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - name: Spiel in die App kopieren
         working-directory: app
-        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 && node kopieren.js && npx cap sync android
+        run: |
+          for i in 1 2 3; do npm ci --fetch-timeout=60000 --fetch-retries=5 && break; echo "Download fehlgeschlagen, neuer Versuch"; sleep 20; done
+          node kopieren.js && npx cap sync android
       - name: Test-App bauen (APK, mit Probe-Werbung)
         working-directory: app
         run: |
@@ -60,10 +62,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24 }
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
       - name: Spiel in die App kopieren
         working-directory: app
-        run: npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 && node kopieren.js && npx cap sync ios
+        run: |
+          for i in 1 2 3; do npm ci --fetch-timeout=60000 --fetch-retries=5 && break; echo "Download fehlgeschlagen, neuer Versuch"; sleep 20; done
+          node kopieren.js && npx cap sync ios
       - name: Kontroll-Bau für den Simulator
         working-directory: app/ios/App
         run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 30
