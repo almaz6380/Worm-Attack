@@ -8,11 +8,14 @@ SCHNELL GELERNT, SCHWER GEMEISTERT
 • Ab Sekunde 40 schrumpft die Arena: Sudden Death!
 • Eine kurze Übungsrunde erklärt alles in unter einer Minute
 
-8 JOKER
-Turbo, Geist, Schere, Mauer, Magnet, Eis, Schild und Bombe – jede Runde läuft anders.
+9 JOKER
+Turbo, Geist, Schere, Mauer, Magnet, Eis, Schild, Bombe und Schwarzes Loch – jede Runde läuft anders.
 
-4 ARENEN
-Klassisch, Säulen, ein Karussell aus kreisenden Blöcken und Portale, durch die du verschwindest und auf der anderen Seite wieder auftauchst.
+6 ARENEN
+Klassisch, Säulen, ein Karussell aus kreisenden Blöcken, Portale, schwarze Löcher, die dich einsaugen und woanders ausspucken, und eine glatte Eisfläche, auf der dein Wurm rutscht.
+
+METEORITEN
+Achtung von oben! Meteoriten schlagen in der Arena ein – raus aus dem roten Kreis, sonst verlierst du ein Drittel deiner Länge.
 
 SPIELARTEN
 • Duell gegen den Computer mit 10 Stufen

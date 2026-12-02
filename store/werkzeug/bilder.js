@@ -9,9 +9,9 @@ const OUT = path.join(__dirname, "..", "bilder");
 
 const SZENEN = [
   { id: "1-menue",   en: "Worm duels for your thumb",       de: "Wurm-Duelle für deinen Daumen" },
-  { id: "2-joker",   en: "8 power-ups – every round differs", de: "8 Joker – jede Runde anders" },
+  { id: "2-joker",   en: "9 power-ups – every round differs", de: "9 Joker – jede Runde anders" },
   { id: "3-boss",    en: "Beat four bosses",                 de: "Besiege vier Bosse" },
-  { id: "4-arenen",  en: "Portals, pillars & more arenas",   de: "Portale, Säulen und mehr Arenen" },
+  { id: "4-arenen",  en: "Black holes, ice & meteors",   de: "Schwarze Löcher, Eis, Meteoriten" },
   { id: "5-ueberleben", en: "Survive against three worms",   de: "Überlebe gegen drei Würmer" },
   { id: "6-online",  en: "Challenge your friends online",    de: "Fordere Freunde online heraus" },
 ];
@@ -46,7 +46,11 @@ async function szene(browser, lang, sz) {
     await p.waitForTimeout(300);
   }
   else if (sz.id === "3-boss") await spiel(() => { SD.state.arena = "klassisch"; SD.app.boss = "riese"; SD.startSolo("boss"); }, 12);
-  else if (sz.id === "4-arenen") await spiel(() => { SD.state.arena = "portale"; SD.startSolo("duell"); }, 18);
+  else if (sz.id === "4-arenen") {
+    await spiel(() => { SD.state.arena = "loecher"; SD.startSolo("duell"); }, 14);
+    await p.evaluate(() => { const s = SD.app.match.sim, o = s.snakes[1]; s.meteors.push({ x: o.x * 0.7, y: o.y * 0.7, at: s.t + 1.0 }); });
+    await p.waitForTimeout(350);
+  }
   else if (sz.id === "5-ueberleben") await spiel(() => { SD.state.arena = "karussell"; SD.startSolo("ueberleben"); }, 12);
   else if (sz.id === "6-online") { await p.click("#onlineBtn"); await p.click("#hostBtn"); await p.waitForTimeout(1500); }
   const png = await p.screenshot();

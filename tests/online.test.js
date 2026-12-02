@@ -61,6 +61,12 @@ fs.mkdirSync(shots, { recursive: true });
 
   // Arena des Gastgebers kommt beim Gast an
   check((await guest.evaluate(() => SD.app.gv.arena)) === "portale" && (await host.evaluate(() => SD.app.match.sim.arena)) === "portale", "Gast spielt in der Arena des Gastgebers (Portale)");
+  // Meteor-Warnung und Joker-Loch kommen beim Gast an
+  await host.evaluate(() => { const sim = SD.app.match.sim; sim.meteors.push({ x: 0.1, y: 0.5, at: sim.t + 1.4 }); sim.jholes.push({ owner: 1, x: 0.55, y: 0.55, until: sim.t + 2 }); });   // Joker-Loch gehört dem Gast, stört seine Lenkung also nicht
+  await pump(500);
+  const hz = await guest.evaluate(() => ({ m: SD.app.gv.meteors.map(m => [m.x, m.y]), j: SD.app.gv.jholes.map(h => [h.x, h.y, h.owner]) }));
+  check(hz.m.some(m => Math.abs(m[0] - 0.1) < 0.01 && Math.abs(m[1] - 0.5) < 0.01) && hz.j.some(h => Math.abs(h[0] - 0.55) < 0.01 && h[2] === 1),
+    `Gast sieht Meteor-Warnung und Joker-Loch (${JSON.stringify(hz)})`);
   // Gast lenkt nach links ⇒ beim Gastgeber dreht Schlange 2 nach links (π)
   await guest.bringToFront();
   const box = await guest.locator("#cv").boundingBox();

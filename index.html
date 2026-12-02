@@ -314,13 +314,19 @@ const SPEED = 0.42, SPRINT = 0.68, TURN = 3.6;
 const HEAD_R = 0.028, BODY_R = 0.021, SEG = 0.012;
 const START_LEN = 0.55, MIN_LEN = 0.28, MAX_LEN = 3, SPRINT_COST = 0.11;
 const FOOD_N = 7, FOOD_R = 0.016, FOOD_V = 0.07;
-const POWER_R = 0.042, POWER_TYPES = ["turbo", "ghost", "scissors", "wall", "magnet", "ice", "shield", "bomb"];
+const POWER_R = 0.042, POWER_TYPES = ["turbo", "ghost", "scissors", "wall", "magnet", "ice", "shield", "bomb", "hole"];
 const TURBO_T = 3, GHOST_T = 2, WALL_T = 4;
 const MAGNET_T = 4, MAGNET_R = 0.5, MAGNET_V = 0.9;   // Magnet: Futter in diesem Umkreis fliegt zum Kopf
 const ICE_T = 2.5, ICE_SPEED = 0.55, ICE_TURN = 0.6;   // Eis: Gegner langsamer und träger
 const SHIELD_T = 8;                                     // Schild: hält bis zum ersten Treffer, höchstens so lange
 const BOMB_FUSE = 1.5, BOMB_R = 0.2;                    // Bombe: zündet nach dieser Zeit, trifft Gegner-Köpfe im Umkreis
 const PORTAL_R = 0.055;
+/* Schwarze Löcher: Sog lenkt den Kopf zum Loch (höchstens HOLE_TURN rad/s, weniger als die eigene Drehrate, also
+   kann man dagegen ansteuern). Wer in den Kern gerät, wird eingesaugt und an einer freien Stelle ausgespuckt. */
+const HOLE_PULL = 0.3, HOLE_CORE = 0.05, HOLE_TURN = 2.2, HOLE_FOOD_V = 0.18, HOLE_SPIT_GHOST = 0.6;
+const JHOLE_T = 4, JHOLE_PULL = 0.22, JHOLE_CORE = 0.045;     // Joker „Schwarzes Loch“: am Schwanzende, nur gegen Gegner
+const ICE_GRIP = 4;                                          // Eisfläche: so schnell folgt die Bewegung der Kopfrichtung (pro Sekunde)
+const METEOR_FIRST = 10, METEOR_GAP = 8, METEOR_VAR = 4, METEOR_WARN = 1.5, METEOR_R = 0.13;   // Meteoriten: Warnkreis, dann Einschlag
 const HURT_T = 1.5;                                     // mit mehreren Leben: nach einem Treffer so lange Geist
 const SD_START = 40, DURATION = 60, R_MIN = 0.45;
 const SELF_SKIP = 20;                       // die neuesten Spurpunkte zählen nicht als Selbst-Treffer
@@ -330,11 +336,11 @@ const PI2 = Math.PI * 2;
 
 /* Spielarten: Anzahl Würmer, Rundendauer, schrumpfende Arena, Futtermenge, Leben */
 const MODES = {
-  duell:      { n: 2, dur: 60, sd: true,  food: 7 },
-  ueberleben: { n: 4, dur: 60, sd: true,  food: 10 },
-  futter:     { n: 2, dur: 45, sd: false, food: 14, lives: 999 },   // niemand scheidet aus, Treffer kosten Länge
-  uebung:     { n: 1, dur: 600, sd: false, food: 7, lives: 999, solo: true },   // Übungsrunde beim ersten Start: nur der eigene Wurm
-  boss:       { n: 2, dur: 60, sd: true,  food: 7, boss: 1 },       // Wurm 1 ist der Boss
+  duell:      { n: 2, dur: 60, sd: true,  food: 7, meteors: true },
+  ueberleben: { n: 4, dur: 60, sd: true,  food: 10, meteors: true },
+  futter:     { n: 2, dur: 45, sd: false, food: 14, lives: 999, meteors: true },   // niemand scheidet aus, Treffer kosten Länge
+  uebung:     { n: 1, dur: 600, sd: false, food: 7, lives: 999, solo: true },   // Übungsrunde beim ersten Start: nur der eigene Wurm, keine Meteoriten
+  boss:       { n: 2, dur: 60, sd: true,  food: 7, boss: 1, meteors: true },       // Wurm 1 ist der Boss
 };
 /* Bosse: Größe, Startlänge, Tempo und Drehrate (relativ), Leben; n = wie viele Boss-Würmer; plus = Bot-Stufe darüber;
    bomb = legt alle so viele Sekunden eine Bombe am Schwanzende ab. Der Spieler hat gegen jeden Boss zwei Leben. */
@@ -346,13 +352,16 @@ const BOSSES = {
 };
 const BOSS_ORDER = ["riese", "blitz", "zwillinge", "bomber"], HERO_LIVES = 2;
 const COOP_EXTRA = 1;                                    // Boss zu zweit: jeder Boss hat ein Leben mehr
-/* Arenen: feste Säulen [x, y, r], kreisende Blöcke [Bahnradius, Winkeltempo, Startwinkel, r], Portal-Paare */
+/* Arenen: feste Säulen [x, y, r], kreisende Blöcke [Bahnradius, Winkeltempo, Startwinkel, r], Portal-Paare,
+   kreisende schwarze Löcher [Bahnradius, Winkeltempo, Startwinkel], Eisfläche mit rauen Stellen [x, y, r] */
 const ARENAS = {
   klassisch: {},
   saeulen:   { blocks: [[0, 0, 0.11], [0.62, 0, 0.07], [0, 0.62, 0.07], [-0.62, 0, 0.07], [0, -0.62, 0.07]] },
   karussell: { orbit: [[0.3, 0.5, 0, 0.07], [0.3, 0.5, Math.PI, 0.07],
                        [0.74, -0.32, Math.PI / 4, 0.06], [0.74, -0.32, Math.PI * 3 / 4, 0.06], [0.74, -0.32, Math.PI * 5 / 4, 0.06], [0.74, -0.32, Math.PI * 7 / 4, 0.06]] },
   portale:   { portals: [[[-0.62, -0.38], [0.62, 0.38]], [[0.62, -0.38], [-0.62, 0.38]]] },
+  loecher:   { holes: [[0.45, 0.2, 0], [0.45, 0.2, Math.PI]] },
+  eis:       { ice: true, rough: [[0, 0, 0.12], [0.55, 0.35, 0.08], [-0.55, -0.35, 0.08], [-0.3, 0.6, 0.07], [0.3, -0.6, 0.07]] },
 };
 
 function mulberry32(a) {
@@ -390,6 +399,21 @@ function blockList(A, t) {
   if (A.blocks) for (const b of A.blocks) out.push(b);
   if (A.orbit) for (const o of A.orbit) { const a = o[2] + o[1] * t; out.push([Math.cos(a) * o[0], Math.sin(a) * o[0], o[3]]); }
   return out;
+}
+/** Schwarze Löcher der Arena zur Zeit t als [x, y]; nur offen, solange sie samt Sog-Kern sicher in der Arena liegen */
+function holeList(A, t, R) {
+  const out = [];
+  if (A.holes) for (const h of A.holes) { const a = h[2] + h[1] * t; if (h[0] + 0.1 < R) out.push([Math.cos(a) * h[0], Math.sin(a) * h[0]]); }
+  return out;
+}
+/** Haftung auf Eis: raue Stellen greifen sofort, sonst ICE_GRIP */
+const iceGrip = (A, x, y) => (A.rough && A.rough.some(r => (x - r[0]) ** 2 + (y - r[1]) ** 2 < r[2] * r[2]) ? 1 : ICE_GRIP * DT);
+/** Sog eines Lochs auf eine Kopfrichtung: dreht dir zum Loch, je näher, desto stärker (dt = Zeitschritt) */
+function holeBend(dir, x, y, hx, hy, pull, dt) {
+  const d = Math.hypot(hx - x, hy - y);
+  if (d >= pull || d < 1e-6) return dir;
+  const want = angDiff(Math.atan2(hy - y, hx - x), dir), mx = HOLE_TURN * (1 - d / pull) * dt;
+  return dir + (want > mx ? mx : want < -mx ? -mx : want);
 }
 /** Portal ist nur offen, solange es samt Austritt sicher in der (schrumpfenden) Arena liegt */
 const portalOn = (p, R) => Math.hypot(p[0], p[1]) + PORTAL_R + 0.1 < R;
@@ -438,6 +462,12 @@ class Sim {
       this.nextDrop = B.bomb || 0;
     }
     this.foods = []; this.power = null; this.nextPower = 5 + this.rng() * 2; this.walls = []; this.bombs = [];
+    // eigene Zufallsfolgen für Meteoriten und Löcher, damit Futter und Joker gleich bleiben wie ohne sie
+    this.mrng = mulberry32((seed ^ 0x3E7E0) >>> 0); this.hrng = mulberry32((seed ^ 0x401E) >>> 0);
+    this.meteorsOn = !!M.meteors && opts.meteors !== false;
+    this.meteors = []; this.nextMeteor = METEOR_FIRST + this.mrng() * METEOR_VAR;
+    this.jholes = [];                                       // Joker-Löcher { owner, x, y, until }
+    for (const s of this.snakes) { s.vx = Math.cos(s.dir) * SPEED * s.spd; s.vy = Math.sin(s.dir) * SPEED * s.spd; }
     for (let i = 0; i < this.foodN; i++) this.spawnFood();
   }
 
@@ -452,26 +482,38 @@ class Sim {
     }
     return { i, x, y, dir, len, trail, acc: 0, drop: 0, alive: true, target: null, sprint: false, sprinting: false,
       turboUntil: -1, ghostUntil: -1, inBody: false, magnetUntil: -1, slowUntil: -1, shieldUntil: -1,
-      sc: 1, r: HEAD_R, br: BODY_R, spd: 1, trn: 1, lives: 1, team: i, boss: false };
+      sc: 1, r: HEAD_R, br: BODY_R, spd: 1, trn: 1, lives: 1, team: i, boss: false, vx: 0, vy: 0, holeCd: -1 };
   }
 
   ev(e) { if (this.record) this.events.push(e); }
   radiusAt(t) { return this.sdOn ? arenaR(t) : 1; }
 
-  randomSpot(maxR) {
-    const a = this.rng() * PI2, d = Math.sqrt(this.rng()) * maxR * this.R;
+  randomSpot(maxR, rng = this.rng) {
+    const a = rng() * PI2, d = Math.sqrt(rng()) * maxR * this.R;
     return [Math.cos(a) * d, Math.sin(a) * d];
   }
   /** Zufallsplatz, der nicht in einem Hindernis oder Portal liegt (in der klassischen Arena = randomSpot) */
-  freeSpot(maxR) {
-    const A = this.A; let p = this.randomSpot(maxR);
-    if (!A.blocks && !A.orbit && !A.portals) return p;
+  freeSpot(maxR, rng = this.rng) {
+    const A = this.A; let p = this.randomSpot(maxR, rng);
+    if (!A.blocks && !A.orbit && !A.portals && !A.holes) return p;
     for (let k = 0; k < 8; k++) {
       const nearPortal = A.portals && A.portals.some(pr => pr.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < PORTAL_R + 0.05));
-      if (blockGap(A, p[0], p[1], this.t) > 0.06 && !nearPortal) break;
-      p = this.randomSpot(maxR);
+      const nearHole = A.holes && holeList(A, this.t, 9).some(h => Math.hypot(p[0] - h[0], p[1] - h[1]) < HOLE_PULL);
+      if (blockGap(A, p[0], p[1], this.t) > 0.06 && !nearPortal && !nearHole) break;
+      p = this.randomSpot(maxR, rng);
     }
     return p;
+  }
+  /** Eingesaugt: Kopf erscheint an einer freien Stelle, fährt Richtung Mitte, kurz Geist; die Spur hat eine Lücke */
+  spit(s, x, y) {
+    const t = this.t;
+    let p = this.freeSpot(0.7, this.hrng);
+    for (let k = 0; k < 6 && this.snakes.some(o => o !== s && o.alive && hitTrail(p[0], p[1], o.trail, o.trail.length, 0.1 * 0.1)); k++) p = this.freeSpot(0.7, this.hrng);
+    s.x = p[0]; s.y = p[1]; s.dir = Math.atan2(-s.y, -s.x);
+    s.vx = Math.cos(s.dir) * SPEED * s.spd; s.vy = Math.sin(s.dir) * SPEED * s.spd;
+    s.trail.push(s.x, s.y); s.acc = 0;
+    s.ghostUntil = Math.max(s.ghostUntil, t + HOLE_SPIT_GHOST); s.inBody = false; s.holeCd = t + HOLE_SPIT_GHOST;
+    this.ev({ type: "suck", i: s.i, x, y, x2: s.x, y2: s.y });
   }
   spawnFood() { const [x, y] = this.freeSpot(0.88); this.foods.push({ x, y, v: FOOD_V, n: 1 }); }
 
@@ -479,7 +521,8 @@ class Sim {
     if (this.done) return;
     const t = (this.t += DT);
     const R = (this.R = this.radiusAt(t));
-    const S = this.snakes, A = this.A;
+    const S = this.snakes, A = this.A, holes = holeList(A, t, R);
+    for (let k = this.jholes.length - 1; k >= 0; k--) if (this.jholes[k].until <= t) this.jholes.splice(k, 1);
 
     // Bewegung
     for (const s of S) {
@@ -492,8 +535,14 @@ class Sim {
       const turbo = s.turboUntil > t;
       s.sprinting = turbo || (s.sprint && s.len > MIN_LEN + 0.02);
       const v = (s.sprinting ? SPRINT : SPEED) * s.spd * (slow ? ICE_SPEED : 1);
-      s.x += Math.cos(s.dir) * v * DT; s.y += Math.sin(s.dir) * v * DT;
-      s.acc += v * DT;
+      for (const h of holes) s.dir = holeBend(s.dir, s.x, s.y, h[0], h[1], HOLE_PULL, DT);
+      for (const h of this.jholes) if (S[h.owner].team !== s.team) s.dir = holeBend(s.dir, s.x, s.y, h.x, h.y, JHOLE_PULL, DT);
+      if (A.ice) {                                           // Eisfläche: Bewegung folgt der Kopfrichtung nur verzögert
+        const g = iceGrip(A, s.x, s.y);
+        s.vx += (Math.cos(s.dir) * v - s.vx) * g; s.vy += (Math.sin(s.dir) * v - s.vy) * g;
+      } else { s.vx = Math.cos(s.dir) * v; s.vy = Math.sin(s.dir) * v; }
+      s.x += s.vx * DT; s.y += s.vy * DT;
+      s.acc += Math.hypot(s.vx, s.vy) * DT;
       if (s.acc >= SEG) { s.acc -= SEG; s.trail.push(s.x, s.y); }
       if (s.sprinting && !turbo) {
         s.len -= SPRINT_COST * DT; s.drop += SPRINT_COST * DT;
@@ -504,6 +553,14 @@ class Sim {
         this.ev({ type: "warp", i: s.i, x: s.x, y: s.y, x2: ex[0], y2: ex[1] });
         s.x = ex[0]; s.y = ex[1]; s.trail.push(s.x, s.y); s.acc = 0;
       }
+      if (s.holeCd <= t) {                                   // Loch-Kern: einsaugen und ausspucken
+        const hx = s.x, hy = s.y;
+        if (holes.some(h => (h[0] - hx) ** 2 + (h[1] - hy) ** 2 < HOLE_CORE * HOLE_CORE)) this.spit(s, hx, hy);
+        else {
+          const jh = this.jholes.find(h => S[h.owner].team !== s.team && (h.x - hx) ** 2 + (h.y - hy) ** 2 < JHOLE_CORE * JHOLE_CORE);
+          if (jh) { this.cutBody(s, 4); this.spit(s, hx, hy); }
+        }
+      }
       this.trim(s);
     }
 
@@ -513,6 +570,14 @@ class Sim {
       for (const f of this.foods) {
         const dx = s.x - f.x, dy = s.y - f.y, d = Math.hypot(dx, dy);
         if (d < MAGNET_R && d > 1e-6) { const m = Math.min(d, MAGNET_V * DT); f.x += (dx / d) * m; f.y += (dy / d) * m; }
+      }
+    }
+    if (holes.length) for (let k = this.foods.length - 1; k >= 0; k--) {   // Löcher ziehen Futter an und schlucken es
+      const f = this.foods[k];
+      for (const h of holes) {
+        const dx = h[0] - f.x, dy = h[1] - f.y, d = Math.hypot(dx, dy);
+        if (d < HOLE_CORE) { this.foods.splice(k, 1); break; }
+        if (d < HOLE_PULL) { const m = HOLE_FOOD_V * (1 - d / HOLE_PULL) * DT; f.x += (dx / d) * m; f.y += (dy / d) * m; }
       }
     }
     for (let k = this.foods.length - 1; k >= 0; k--) {
@@ -553,6 +618,29 @@ class Sim {
       for (const b of S) if (b.boss && b.alive && b.trail.length >= 2) {
         this.bombs.push({ owner: b.i, x: b.trail[0], y: b.trail[1], at: t + BOMB_FUSE });
         this.ev({ type: "drop", i: b.i, x: b.trail[0], y: b.trail[1] });
+      }
+    }
+    if (this.meteorsOn && t >= this.nextMeteor) {           // Meteorit: zielt grob vor einen zufälligen Wurm, erst Warnkreis
+      this.nextMeteor = t + METEOR_GAP + this.mrng() * METEOR_VAR;
+      const live = S.filter(o => o.alive);
+      if (live.length) {
+        const o = live[Math.floor(this.mrng() * live.length)], lead = 0.15 + this.mrng() * 0.3, ja = this.mrng() * PI2, jd = this.mrng() * 0.12;
+        let x = o.x + Math.cos(o.dir) * lead + Math.cos(ja) * jd, y = o.y + Math.sin(o.dir) * lead + Math.sin(ja) * jd;
+        const d = Math.hypot(x, y), far = Math.max(0.05, this.radiusAt(t + METEOR_WARN) - 0.12);
+        if (d > far) { x *= far / d; y *= far / d; }
+        this.meteors.push({ x, y, at: t + METEOR_WARN });
+        this.ev({ type: "meteor", x, y });
+      }
+    }
+    for (let k = this.meteors.length - 1; k >= 0; k--) {
+      const mt = this.meteors[k]; if (t < mt.at) continue;
+      this.meteors.splice(k, 1);
+      this.ev({ type: "impact", x: mt.x, y: mt.y });
+      for (const s of S) {
+        if (!s.alive || s.ghostUntil > t || Math.hypot(s.x - mt.x, s.y - mt.y) > METEOR_R + s.r) continue;
+        if (s.shieldUntil > t) { s.shieldUntil = -1; this.ev({ type: "shield", i: s.i, x: s.x, y: s.y }); continue; }
+        this.cutBody(s, 3);
+        this.ev({ type: "hit", i: s.i, x: s.x, y: s.y });
       }
     }
     const boom = S.map(() => false);
@@ -636,6 +724,7 @@ class Sim {
       if (why === "wall") { s.dir = Math.atan2(-s.y, -s.x); if (d > far) { s.x *= far / d; s.y *= far / d; } }
       else { s.dir = Math.atan2(s.y - cy, s.x - cx); if (d < far) { s.x = cx + ((s.x - cx) / d) * far; s.y = cy + ((s.y - cy) / d) * far; } }
     }
+    s.vx = Math.cos(s.dir) * SPEED * s.spd; s.vy = Math.sin(s.dir) * SPEED * s.spd;
     this.ev({ type: "hurt", i: s.i, x: s.x, y: s.y, why, lives: s.lives });
   }
 
@@ -649,6 +738,7 @@ class Sim {
     else if (p.type === "ice") for (const o of others) o.slowUntil = t + ICE_T;
     else if (p.type === "shield") s.shieldUntil = t + SHIELD_T;
     else if (p.type === "bomb") this.bombs.push({ owner: s.i, x: p.x, y: p.y, at: t + BOMB_FUSE });
+    else if (p.type === "hole" && s.trail.length >= 2) this.jholes.push({ owner: s.i, x: s.trail[0], y: s.trail[1], until: t + JHOLE_T });
     this.ev({ type: "power", i: s.i, p: p.type, x: p.x, y: p.y });
     this.power = null;
     this.nextPower = t + 6 + this.rng() * 3;
@@ -712,7 +802,7 @@ class Bot {
     const ok = [];
     const n1 = Math.ceil(this.horizon / (DT * 2)), n2 = Math.ceil(n1 * 0.6);
     for (const d of BOT_DELTAS) {
-      const r = this.roll(c, me.x, me.y, me.dir, 0, me.dir + d, n1);
+      const r = this.roll(c, me.x, me.y, me.dir, 0, me.dir + d, n1, me.vx, me.vy);
       let score;
       if (r.surv < 1) score = r.surv * 100 + r.clear * 10;
       else {
@@ -721,7 +811,7 @@ class Bot {
           // Sackgasse? Nur gut, wenn es vom Endpunkt aus in irgendeine Richtung weitergeht
           let out = 0;
           for (const d2 of [0, 1.4, -1.4]) {
-            const r2 = this.roll(c, r.x, r.y, r.dir, n1 * DT * 2, r.dir + d2, n2);
+            const r2 = this.roll(c, r.x, r.y, r.dir, n1 * DT * 2, r.dir + d2, n2, r.vx, r.vy);
             if (r2.surv > out) out = r2.surv;
             if (out >= 1) break;
           }
@@ -737,8 +827,9 @@ class Bot {
   }
 
   /** Vorschau: fährt n Doppel-Ticks Richtung goal und meldet, wie weit das gut geht (surv) und wie knapp es war (clear) */
-  roll(c, x, y, dir, tau0, goal, n) {
+  roll(c, x, y, dir, tau0, goal, n, vx = 0, vy = 0) {
     const { sim, me, op, others, fearHead, ghostLeft, slowLeft, predict } = c, A = sim.A, dt = DT * 2;
+    const jh = sim.jholes.filter(h => sim.snakes[h.owner].team !== me.team);
     const mt = me.trail, mEnd = mt.length - SELF_SKIP * 2;
     const ocx = Math.cos(op.dir) * SPEED, ocy = Math.sin(op.dir) * SPEED;
     // mr = kleinster Abstand² / Trefferabstand² (unter 1,2 ist zu knapp), mthr = Trefferabstand dazu
@@ -746,16 +837,27 @@ class Bot {
     for (let s = 1; s <= n; s++) {
       const tau = tau0 + s * dt, d = angDiff(goal, dir), slow = tau < slowLeft, mx = TURN * me.trn * (slow ? ICE_TURN : 1) * dt, v = c.v * (slow ? ICE_SPEED : 1);   // Eis endet unterwegs
       dir += d > mx ? mx : d < -mx ? -mx : d;
-      x += Math.cos(dir) * v * dt; y += Math.sin(dir) * v * dt;
-      const R = sim.radiusAt(sim.t + tau), ex = portalExit(A, R, x, y, dir, me.r);
+      const R = sim.radiusAt(sim.t + tau), hl = A.holes ? holeList(A, sim.t + tau, R) : null;
+      let core = 9;                                          // Abstand zum nächsten Loch-Kern (eingesaugt werden ist schlecht)
+      if (hl) for (const h of hl) { dir = holeBend(dir, x, y, h[0], h[1], HOLE_PULL, dt); core = Math.min(core, Math.hypot(x - h[0], y - h[1]) - HOLE_CORE); }
+      for (const h of jh) if (h.until > sim.t + tau) { dir = holeBend(dir, x, y, h.x, h.y, JHOLE_PULL, dt); core = Math.min(core, Math.hypot(x - h.x, y - h.y) - JHOLE_CORE); }
+      if (A.ice) { const g = Math.min(1, iceGrip(A, x, y) * 2); vx += (Math.cos(dir) * v - vx) * g; vy += (Math.sin(dir) * v - vy) * g; }
+      else { vx = Math.cos(dir) * v; vy = Math.sin(dir) * v; }
+      x += vx * dt; y += vy * dt;
+      const ex = portalExit(A, R, x, y, dir, me.r);
       if (ex) { x = ex[0]; y = ex[1]; }
-      const wd = Math.min(R - Math.hypot(x, y) - me.r, blockGap(A, x, y, sim.t + tau) - me.r);
-      if (wd < 0.012) return { surv: (s - 1) / n, clear: 0, x, y, dir };
+      const wd = Math.min(R - Math.hypot(x, y) - me.r, blockGap(A, x, y, sim.t + tau) - me.r, core - 0.01);
+      if (wd < 0.012) return { surv: (s - 1) / n, clear: 0, x, y, dir, vx, vy };
       if (wd < clear) clear = wd;
       for (const b of sim.bombs) {
         const left = b.at - sim.t - tau;                     // in der letzten Zeit vor dem Knall nicht im Umkreis sein
         if (sim.snakes[b.owner].team === me.team || left > 0.7 || left < -0.1) continue;
-        if (Math.hypot(x - b.x, y - b.y) < BOMB_R + me.r + 0.04) return { surv: (s - 1) / n, clear: 0, x, y, dir };
+        if (Math.hypot(x - b.x, y - b.y) < BOMB_R + me.r + 0.04) return { surv: (s - 1) / n, clear: 0, x, y, dir, vx, vy };
+      }
+      for (const m of sim.meteors) {                         // Meteor-Warnkreis kurz vor dem Einschlag meiden
+        const left = m.at - sim.t - tau;
+        if (left > 0.5 || left < -0.05) continue;
+        if (Math.hypot(x - m.x, y - m.y) < METEOR_R + me.r + 0.03) return { surv: (s - 1) / n, clear: 0, x, y, dir, vx, vy };
       }
       if (tau <= ghostLeft) continue;
       for (const o of others) {
@@ -777,14 +879,14 @@ class Bot {
           if (r2 < mr) { mr = r2; mthr = thr; }
         }
       }
-      if (mr < 1.2) return { surv: (s - 1) / n, clear: 0, x, y, dir };
+      if (mr < 1.2) return { surv: (s - 1) / n, clear: 0, x, y, dir, vx, vy };
       if (fearHead) {
         const ox = op.x + ocx * tau, oy = op.y + ocy * tau;
         const rr = Math.min(0.16, me.r + op.r + tau * 0.22);
-        if ((ox - x) ** 2 + (oy - y) ** 2 < rr * rr) return { surv: (s - 1) / n, clear: 0, x, y, dir };
+        if ((ox - x) ** 2 + (oy - y) ** 2 < rr * rr) return { surv: (s - 1) / n, clear: 0, x, y, dir, vx, vy };
       }
     }
-    return { surv: 1, clear: Math.min(clear, mthr * (Math.sqrt(mr) - 1)), x, y, dir };
+    return { surv: 1, clear: Math.min(clear, mthr * (Math.sqrt(mr) - 1)), x, y, dir, vx, vy };
   }
 }
 
@@ -889,6 +991,7 @@ const TEXTE = {
         <li><b>Head-on:</b> The longer worm wins. Same length = draw.</li>
         <li><b>Food</b> makes you longer. A longer body lets you cut off your opponent.</li>
         <li><b>Sudden Death:</b> From second 40 the arena shrinks. After 60 seconds the longer worm wins.</li>
+        <li>☄️ <b>Meteors:</b> From second 10 a red circle warns of a meteor. If your head is inside when it hits, you lose a third of your length.</li>
       </ul>
       <h3>Power-ups</h3>
       <ul>
@@ -900,6 +1003,7 @@ const TEXTE = {
         <li>❄️ <b>Ice:</b> Your opponent gets slow and sluggish for 2.5 seconds.</li>
         <li>🛡️ <b>Shield:</b> Blocks your next crash into a body or wall trail (lasts up to 8 seconds). It doesn't help against the arena wall or obstacles.</li>
         <li>💣 <b>Bomb:</b> Stays put and explodes after 1.5 seconds. Opponents inside the red circle are out – you're safe.</li>
+        <li>🕳️ <b>Black Hole:</b> Leaves a small black hole at your tail for 4 seconds. It pulls opponents in, shortens them by a quarter and spits them out somewhere else.</li>
       </ul>
       <h3>Arenas</h3>
       <ul>
@@ -907,6 +1011,8 @@ const TEXTE = {
         <li><b>Pillars:</b> five solid pillars. Pillars are like the wall, even for ghosts.</li>
         <li><b>Carousel:</b> blocks circle around the middle.</li>
         <li><b>Portals:</b> Drive into a portal and come out of the one with the same color. They close when the arena shrinks.</li>
+        <li><b>Black Holes:</b> Two black holes circle the middle and pull you in. Steer away! Get too close and you're sucked in and spat out somewhere else.</li>
+        <li><b>Ice Rink:</b> Slippery ice – your worm drifts in turns. The rough patches give you grip.</li>
       </ul>
       <h3>Game modes</h3>
       <ul>
@@ -934,8 +1040,8 @@ const TEXTE = {
     // Wörter mit Einzahl und Mehrzahl
     "w.star1": "star", "w.starN": "stars", "w.day1": "day", "w.dayN": "days", "w.life1": "life", "w.lifeN": "lives", "w.duel1": "duel", "w.duelN": "duels",
     // Namen
-    "arena.klassisch": "Classic", "arena.saeulen": "Pillars", "arena.karussell": "Carousel", "arena.portale": "Portals",
-    "power.turbo": "Turbo", "power.ghost": "Ghost", "power.scissors": "Scissors", "power.wall": "Wall", "power.magnet": "Magnet", "power.ice": "Ice", "power.shield": "Shield", "power.bomb": "Bomb",
+    "arena.klassisch": "Classic", "arena.saeulen": "Pillars", "arena.karussell": "Carousel", "arena.portale": "Portals", "arena.loecher": "Black Holes", "arena.eis": "Ice Rink",
+    "power.turbo": "Turbo", "power.ghost": "Ghost", "power.scissors": "Scissors", "power.wall": "Wall", "power.magnet": "Magnet", "power.ice": "Ice", "power.shield": "Shield", "power.bomb": "Bomb", "power.hole": "Black Hole",
     "boss.riese": "Giant", "boss.blitz": "Bolt", "boss.zwillinge": "Twins", "boss.bomber": "Bomber",
     "boss.riese.text": "Thick, long and a bit sluggish. Three lives.", "boss.blitz.text": "Thin and super fast, turns sharply. Three lives.",
     "boss.zwillinge.text": "Two bosses at once, two lives each. You have to get both.", "boss.bomber.text": "Drops a bomb behind it every 5 seconds. Three lives.",
@@ -959,13 +1065,13 @@ const TEXTE = {
     "note.back": "{name} is back", "note.waitHost": "Waiting for the host …", "note.lag": "The connection is lagging",
     // Meldungen
     "fx.powerFor": "{icon} {name} for {who}!", "fx.you": "you", "fx.aFoe": "an opponent", "fx.foe": "your opponent", "fx.theBoss": "the boss",
-    "fx.shield": "🛡️ Your shield saved you!", "fx.bossHit": "👑 Boss hit! {n} {lives} left", "fx.youHit": "💥 Hit! You have {n} {lives} left",
+    "fx.shield": "🛡️ Your shield saved you!", "fx.sucked": "🕳️ Sucked in!", "fx.meteor": "☄️ Meteor hit! You lost length", "fx.bossHit": "👑 Boss hit! {n} {lives} left", "fx.youHit": "💥 Hit! You have {n} {lives} left",
     "fx.friendHit": "💥 {name} got hit! {n} {lives} left",
     "task.food": "Eat 25 food", "task.joker": "Collect 3 power-ups", "task.rounds": "Win 3 rounds", "task.duel": "Win a duel",
     "task.nosprint": "Win a round without sprinting", "task.len": "Reach length 1.5", "task.survive": "Survive 120 seconds in total",
     "task.trap": "Make your opponent crash into your body",
     "ach.sieg1": "First duel win", "ach.sieg10": "Won 10 duels", "ach.futter100": "Ate 100 food", "ach.futter500": "Ate 500 food",
-    "ach.stufe5": "Reached level 5", "ach.stufe10": "Reached level 10", "ach.joker4": "Used all 8 power-ups", "ach.lang": "Reached length 2.0",
+    "ach.stufe5": "Reached level 5", "ach.stufe10": "Reached level 10", "ach.joker4": "Used all 9 power-ups", "ach.lang": "Reached length 2.0",
     "ach.online": "Won an online duel", "ach.serie3": "Won 3 duels in a row", "ach.tage7": "Finished a task 7 days in a row",
     "ach.sauber": "Won 10 rounds without sprinting", "ach.boss": "Beat a boss", "ach.bosse": "Beat all four bosses",
     "ach.ueberleben": "Won Survival", "ach.futter": "Won Food Frenzy",
@@ -1039,6 +1145,7 @@ const TEXTE = {
         <li><b>Kopf an Kopf:</b> Die längere Schlange gewinnt. Gleich lang = unentschieden.</li>
         <li><b>Futter</b> macht länger. Mit mehr Körper kannst du dem Gegner den Weg abschneiden.</li>
         <li><b>Sudden Death:</b> Ab Sekunde 40 schrumpft die Arena. Nach 60 Sekunden gewinnt die längere Schlange.</li>
+        <li>☄️ <b>Meteoriten:</b> Ab Sekunde 10 warnt ein roter Kreis vor einem Meteoriten. Steckt dein Kopf beim Einschlag darin, verlierst du ein Drittel deiner Länge.</li>
       </ul>
       <h3>Joker</h3>
       <ul>
@@ -1050,6 +1157,7 @@ const TEXTE = {
         <li>❄️ <b>Eis:</b> Der Gegner wird 2,5 Sekunden langsam und lenkt träge.</li>
         <li>🛡️ <b>Schild:</b> Fängt den nächsten Zusammenstoß mit einem Körper oder einer Mauer ab (hält bis zu 8 Sekunden). Gegen Wand und Hindernisse hilft er nicht.</li>
         <li>💣 <b>Bombe:</b> Bleibt liegen und explodiert nach 1,5 Sekunden. Gegner im roten Kreis fliegen raus, dir passiert nichts.</li>
+        <li>🕳️ <b>Schwarzes Loch:</b> Lässt 4 Sekunden lang ein kleines schwarzes Loch an deinem Schwanzende. Es saugt Gegner an, kürzt sie um ein Viertel und spuckt sie woanders wieder aus.</li>
       </ul>
       <h3>Arenen</h3>
       <ul>
@@ -1057,6 +1165,8 @@ const TEXTE = {
         <li><b>Säulen:</b> fünf feste Säulen. Säulen sind wie die Wand, auch für Geister.</li>
         <li><b>Karussell:</b> Blöcke kreisen um die Mitte.</li>
         <li><b>Portale:</b> Fahr in ein Portal und komm beim gleichfarbigen wieder heraus. In der schrumpfenden Arena schließen sie sich.</li>
+        <li><b>Schwarze Löcher:</b> Zwei schwarze Löcher kreisen um die Mitte und ziehen dich an. Lenk dagegen! Kommst du zu nah, wirst du eingesaugt und woanders ausgespuckt.</li>
+        <li><b>Eisfläche:</b> Glattes Eis – dein Wurm rutscht in Kurven. Auf den rauen Stellen greift er.</li>
       </ul>
       <h3>Spielarten</h3>
       <ul>
@@ -1082,8 +1192,8 @@ const TEXTE = {
     "ad.reward": "🎬 Video ansehen ⇒ +1 ⭐ (heute noch {n})", "ad.thanks": "🎬 Danke! +1 ⭐ – du hast jetzt {total} {stars}",
     "ad.notReady": "Gerade ist kein Video da. Versuch es später nochmal.", "ad.privacy": "📢 Werbe-Einstellungen",
     "w.star1": "Stern", "w.starN": "Sterne", "w.day1": "Tag", "w.dayN": "Tage", "w.life1": "Leben", "w.lifeN": "Leben", "w.duel1": "Duell", "w.duelN": "Duelle",
-    "arena.klassisch": "Klassisch", "arena.saeulen": "Säulen", "arena.karussell": "Karussell", "arena.portale": "Portale",
-    "power.turbo": "Turbo", "power.ghost": "Geist", "power.scissors": "Schere", "power.wall": "Mauer", "power.magnet": "Magnet", "power.ice": "Eis", "power.shield": "Schild", "power.bomb": "Bombe",
+    "arena.klassisch": "Klassisch", "arena.saeulen": "Säulen", "arena.karussell": "Karussell", "arena.portale": "Portale", "arena.loecher": "Schwarze Löcher", "arena.eis": "Eisfläche",
+    "power.turbo": "Turbo", "power.ghost": "Geist", "power.scissors": "Schere", "power.wall": "Mauer", "power.magnet": "Magnet", "power.ice": "Eis", "power.shield": "Schild", "power.bomb": "Bombe", "power.hole": "Schwarzes Loch",
     "boss.riese": "Riese", "boss.blitz": "Blitz", "boss.zwillinge": "Zwillinge", "boss.bomber": "Bomber",
     "boss.riese.text": "Dick, lang und etwas träge. Drei Leben.", "boss.blitz.text": "Dünn und sehr schnell, lenkt flink. Drei Leben.",
     "boss.zwillinge.text": "Zwei Bosse auf einmal, je zwei Leben. Du musst beide erwischen.", "boss.bomber.text": "Legt alle 5 Sekunden eine Bombe hinter sich. Drei Leben.",
@@ -1105,13 +1215,13 @@ const TEXTE = {
     "note.away": "⏸ {name} ist kurz weg", "note.awaySub": "Das Spiel geht weiter, sobald er zurück ist", "note.soon": "▶ Gleich geht's weiter …",
     "note.back": "{name} ist zurück", "note.waitHost": "Warte auf Gastgeber …", "note.lag": "Die Verbindung hakt gerade",
     "fx.powerFor": "{icon} {name} für {who}!", "fx.you": "dich", "fx.aFoe": "einen Gegner", "fx.foe": "den Gegner", "fx.theBoss": "den Boss",
-    "fx.shield": "🛡️ Dein Schild hat dich gerettet!", "fx.bossHit": "👑 Boss getroffen! Noch {n} {lives}", "fx.youHit": "💥 Getroffen! Du hast noch {n} {lives}",
+    "fx.shield": "🛡️ Dein Schild hat dich gerettet!", "fx.sucked": "🕳️ Eingesaugt!", "fx.meteor": "☄️ Meteor-Treffer! Du hast Länge verloren", "fx.bossHit": "👑 Boss getroffen! Noch {n} {lives}", "fx.youHit": "💥 Getroffen! Du hast noch {n} {lives}",
     "fx.friendHit": "💥 {name} getroffen! Noch {n} {lives}",
     "task.food": "Friss 25 Futter", "task.joker": "Sammle 3 Joker", "task.rounds": "Gewinne 3 Runden", "task.duel": "Gewinne ein Duell",
     "task.nosprint": "Gewinne eine Runde ohne Sprint", "task.len": "Erreiche Länge 1,5", "task.survive": "Überlebe insgesamt 120 Sekunden",
     "task.trap": "Lass den Gegner in deinen Körper fahren",
     "ach.sieg1": "Erster Duell-Sieg", "ach.sieg10": "10 Duelle gewonnen", "ach.futter100": "100 Futter gefressen", "ach.futter500": "500 Futter gefressen",
-    "ach.stufe5": "Stufe 5 erreicht", "ach.stufe10": "Stufe 10 erreicht", "ach.joker4": "Jeden der 8 Joker einmal benutzt", "ach.lang": "Länge 2,0 erreicht",
+    "ach.stufe5": "Stufe 5 erreicht", "ach.stufe10": "Stufe 10 erreicht", "ach.joker4": "Jeden der 9 Joker einmal benutzt", "ach.lang": "Länge 2,0 erreicht",
     "ach.online": "Online-Duell gewonnen", "ach.serie3": "3 Duelle in Folge gewonnen", "ach.tage7": "7 Tage in Folge eine Aufgabe geschafft",
     "ach.sauber": "10 Runden ohne Sprint gewonnen", "ach.boss": "Einen Boss besiegt", "ach.bosse": "Alle vier Bosse besiegt",
     "ach.ueberleben": "Überleben gewonnen", "ach.futter": "Futterjagd gewonnen",
@@ -1345,12 +1455,12 @@ function disc(color) {
   discCache.set(color, c);
   return c;
 }
-const POWER_ICON = { turbo: "⚡", ghost: "👻", scissors: "✂️", wall: "🧱", magnet: "🧲", ice: "❄️", shield: "🛡️", bomb: "💣" };
+const POWER_ICON = { turbo: "⚡", ghost: "👻", scissors: "✂️", wall: "🧱", magnet: "🧲", ice: "❄️", shield: "🛡️", bomb: "💣", hole: "🕳️" };
 const powerName = p => txt("power." + p);
 /** Warum jemand raus ist: als ganzer Satz, für sich selbst („Du bist …“) oder für andere („{name} ist …“) */
 const whyText = (why, name) => (name ? txt("why.other." + why, { name }) : txt("why.you." + why));
 const EMOTES = ["👋", "😂", "😎", "😱", "😡", "👍"];
-const NET_PREFIX = "snakeduell-v3-";                   // v3: Spielarten online, mehr als zwei Würmer im Spielstand (ältere Versionen passen nicht mehr zusammen)
+const NET_PREFIX = "snakeduell-v4-";                   // v4: schwarze Löcher, Eisfläche, Meteoriten, Joker „Schwarzes Loch“ (ältere Versionen passen nicht mehr zusammen)
 const MODE_TITLE = ["ueberleben", "futter"];                    // Spielarten mit eigener Überschrift im Countdown
 /* Bosse für die Oberfläche: Name, Bild, Beschreibung, Design */
 const BOSS_INFO = {
@@ -1442,7 +1552,7 @@ const app = {
   mode: "menu",            // menu | lobby | solo | host | guest
   match: null, me: 0, net: null, code: "", gv: null,
   acc: 0, lastTs: 0, endShown: false, sentOver: false, snaps: 0, lastInput: 0, lastSent: "",
-  oppName: "", why: [null, null], particles: [],
+  oppName: "", why: [null, null], particles: [], spits: [], craters: [],
   slow: { t0: -9, until: -9, x: 0, y: 0 }, shakeUntil: -9, lastPhase: null, lastCount: 0, roundSprint: false, surviveAcc: 0, goalTick: 0,
   skins: ["minze", "bonbon"], guestSkin: null, preview: null, bulges: [[], []], look: [0, 0], lastDir: [0, 0], deadAt: [0, 0],
   kind: "duell", emotes: [], lastEmo: 0, rival: null, boss: "riese", tour: null, paused: false, tut: null,
@@ -1532,9 +1642,42 @@ function drawArena(R, hot) {
 
 const PORTAL_COL = ["#36e7ff", "#ff5ac8"];
 /** Hindernisse (fest oder kreisend) und Portale der gewählten Arena */
+/** Schwarzes Loch: dunkle Scheibe, leuchtender Ring, drehender Wirbel. pull/core in Arena-Einheiten */
+function drawHole(x, y, pull, core, now, col, alpha = 1) {
+  const X = CX + x * SC, Y = CY + y * SC, P = pull * SC, C = core * SC;
+  ctx.save(); ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(X, Y, C * 0.4, X, Y, P);
+  g.addColorStop(0, "rgba(0,0,0,0.95)"); g.addColorStop(0.25, "rgba(30,10,60,0.55)"); g.addColorStop(1, "rgba(30,10,60,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, P, 0, PI2); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+  for (let j = 0; j < 4; j++) {                           // Spiralarme, die sich nach innen drehen
+    const a0 = now * 2.4 + j * Math.PI / 2;
+    ctx.globalAlpha = alpha * 0.55; ctx.beginPath();
+    for (let u = 0; u <= 1.001; u += 0.1) { const r = C + (P - C) * (1 - u), a = a0 + u * 2.6; const px = X + Math.cos(a) * r, py = Y + Math.sin(a) * r; if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = alpha; ctx.shadowColor = col; ctx.shadowBlur = 22;
+  ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(X, Y, C, 0, PI2); ctx.fill();
+  ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(X, Y, C * (1.05 + 0.08 * Math.sin(now * 6)), 0, PI2); ctx.stroke();
+  ctx.restore();
+}
 function drawArenaFeatures(view, now) {
   const A = ARENAS[view.arena] || ARENAS.klassisch;
   ctx.save();
+  if (A.ice) {                                            // Eisfläche: heller Glanz, Kratzer, raue Stellen
+    const g = ctx.createRadialGradient(CX - SC * 0.3, CY - SC * 0.35, SC * 0.05, CX, CY, SC);
+    g.addColorStop(0, "rgba(220,245,255,0.20)"); g.addColorStop(1, "rgba(120,190,230,0.08)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, view.R * SC, 0, PI2); ctx.fill();
+    ctx.strokeStyle = "rgba(235,250,255,0.13)"; ctx.lineWidth = 1.5;
+    for (let k = 0; k < 14; k++) { const a = k * 2.39, r = 0.15 + ((k * 37) % 70) / 100; const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      ctx.beginPath(); ctx.arc(CX + x * SC, CY + y * SC, SC * (0.08 + (k % 3) * 0.05), a, a + 0.9); ctx.stroke(); }
+    for (const [x, y, r] of A.rough) {
+      ctx.fillStyle = "rgba(160,170,190,0.22)"; ctx.beginPath(); ctx.arc(CX + x * SC, CY + y * SC, r * SC, 0, PI2); ctx.fill();
+      ctx.fillStyle = "rgba(230,235,245,0.35)";
+      for (let k = 0; k < 9; k++) { const a = k * 2.4 + x * 10, d = r * (0.2 + ((k * 29) % 70) / 100); ctx.fillRect(CX + (x + Math.cos(a) * d) * SC - 1.5, CY + (y + Math.sin(a) * d) * SC - 1.5, 3, 3); }
+    }
+  }
+  if (A.holes) for (const h of holeList(A, view.t, view.R)) drawHole(h[0], h[1], HOLE_PULL, HOLE_CORE, now, "#b06bff");
   if (A.orbit) {                                          // Bahnen der kreisenden Blöcke andeuten
     ctx.strokeStyle = "rgba(190,170,255,0.13)"; ctx.lineWidth = 2; ctx.setLineDash([5, 11]);
     for (const rr of new Set(A.orbit.map(o => o[0]))) { ctx.beginPath(); ctx.arc(CX, CY, rr * SC, 0, PI2); ctx.stroke(); }
@@ -1560,6 +1703,38 @@ function drawArenaFeatures(view, now) {
     }
   });
   ctx.restore();
+}
+function drawHazards(view, now) {
+  app.craters = app.craters.filter(c => now - c.t < 2.5);
+  for (const c of app.craters) {                          // Krater glüht kurz nach
+    const k = 1 - (now - c.t) / 2.5, X = CX + c.x * SC, Y = CY + c.y * SC, r = METEOR_R * SC * 0.8;
+    ctx.save(); ctx.globalAlpha = k;
+    const g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, "#ffb347"); g.addColorStop(0.4, "#7a3a1a"); g.addColorStop(1, "rgba(40,20,10,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r, 0, PI2); ctx.fill(); ctx.restore();
+  }
+  for (const h of view.jholes || []) {
+    const left = h.until - view.t; if (left <= 0) continue;
+    drawHole(h.x, h.y, JHOLE_PULL, JHOLE_CORE, now, "#ff5ac8", Math.min(1, left * 2, (JHOLE_T - left) * 4 + 0.2));
+  }
+  app.spits = app.spits.filter(e => now - e.t < 0.6);
+  for (const e of app.spits) {                            // weißes Loch beim Ausspucken
+    const k = (now - e.t) / 0.6, X = CX + e.x * SC, Y = CY + e.y * SC;
+    ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = "#fff"; ctx.shadowColor = "#fff"; ctx.shadowBlur = 24; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(X, Y, (0.02 + 0.12 * k) * SC, 0, PI2); ctx.stroke(); ctx.restore();
+  }
+  for (const m of view.meteors || []) {                   // Warnkreis, der sich zusammenzieht, und fallender Stein
+    const left = m.at - view.t; if (left < -0.05) continue;
+    const k = Math.max(0, Math.min(1, left / METEOR_WARN)), X = CX + m.x * SC, Y = CY + m.y * SC, r = METEOR_R * SC;
+    ctx.save();
+    ctx.fillStyle = `rgba(255,70,40,${0.08 + 0.12 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y, r, 0, PI2); ctx.fill();
+    ctx.strokeStyle = `rgba(255,90,60,${0.5 + 0.4 * Math.sin(now * (10 + (1 - k) * 20))})`; ctx.lineWidth = 3; ctx.setLineDash([9, 7]);
+    ctx.beginPath(); ctx.arc(X, Y, r, 0, PI2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(255,200,120,0.8)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, r * k, 0, PI2); ctx.stroke();
+    ctx.restore();
+    const fx2 = X + k * 140, fy2 = Y - k * 260;          // Meteorit fliegt schräg von oben ein
+    ctx.save(); ctx.strokeStyle = "rgba(255,170,80,0.5)"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(fx2 + 40, fy2 - 75); ctx.lineTo(fx2, fy2); ctx.stroke(); ctx.restore();
+    text("☄️", fx2, fy2, 30 + 14 * (1 - k));
+  }
 }
 function drawBombs(view, now) {
   for (const b of view.bombs || []) {
@@ -1922,7 +2097,7 @@ function render(view, now, dt) {
   if (zoom !== 1) { const zx = CX + sl.x * SC, zy = CY + sl.y * SC; ctx.translate(zx, zy); ctx.scale(zoom, zoom); ctx.translate(-zx, -zy); }
   drawArena(view.R, view.sdOn && view.t >= SD_START && view.phase === "play");
   ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, view.R * SC + 8, 0, PI2); ctx.clip();
-  drawArenaFeatures(view, now); drawWalls(view); drawFoods(view, now); drawPower(view.power, now); drawBombs(view, now);
+  drawArenaFeatures(view, now); drawWalls(view); drawFoods(view, now); drawPower(view.power, now); drawHazards(view, now); drawBombs(view, now);
   if (view.snakes[0].trail.length || view.phase !== "wait") {
     view.snakes.forEach((sn, i) => { if (i !== app.me) drawSnake(sn, i, now); });
     drawSnake(view.snakes[app.me], app.me, now);
@@ -1943,7 +2118,7 @@ function render(view, now, dt) {
 function hostView(m) {
   const s = m.sim, t = s.t;
   return { phase: m.phase, phaseT: m.phaseT, scores: m.scores, round: m.round, t, R: s.R, winner: s.winner, matchWinner: m.matchWinner,
-    mode: s.mode, arena: s.arena, dur: s.dur, sdOn: s.sdOn, bombs: s.bombs, boss: s.boss, winRounds: m.winRounds,
+    mode: s.mode, arena: s.arena, dur: s.dur, sdOn: s.sdOn, bombs: s.bombs, boss: s.boss, winRounds: m.winRounds, meteors: s.meteors, jholes: s.jholes,
     snakes: s.snakes.map(n => ({ trail: n.trail, hx: n.x, hy: n.y, hdir: n.dir, len: n.len, alive: n.alive, ghost: n.ghostUntil > t, turbo: n.turboUntil > t, sprint: n.sprinting,
       shield: n.shieldUntil > t, slow: n.slowUntil > t, magnet: n.magnetUntil > t, lives: n.lives, sc: n.sc, boss: n.boss, team: n.team })),
     foods: s.foods, power: s.power, walls: s.walls };
@@ -1955,7 +2130,9 @@ function buildSnap(m) {
     sn: s.snakes.map(n => [q(n.x), q(n.y), q(n.dir), q(n.len), (n.alive ? 1 : 0) | (n.ghostUntil > s.t ? 2 : 0) | (n.turboUntil > s.t ? 4 : 0) | (n.sprinting ? 8 : 0) |
       (n.shieldUntil > s.t ? 16 : 0) | (n.slowUntil > s.t ? 32 : 0) | (n.magnetUntil > s.t ? 64 : 0), Math.min(99, n.lives)]),
     f: [], p: s.power ? [q(s.power.x), q(s.power.y), POWER_TYPES.indexOf(s.power.type)] : 0, ev: m.netEvents,
-    b: s.bombs.map(b => [q(b.x), q(b.y), +(b.at - s.t).toFixed(2), b.owner]) };
+    b: s.bombs.map(b => [q(b.x), q(b.y), +(b.at - s.t).toFixed(2), b.owner]),
+    mt: s.meteors.map(e => [q(e.x), q(e.y), +(e.at - s.t).toFixed(2)]),                   // Meteoriten: Ort, Sekunden bis zum Einschlag
+    jh: s.jholes.map(h => [q(h.x), q(h.y), +(h.until - s.t).toFixed(2), h.owner]) };    // Joker-Löcher: Ort, Restzeit, Besitzer
   for (const f of s.foods) o.f.push(q(f.x), q(f.y), q(f.v));
   if (full) {
     o.tr = s.snakes.map(n => n.trail.map(q));
@@ -1969,7 +2146,7 @@ function buildSnap(m) {
 
 function newGuestView() {
   return { phase: "wait", phaseT: 0, scores: [0, 0], round: 0, t: 0, R: 1, winner: -2, matchWinner: -2, stamp: 0,
-    mode: "duell", arena: "klassisch", dur: DURATION, sdOn: true, bombs: [],
+    mode: "duell", arena: "klassisch", dur: DURATION, sdOn: true, bombs: [], meteors: [], jholes: [],
     snakes: [guestSnake(0), guestSnake(1)], foods: [], power: null, walls: [] };
 }
 const guestSnake = (_, i = 0) => ({ team: i, boss: false, trail: [], x: 0, y: 0, dir: 0, px: 0, py: 0, pdir: 0, hx: 0, hy: 0, hdir: 0, len: 0, alive: true, ghost: false, turbo: false, sprint: false,
@@ -2009,6 +2186,8 @@ function applySnap(o) {
   if (typeof o.ar === "string" && Object.prototype.hasOwnProperty.call(ARENAS, o.ar)) v.arena = o.ar;
   if (o.full !== undefined || o.md) v.boss = Object.prototype.hasOwnProperty.call(BOSSES, o.bo) ? o.bo : null;
   v.bombs = Array.isArray(o.b) ? o.b.map(b => ({ x: b[0] / 1000, y: b[1] / 1000, at: o.t + b[2], owner: b[3] })) : [];
+  v.meteors = Array.isArray(o.mt) ? o.mt.map(e => ({ x: e[0] / 1000, y: e[1] / 1000, at: o.t + e[2] })) : [];
+  v.jholes = Array.isArray(o.jh) ? o.jh.map(h => ({ x: h[0] / 1000, y: h[1] / 1000, until: o.t + h[2], owner: h[3] })) : [];
   if (o.wl) v.walls = o.wl.map(w => ({ owner: w[0], until: o.t + w[1], pts: w.slice(2).map(u => u / 1000) }));
   else v.walls = v.walls.filter(w => w.until > o.t);
   v.stamp = performance.now();
@@ -2047,6 +2226,21 @@ function fx(e) {
   }
   else if (e.type === "clash") { burst(e.x, e.y, "#fff", 26, 380); tone(140, 0.3, "sawtooth", 0.3, 0.5); }
   else if (e.type === "drop") { burst(e.x, e.y, "#ff6b6b", 8, 140); tone(200, 0.12, "square", 0.15, 0.7); }
+  else if (e.type === "suck") {
+    burst(e.x, e.y, "#7a5cff", 16, 160); burst(e.x2, e.y2, "#ffffff", 22, 280); tone(520, 0.45, "sine", 0.22, 0.25);
+    app.spits.push({ x: e.x2, y: e.y2, t: app.lastTs });
+    if (mine) { showToast(txt("fx.sucked")); vib(40); }
+  }
+  else if (e.type === "meteor") { tone(900, 0.5, "sine", 0.1, 0.35); }
+  else if (e.type === "impact") {
+    burst(e.x, e.y, "#ff7a2b", 30, 460); burst(e.x, e.y, "#8a5a3a", 16, 220); tone(70, 0.5, "sawtooth", 0.32, 0.5);
+    app.craters.push({ x: e.x, y: e.y, t: app.lastTs });
+    if (inGame()) app.shakeUntil = app.lastTs + 0.18;
+  }
+  else if (e.type === "hit") {
+    burst(e.x, e.y, colorOf(e.i), 18, 300);
+    if (mine) { showToast(txt("fx.meteor")); vib(60); }
+  }
   else if (e.type === "warp") { burst(e.x, e.y, "#36e7ff", 10, 200); burst(e.x2, e.y2, "#ff5ac8", 14, 240); tone(300, 0.2, "sine", 0.22, 2.6); }
   else if (e.type === "boom") {
     burst(e.x, e.y, "#ff7a2b", 34, 520); burst(e.x, e.y, "#ffd34d", 20, 300); tone(90, 0.55, "sawtooth", 0.35, 0.4);
@@ -2173,7 +2367,7 @@ const ACHS = [
   { id: "futter500", stars: 5, n: 500, val: () => stats.food },
   { id: "stufe5",    stars: 3, n: 5,   val: () => state.level },
   { id: "stufe10",   stars: 5, n: 10,  val: () => state.level },
-  { id: "joker4",    stars: 3, n: 8, val: () => Object.keys(stats.kinds).filter(k => POWER_TYPES.includes(k)).length },
+  { id: "joker4",    stars: 3, n: 9, val: () => Object.keys(stats.kinds).filter(k => POWER_TYPES.includes(k)).length },
   { id: "lang",      stars: 3, n: 200, val: () => stats.len, show: v => fmtNum(v / 100, 1) },
   { id: "online",    stars: 3, n: 1,   val: () => stats.online },
   { id: "serie3",    stars: 4, n: 3,   val: () => stats.bestStreak },
@@ -2530,10 +2724,11 @@ const rndSeed = () => (Math.random() * 4294967296) >>> 0;
 
 function resetLooks() {
   const n = app.match ? app.match.sim.snakes.length : app.gv ? app.gv.snakes.length : 2;
+  app.spits = []; app.craters = [];
   app.bulges = Array.from({ length: n }, () => []); app.deadAt = Array(n).fill(0); app.look = Array(n).fill(0); app.lastDir = Array(n).fill(0); app.why = Array(n).fill(null);
 }
 function demoSkins() { const mine = app.preview || state.skin; app.skins = [mine, otherSkin(mine, mine === "bonbon" ? "minze" : "bonbon")]; }
-function startDemo() { const s = rndSeed(); app.match = new Match(s, [new Bot(7, s + 1), new Bot(7, s + 2)], { arena: state.arena }); app.me = 0; demoSkins(); resetLooks(); }
+function startDemo() { const s = rndSeed(); app.match = new Match(s, [new Bot(7, s + 1), new Bot(7, s + 2)], { arena: state.arena, meteors: false }); app.me = 0; demoSkins(); resetLooks(); }
 /** Designs für alle Würmer: eigenes zuerst, die Gegner bekommen jeweils ein anderes */
 function pickSkins(n, wish) {
   const out = [state.skin, otherSkin(state.skin, wish)];
@@ -2581,7 +2776,7 @@ function startSolo(kind = "duell") {
   }
   else if (kind === "duell" && L === 1 && !store.get("first", false)) { bots = [null, new Bot(0, s)]; app.oppName = txt("opp.beginner"); app.beginner = true; }   // allererstes Duell: Stufe 0
   else { bots = [null, new Bot(L, s)]; app.oppName = txt("opp.cpu", { n: L }); }
-  app.match = new Match(s, bots, { mode: kind, arena: state.arena, boss: app.boss });
+  app.match = new Match(s, bots, { mode: kind, arena: state.arena, boss: app.boss, meteors: !app.beginner });   // Anfänger-Duell ohne Meteoriten
   app.skins = pickSkins(bots.length, kind === "boss" ? BOSS_INFO[app.boss].skin : SKINS[L % SKINS.length].id);
   if (kind === "boss" && bots.length > 2) app.skins[2] = app.skins[1];      // Zwillinge sehen gleich aus
   begin();

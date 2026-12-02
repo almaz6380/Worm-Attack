@@ -18,6 +18,8 @@ Repo: `almaz6380/Worm-Attack`. Arbeitsanweisung für Claude Code: siehe `CLAUDE.
 - **Futter** macht länger. Mit mehr Körper kann man dem Gegner den Weg abschneiden.
 - **Sprint** macht schneller, kostet aber Länge. Die verlorenen Stücke bleiben als Futter liegen.
 - **Sudden Death:** Ab Sekunde 40 schrumpft die Arena. Nach 60 Sekunden gewinnt die längere Schlange.
+- **Meteoriten:** Ab Sekunde 10 warnt ein roter Kreis vor einem Einschlag. Wer mit dem Kopf drinsteht, verliert ein
+  Drittel seiner Länge (Schild schützt). Nicht in der Übungsrunde und im allerersten Duell.
 
 | Joker | Wirkung |
 | --- | --- |
@@ -29,6 +31,7 @@ Repo: `almaz6380/Worm-Attack`. Arbeitsanweisung für Claude Code: siehe `CLAUDE.
 | ❄️ Eis | der Gegner fährt 2,5 Sekunden langsam und lenkt träge |
 | 🛡️ Schild | fängt den nächsten Zusammenstoß mit einem Körper oder einer Mauer ab (hält bis zu 8 Sekunden, nicht gegen Wand und Hindernisse) |
 | 💣 Bombe | bleibt liegen und explodiert nach 1,5 Sekunden: Gegner im roten Kreis fliegen raus |
+| 🕳️ Schwarzes Loch | 4 Sekunden ein kleines Loch am eigenen Schwanzende: saugt Gegner an, kürzt sie um ein Viertel und spuckt sie woanders aus |
 
 ## Arenen
 Im Menü über „Arena: …“ umschalten. Gilt für alle Spielarten, online wählt der Gastgeber.
@@ -39,6 +42,8 @@ Im Menü über „Arena: …“ umschalten. Gilt für alle Spielarten, online w�
 | Säulen | fünf feste Säulen, wie die Wand auch für Geister fest |
 | Karussell | sechs Blöcke kreisen um die Mitte |
 | Portale | zwei Portal-Paare: rein und beim gleichfarbigen wieder raus. In der schrumpfenden Arena schließen sie sich |
+| Schwarze Löcher | zwei Löcher kreisen um die Mitte und ziehen Würmer und Futter an. Wer zu nah kommt, wird eingesaugt und an einer anderen Stelle ausgespuckt |
+| Eisfläche | glattes Eis: der Wurm rutscht in Kurven nach außen, auf den rauen Stellen greift er |
 
 ## Erster Start
 - **Tägliches Geschenk:** Beim ersten Öffnen am Tag gibt es Sterne, an 7 Tagen am Stück mehr.

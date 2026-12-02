@@ -76,6 +76,10 @@ Bilder für neue Wurm-Designs kannst du einfach in den Chat schicken.
 7. **Acht weitere Designs** (von Claude gezeichnet), Auswahl-Übersicht, Prompts für alle Designs.
 8. **Sprint per Doppeltipp.**
 9. **Effekte, Tagesaufgaben, Erfolge, Sterne-Designs.**
+19. **Besonderer gemacht:** Arena „Schwarze Löcher“ (zwei Löcher ziehen dich an, wer zu nah kommt, wird eingesaugt
+    und woanders ausgespuckt), Arena „Eisfläche“ (der Wurm rutscht), Meteoriten in allen Spielarten (roter Warnkreis,
+    Einschlag kostet ein Drittel Länge), neunter Joker „Schwarzes Loch“. Online-Version auf v4 hochgezählt: Freunde
+    brauchen beide die neue Version.
 18. **Werbung (nur in der App):** freiwilliges Video im Menü (+1 ⭐, 3-mal am Tag) und Vollbild-Werbung nach jedem 3.
     Spiel gegen den Computer. Beim ersten Start fragt die App nach Einwilligung, auf dem iPhone auch nach Tracking.
     Die Webseite bleibt werbefrei. Zurzeit mit Googles Test-Werbung; echte Kennungen aus AdMob fehlen noch.
@@ -121,6 +125,8 @@ Bilder für neue Wurm-Designs kannst du einfach in den Chat schicken.
 Alles Folgende lief bisher nur im simulierten Handy-Browser auf einem Rechner. Bitte ausprobieren und
 zurückmelden:
 
+- **Löcher, Eis, Meteoriten:** Ist der Sog zu stark oder zu schwach? Rutscht man auf Eis zu viel? Nerven die
+  Meteoriten? Alles lässt sich mit einer Zahl nachjustieren (`HOLE_TURN`, `ICE_GRIP`, `METEOR_GAP`).
 - **Steuerung:** Bleibt der Kreis noch irgendwo hängen? Welche Lenkart ist besser?
 - **Doppeltipp-Sprint:** Löst er in der Lenkart „Zum Finger“ versehentlich aus?
 - **Schwierigkeit:** Ist Stufe 1 zu leicht oder zu schwer? Ab welcher Stufe wird es zäh?

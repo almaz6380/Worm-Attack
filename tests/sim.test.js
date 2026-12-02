@@ -6,7 +6,7 @@ const path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const a = html.indexOf("/* SIM-START"), b = html.indexOf("/* SIM-END */");
 if (a < 0 || b < 0) throw new Error("SIM-Marker in index.html nicht gefunden");
-const { Sim, Bot, Match, DT, DURATION, ARENAS, BOMB_FUSE, BOSSES } = new Function(html.slice(a, b) + ";return { Sim, Bot, Match, DT, DURATION, ARENAS, BOMB_FUSE, BOSSES };")();
+const { Sim, Bot, Match, DT, DURATION, ARENAS, BOMB_FUSE, BOSSES, holeList, HOLE_CORE, METEOR_WARN, METEOR_R, JHOLE_T } = new Function(html.slice(a, b) + ";return { Sim, Bot, Match, DT, DURATION, ARENAS, BOMB_FUSE, BOSSES, holeList, HOLE_CORE, METEOR_WARN, METEOR_R, JHOLE_T };")();
 
 let failed = 0;
 const check = (ok, msg) => { console.log(`${ok ? "OK  " : "FAIL"} ${msg}`); if (!ok) failed++; };
@@ -127,7 +127,54 @@ const place = (sim, i, type) => { const n = sim.snakes[i]; sim.power = { x: n.x 
   const m2 = late.snakes[0]; m2.x = P[0][0] * 0.55; m2.y = P[0][1] * 0.55;
   check(late.R < 0.88, "Portale schließen sich in der geschrumpften Arena");
 }
-for (const ar of ["saeulen", "karussell", "portale"]) {
+// Schwarze Löcher, Eisfläche, Meteoriten, Joker „Schwarzes Loch“
+for (const ar of ["loecher", "eis"]) {
+  const x = playRound(4711, 6, 6, { arena: ar }), y = playRound(4711, 6, 6, { arena: ar });
+  check(x.done && x.t === y.t && x.winner === y.winner && x.snakes[1].x === y.snakes[1].x, `Arena ${ar}: gleicher Seed ⇒ gleicher Ablauf (${x.t.toFixed(2)} s)`);
+}
+{
+  const s = new Sim(21, true, { arena: "loecher", meteors: false }), me = s.snakes[0], h = holeList(ARENAS.loecher, s.t, 1)[0];
+  me.x = h[0] - 0.06; me.y = h[1]; me.dir = me.target = 0; me.trail = [me.x - 0.2, me.y, me.x - 0.1, me.y];
+  let k = 0, ev = null; while (!ev && k++ < 30) { s.step(); ev = s.events.find(e => e.type === "suck"); }
+  const hn = holeList(ARENAS.loecher, s.t, 1);
+  check(ev && me.alive && me.ghostUntil > s.t && hn.every(q => Math.hypot(me.x - q[0], me.y - q[1]) > 0.3) && Math.hypot(me.x, me.y) < 0.75,
+    `Schwarzes Loch: eingesaugt und an freier Stelle ausgespuckt (${me.x.toFixed(2)}, ${me.y.toFixed(2)}), kurz Geist`);
+  const s2 = new Sim(22, true, { arena: "loecher", meteors: false }), m2 = s2.snakes[0], h2 = holeList(ARENAS.loecher, 0, 1)[0];
+  m2.x = h2[0]; m2.y = h2[1] + 0.2; m2.dir = m2.target = 0; m2.trail = [m2.x - 0.2, m2.y, m2.x - 0.1, m2.y]; s2.step(); s2.step();
+  check(m2.dir < -0.01, `Sog lenkt den Kopf zum Loch (Richtung ${m2.dir.toFixed(3)})`);
+  s2.foods.push({ x: h2[0] + 0.02, y: h2[1], v: 0.07, n: 0 }); const nf = s2.foods.length;
+  for (let k2 = 0; k2 < 10; k2++) s2.step();
+  check(!s2.done && (s2.foods.length < nf) && !s2.foods.some(f => f.n === 0 && Math.hypot(f.x - h2[0], f.y - h2[1]) < 0.1), "Futter im Kern verschwindet");
+}
+{
+  const s = new Sim(23, true, { meteors: false }); place(s, 0, "hole"); quiet(s); s.step();
+  const jh = s.jholes[0], o = s.snakes[1], me = s.snakes[0];
+  check(jh && jh.owner === 0 && Math.abs(jh.until - s.t - JHOLE_T) < 0.05, "Joker Schwarzes Loch liegt am Schwanzende");
+  me.x = jh.x - 0.02; me.y = jh.y; me.dir = me.target = 0; me.trail = [me.x - 0.2, me.y, me.x - 0.1, me.y]; s.step();
+  check(!s.events.some(e => e.type === "suck" && e.i === 0), "Eigenes Joker-Loch saugt nicht an");
+  const len0 = o.len; o.x = jh.x; o.y = jh.y + 0.02; o.dir = o.target = -Math.PI / 2; s.step();
+  check(s.events.some(e => e.type === "suck" && e.i === 1) && o.len < len0 && o.alive, `Joker-Loch saugt den Gegner ein und kürzt ihn (${len0.toFixed(2)} → ${o.len.toFixed(2)})`);
+}
+{
+  const s = new Sim(24, true), me = s.snakes[0], o = s.snakes[1];
+  s.nextMeteor = 999; s.meteors.push({ x: me.x, y: me.y, at: s.t + DT * 3 }, { x: o.x, y: o.y, at: s.t + DT * 3 });
+  me.target = me.dir; o.target = o.dir; me.spd = o.spd = 0; o.shieldUntil = 99;
+  const l0 = me.len, l1 = o.len; for (let k = 0; k < 4; k++) s.step();
+  check(me.alive && Math.abs(me.len - l0 * 2 / 3) < 0.03 && o.len >= l1 && o.shieldUntil < 0 && s.meteors.length === 0,
+    `Meteor kostet ein Drittel Länge (${l0.toFixed(2)} → ${me.len.toFixed(2)}), Schild schützt`);
+  const m = new Sim(25, true, { mode: "futter" }); let first = null;      // Futterjagd: niemand scheidet aus
+  for (let k = 0; k < 60 * 25 && !m.done; k++) { m.step(); if (!first) first = m.events.find(e => e.type === "meteor"); }
+  check(first && m.events.some(e => e.type === "impact"), "Meteoriten erscheinen ab Sekunde 10 mit Warnung und schlagen ein");
+  const u = new Sim(25, true, { mode: "uebung" }); for (let k = 0; k < 60 * 25; k++) u.step();
+  check(u.meteors.length === 0 && !u.events.some(e => e.type === "meteor"), "Übungsrunde ohne Meteoriten");
+}
+{
+  const turn = ar => { const s = new Sim(26, false, { arena: ar, meteors: false }), me = s.snakes[0]; me.x = -0.3; me.y = 0.3; me.dir = 0; me.vx = 0.42; me.vy = 0; me.target = Math.PI / 2; me.trail = [-0.5, 0.3, -0.4, 0.3];
+    for (let k = 0; k < 20; k++) s.step(); return me.x; };
+  const dry = turn("klassisch"), ice = turn("eis");
+  check(ice > dry + 0.02, `Eisfläche: Wurm driftet in der Kurve nach außen (x ${dry.toFixed(3)} → ${ice.toFixed(3)})`);
+}
+for (const ar of ["saeulen", "karussell", "portale", "loecher", "eis"]) {
   const r = { w: [0, 0], d: [] };
   for (let s = 0; s < 60; s++) { const sim = playRound(3000 + s * 7919, 5, 5, { arena: ar }); if (sim.winner >= 0) r.w[sim.winner]++; r.d.push(sim.t); }
   r.d.sort((p, q) => p - q);

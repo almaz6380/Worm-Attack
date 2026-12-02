@@ -8,11 +8,14 @@ QUICK TO LEARN, HARD TO MASTER
 • From second 40 the arena shrinks: Sudden Death!
 • A short tutorial gets you started in under a minute
 
-8 POWER-UPS
-Turbo, Ghost, Scissors, Wall, Magnet, Ice, Shield and Bomb – every round plays out differently.
+9 POWER-UPS
+Turbo, Ghost, Scissors, Wall, Magnet, Ice, Shield, Bomb and Black Hole – every round plays out differently.
 
-4 ARENAS
-Classic, Pillars, a Carousel of circling blocks, and Portals that let you vanish and reappear on the other side.
+6 ARENAS
+Classic, Pillars, a Carousel of circling blocks, Portals, Black Holes that suck you in and spit you out somewhere else, and a slippery Ice Rink where your worm drifts.
+
+METEORS
+Watch the sky! Meteors crash into the arena – get out of the red circle or lose a third of your length.
 
 GAME MODES
 • Duel vs the computer with 10 levels

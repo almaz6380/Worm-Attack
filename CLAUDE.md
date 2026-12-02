@@ -7,7 +7,7 @@ bevor du etwas änderst.
 
 **Worm Attack** ist ein Schlangen-Duell fürs Handy. Die Schlangen bewegen sich frei und fließend
 (kein Raster) in einer runden Arena. Man spielt **gegen den Computer** (Duell, Überleben gegen drei, Futterjagd,
-Bosswurm), **online gegen Freunde** oder **zu zweit an einem Handy**. Vier Arenen, acht Joker.
+Bosswurm), **online gegen Freunde** oder **zu zweit an einem Handy**. Sechs Arenen (darunter Schwarze Löcher und Eisfläche), neun Joker, Meteoriten.
 Es läuft als Web-App im Handy-Browser, veröffentlicht über GitHub Pages unter
 `https://almaz6380.github.io/Worm-Attack/`.
 
@@ -61,8 +61,8 @@ simulierte Browser auf einem Rechner.
 - **Wiederholbar:** Zwischen den Markern `/* SIM-START` und `/* SIM-END */` (Klassen `Sim`, `Bot`, `Match`)
   kein `Math.random()`, kein `Date`, kein DOM. Nur der Seed-Zufall (`mulberry32`). Gleicher Seed ⇒ gleicher Ablauf.
 - **Marker stehen lassen:** `tests/sim.test.js` liest den Code zwischen `SIM-START` und `SIM-END` aus `index.html`.
-- **Kompatibel bleiben:** Speicher-Präfix `sd_` (localStorage) nicht ändern. Netz-Präfix ist `snakeduell-v3-`
-  (v2: neue Joker und Arenen, v3: Spielarten online mit mehr als zwei Würmern; ältere Versionen passen nicht zusammen). Wenn sich das Online-Protokoll
+- **Kompatibel bleiben:** Speicher-Präfix `sd_` (localStorage) nicht ändern. Netz-Präfix ist `snakeduell-v4-`
+  (v2: neue Joker und Arenen, v3: Spielarten online mit mehr als zwei Würmern, v4: Löcher, Eis, Meteoriten; ältere Versionen passen nicht zusammen). Wenn sich das Online-Protokoll
   unverträglich ändert, die Versionsnummer im Netz-Präfix hochzählen.
 - **Eigenes Spiel:** Regeln, Grafik und Namen sind eigene. Nichts von bestehenden Spielen kopieren.
 - `localStorage` immer in try/catch. Das Spiel muss auch ohne Speicher laufen.
@@ -122,6 +122,7 @@ Bomben treffen nur andere Teams, die Runde endet, wenn höchstens ein Team übri
   | Eis | alle Gegner 2,5 s mit 55 % Tempo und 60 % Drehrate |
   | Schild | fängt bis zu 8 s lang den nächsten Treffer an Körper oder Mauer ab, danach Schonfrist wie beim Geist. Nicht gegen Wand, Hindernis, Bombe, Kopf an Kopf |
   | Bombe | liegt an der Joker-Stelle, zündet nach 1,5 s. Gegner-Köpfe im Umkreis 0,2 sind raus, der Besitzer nicht |
+  | Schwarzes Loch (`hole`) | 4 s ein Loch am eigenen Schwanzende (`jholes`, Sog 0,22, Kern 0,045). Nur Gegner: Sog lenkt sie an, im Kern werden sie um ein Viertel gekürzt und ausgespuckt |
 
   Schere und Eis wirken bei mehreren Gegnern auf alle.
 
@@ -133,8 +134,15 @@ Bomben treffen nur andere Teams, die Runde endet, wenn höchstens ein Team übri
   | `saeulen` | Mittelsäule (Radius 0,11) und vier Säulen (0,07) auf Radius 0,62. Fest wie die Wand, auch für Geister |
   | `karussell` | zwei Blöcke kreisen auf Radius 0,3 (0,5 rad/s), vier auf Radius 0,74 gegenläufig (0,32 rad/s) |
   | `portale` | zwei Portal-Paare (Radius 0,055) auf Radius 0,73. Austritt hinter dem Partner in Fahrtrichtung. Offen nur, solange die Arena groß genug ist (ab etwa Sekunde 47 zu) |
+  | `loecher` | zwei schwarze Löcher kreisen gleichsinnig, einander gegenüber, auf Radius 0,45 (0,2 rad/s). Sog im Umkreis 0,3 (`HOLE_PULL`) dreht den Kopf mit bis zu 2,2 rad/s (`HOLE_TURN`) zum Loch, zieht Futter an. Kopf im Kern (0,05) ⇒ eingesaugt (Ereignis `suck`), Austritt an einer freien Stelle (eigene Zufallsfolge `hrng`), Richtung Mitte, 0,6 s Geist. Zu, sobald die Arena kleiner als 0,55 ist |
+  | `eis` | Eisfläche: Bewegung (`vx`, `vy`) folgt der Kopfrichtung mit Haftung `ICE_GRIP` = 4 pro Sekunde, auf fünf rauen Stellen (`rough`) sofort |
 
-  Futter und Joker erscheinen nicht in Hindernissen oder Portalen (`freeSpot`). Die Spur hat nach einem Portal eine
+  Futter und Joker erscheinen nicht in Hindernissen, Portalen oder im Sog eines Lochs (`freeSpot`).
+
+- **Meteoriten** (`meteors`, alle Spielarten mit `MODES[…].meteors`, also nicht in der Übung; aus im Anfänger-Duell und im
+  Menü-Demo über die Option `meteors: false`): ab Sekunde 10 alle 8 bis 12 s ein Warnkreis (Radius 0,13) grob vor
+  einem zufälligen Wurm, 1,5 s später Einschlag (`meteor`, `impact`). Kopf im Kreis ⇒ ein Drittel Länge weg (`hit`),
+  Schild fängt ab, Geister bleiben verschont. Eigene Zufallsfolge `mrng`, Futter und Joker bleiben dadurch gleich. Die Spur hat nach einem Portal eine
   Lücke: Zeichnen und Längen-Abgleich behandeln Abstände über 0,12 (`JUMP`) als Sprung.
 
 - **Spielarten** (`MODES`):
@@ -175,12 +183,14 @@ Bomben treffen nur andere Teams, die Runde endet, wenn höchstens ein Team übri
 
 - Der Bot testet 7 Lenkrichtungen (`BOT_DELTAS`) und bewertet Überleben, Abstand zu Hindernissen und Nähe zum Ziel.
 - Ziel-Reihenfolge: Joker, dann Gegner abschneiden, dann Futter, dann Arena-Mitte.
-- **Gemessen** (`tests/sim.test.js`, Bot gegen Bot, entschiedene Runden, je 200 Runden pro Startseite, acht Joker): Stufe 10 schlägt Stufe 1 in 89 %,
-  Stufe 5 schlägt Stufe 1 in 80 %, Stufe 10 schlägt Stufe 5 in 56 % (vorher 91 / 80 / 64 %). Mehr Joker heißt mehr
-  Glück, vor allem Schild und Bombe gleichen aus. Mittlere Rundendauer: 14 s, 32 s, 52 s.
-- Arenen, Stufe 5 gegen 5: Säulen 25 s, Karussell 27 s, Portale 42 s im Mittel, Startseiten fair.
+- **Gemessen** (`tests/sim.test.js`, Bot gegen Bot, entschiedene Runden, je 200 Runden pro Startseite, neun Joker, mit Meteoriten): Stufe 10 schlägt Stufe 1 in 88 %,
+  Stufe 5 schlägt Stufe 1 in 77 %, Stufe 10 schlägt Stufe 5 in 59 % (vor Löchern und Meteoriten 89 / 80 / 56 %). Mittlere Rundendauer: 14 s, 29 s, 51 s.
+  Bots weichen Meteor-Warnkreisen und Loch-Kernen fast immer aus (in 100 Runden nur etwa 5-mal eingesaugt): Für Menschen ist beides gefährlicher.
+- Arenen, Stufe 5 gegen 5 (Median): Säulen 28 s, Karussell 21 s, Portale 42 s, Schwarze Löcher 32 s, Eisfläche 17 s (Bots rutschen oft
+  in Wand oder Körper), Startseiten fair.
 - Spielarten, ein Bot spielt den Menschen (Rundensiege, Stufe 1 / 5 / 10): Riese 43 / 35 / 28 %, Blitz 20 / 34 / 48 %,
-  Zwillinge etwa 36 / 31 / 33 %, Bomber 43 / 34 / 25 %. Blitz ist für sehr schwache Spieler hart, kommt aber erst
+  Zwillinge etwa 36 / 31 / 33 %, Bomber 43 / 34 / 25 % (vor dem neunten Joker gemessen; mit neun Jokern und Meteoriten
+  bei Stufe 5 in 120 Runden: Riese 51 %, Blitz 28 %, Zwillinge 28 %, Bomber 28 %, ohne Meteoriten fast gleich). Blitz ist für sehr schwache Spieler hart, kommt aber erst
   nach dem Riesen.
   Überleben 29 bis 38 % (Zufall wäre 25 %). Futterjagd etwa 50 %.
   Boss zu zweit (zwei Bots als Helden, Stufe 1 / 5 / 10): Riese 35 / 50 / 38 %, Blitz 28 / 48 / 70 %, Zwillinge 40 / 40 / 33 %,
@@ -220,7 +230,7 @@ Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der Us
 
 - **Verbinden:** Gastgeber erzeugt einen 4-stelligen Code. Der Gast tritt per Code oder Link `?join=CODE` bei.
   WebRTC-Datenkanal über `peerjs@1.5.5`, Vermittlung über den öffentlichen PeerJS-Dienst.
-  Peer-ID des Gastgebers: `snakeduell-v3-<Code>`.
+  Peer-ID des Gastgebers: `snakeduell-v4-<Code>`.
 - **Wer rechnet:** Der Gastgeber ist Schlange 0 und lässt `Match` laufen. Der Gast ist Schlange 1.
   Der Gastgeber wählt in der Lobby Spielart (`state.netmode`, gespeichert als `sd_netmode`: `duell`, `futter`,
   `ueberleben`) und Arena. Bei `ueberleben` spielen beide Freunde (Wurm 0 und 1) gegen zwei Bots (Stufe des
@@ -244,7 +254,8 @@ Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der Us
   | `bye` | beide | Spiel verlassen |
 
 - **Spielstand `s`:** Phase, Punkte, Runde, Zeit, Arena-Radius, Köpfe (Position, Richtung, Länge, Zustände als
-  Bits: 1 lebt, 2 Geist, 4 Turbo, 8 Sprint, 16 Schild, 32 Eis, 64 Magnet), Futter, Joker, Bomben (`b`), Ereignisse.
+  Bits: 1 lebt, 2 Geist, 4 Turbo, 8 Sprint, 16 Schild, 32 Eis, 64 Magnet), Futter, Joker, Bomben (`b`), Meteoriten (`mt`: x, y, Sekunden bis Einschlag), Joker-Löcher
+  (`jh`: x, y, Restzeit, Besitzer), Ereignisse. Die Arena-Löcher rechnet der Gast aus Arena und Zeit selbst.
   `sn[i][5]` = Leben. Die Arena (`ar`), die Spielart (`md`), der Boss (`bo`) und pro Wurm Größe, Team und Boss-Kennzeichen
   (`bs`) kommen in vollen Spielständen; Hindernisse und Portale rechnet der Gast
   aus Arena und Zeit selbst. `sn`, `sc`, `tr` und `sk` haben einen Eintrag pro Wurm (2 oder 4); der Gast baut bei
@@ -261,7 +272,7 @@ Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der Us
 
 | Baustein | Aufgabe |
 | --- | --- |
-| `Sim` | Eine Runde: `step()` rechnet einen Zeitschritt. Eingaben über `snakes[i].target` und `.sprint`. Ereignisse in `events` (`eat`, `spawn`, `power`, `clash`, `die`, `hurt`, `warp`, `boom`, `shield`) |
+| `Sim` | Eine Runde: `step()` rechnet einen Zeitschritt. Eingaben über `snakes[i].target` und `.sprint`. Ereignisse in `events` (`eat`, `spawn`, `power`, `clash`, `die`, `hurt`, `warp`, `boom`, `shield`, `suck`, `meteor`, `impact`, `hit`) |
 | `MODES`, `ARENAS`, `BOSS`, `blockGap`, `blockList`, `portalExit` | Spielarten, Arenen und ihre Geometrie (Hindernisse hängen von der Zeit ab) |
 | `Bot` | `think(sim, i)` liefert `{a, s}`; `roll()` ist die Vorschau |
 | `Match` | `Match(seed, bots, { mode, arena })`: Runden, Punkte (eine Zahl pro Wurm), Phasen `count → play → end → over`; `tick()` |
@@ -277,7 +288,7 @@ Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der Us
 | `teamOf(view, i)`, `myTeam(view)` | Sieger einer Runde ist eine Teamnummer: überall mit dem eigenen Team vergleichen, nicht mit `app.me` |
 | `startSolo(kind)` / `startDuo` / `hostGame` / `joinGame` / `startNetMatch` / `showEnd` / `toMenu` | Spielablauf. `app.mode` = menu, lobby, solo, host, guest, duo; `app.kind` = Spielart |
 | Steuerung | Zwei Lenkarten (`state.steer`, gespeichert als `sd_steer`): „Kreis“ = schwebender Joystick, „Zum Finger“ = `aimAtFinger(p)`. Dazu Sprint-Knopf und Tastatur. Zwei Spieler: `joy2`, `input2`, `sprintBtn2`, Pfad über `padJoy(p)` / `padInput(p)` |
-| `drawArenaFeatures`, `drawBombs`, `drawEmotes` | Hindernisse, Portale, Bomben mit Warnkreis, Emotes über dem Kopf |
+| `drawArenaFeatures`, `drawHole`, `drawHazards`, `drawBombs`, `drawEmotes` | Hindernisse, Portale, Löcher mit Wirbel, Eisboden, Meteor-Warnkreise und Krater (`app.craters`), weißes Austrittsleuchten (`app.spits`), Joker-Löcher, Bomben mit Warnkreis, Emotes über dem Kopf |
 | `clip…` | Clip-Aufnahme (`MediaRecorder` auf `cv.captureStream`, Ton über `audio.dest`), `saveClip()` teilt oder lädt herunter |
 | `myId`, `rivals`, `meetRival`, `rivalName`, `buildRivalList` | Bilanz gegen Freunde mit Namen, Liste „Meine Gegner“ (`rivalPanel`, Namen dort direkt umbenennbar) |
 | `RECS`, `records`, `setRecord`, `buildRecordList` | Rekorde: längster Wurm, meiste Futter und längstes Überleben in einer Runde, Sieges-Serie, schnellster Duell-Sieg, beste Futterjagd, schnellster Sieg pro Boss. Zeit = `Match.playTime` (gespielte Sekunden aller Runden). Meldung nur, wenn ein alter Rekord gebrochen wird; nicht im Modus „Zwei Spieler“ |
@@ -380,7 +391,7 @@ vier Kacheln: Wurm, Arena, Ziele, Regeln. Die Lenkart steht im Regeln-Panel. Im 
   Tag immer dieselben). Jede gibt 1 ⭐, alle drei zusammen 2 ⭐ extra. `streak` zählt Tage in Folge mit mindestens
   einer geschafften Aufgabe.
 - `ACHS`: 15 dauerhafte Erfolge mit 2 bis 5 ⭐. Ihre Werte kommen aus `stats`, `state.level` und `streak`.
-  `joker4` heißt aus Kompatibilität noch so, verlangt aber alle 8 Joker. Neu: `boss` (irgendein Boss), `bosse`
+  `joker4` heißt aus Kompatibilität noch so, verlangt aber alle 9 Joker. Neu: `boss` (irgendein Boss), `bosse`
   (alle vier), `ueberleben`, `futter`.
 - Im Modus „Zwei Spieler“ zählt nichts (`bump` bricht ab).
 - Gezählt wird **nur in echten Partien** (`inGame()`), nie im Demo-Duell: `fx` zählt Futter, Joker und „Gegner
@@ -409,6 +420,8 @@ Der User entscheidet, was als Nächstes kommt. Frag ihn, wenn er nichts vorgibt.
 enthält die vollständige Ideenliste mit Empfehlung.
 
 ### Erledigt
+- Besonderer machen (02.12.2026): Arena Schwarze Löcher, Arena Eisfläche, Meteoriten, 9. Joker Schwarzes Loch; Netz v4.
+  Nur mit Bots und simuliertem Handy geprüft.
 - Werbung (02.12.2026): AdMob nur in der App, Belohnungs-Video und Vollbild-Werbung, Einwilligung, Datenschutz und
   Store-Formulare angepasst. Noch Googles Test-Kennungen; echte Werbung lief noch auf keinem Gerät.
 - Store-Plan Schritte 3 bis 6 (02.12.2026): App-Symbol, Datenschutzerklärung, Store-Texte und -Bilder EN/DE, Capacitor-App

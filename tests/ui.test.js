@@ -317,6 +317,13 @@ fs.mkdirSync(shots, { recursive: true });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(shots, "11-menue-portale.png") });
   check((await page.textContent("#arenaBtn")).includes("Portale"), "Arena „Portale“ gewählt");
+  await page.click("#arenaBtn"); await page.waitForTimeout(1800);
+  await page.screenshot({ path: path.join(shots, "11b-menue-loecher.png") });
+  check((await page.textContent("#arenaBtn")).includes("Schwarze Löcher") && (await page.evaluate(() => SD.app.match.sim.arena)) === "loecher", "Arena „Schwarze Löcher“ gewählt, Demo-Duell zeigt sie");
+  await page.click("#arenaBtn"); await page.waitForTimeout(1500);
+  await page.screenshot({ path: path.join(shots, "11c-menue-eis.png") });
+  check((await page.textContent("#arenaBtn")).includes("Eisfläche") && (await page.evaluate(() => SD.app.match.sim.meteors.length === 0 && !SD.app.match.sim.meteorsOn)), "Arena „Eisfläche“ gewählt, im Demo-Duell keine Meteoriten");
+  await page.evaluate(() => { SD.state.arena = "portale"; });
 
   // ---------- Spielarten ----------
   await page.click("#modeBtn");
@@ -329,7 +336,11 @@ fs.mkdirSync(shots, { recursive: true });
   await page.click("#emoBtn"); await page.click('#emoBar button[data-e="2"]');
   const em = await page.evaluate(() => SD.app.emotes.map(e => e.i + e.e));
   check(em.includes("0😎") && await page.isHidden("#emoBar"), `Emote gesendet und angezeigt (${em.join(" ")})`);
-  await page.waitForTimeout(1500);
+  await page.evaluate(() => {                              // Meteor-Warnung und Joker-Loch für das Bildschirmfoto
+    const sim = SD.app.match.sim, me = sim.snakes[0];
+    sim.meteors.push({ x: me.x * 0.5, y: me.y * 0.5, at: sim.t + 1.4 }); sim.jholes.push({ owner: 1, x: 0, y: 0.35, until: sim.t + 3 });
+  });
+  await page.waitForTimeout(700);
   await page.screenshot({ path: path.join(shots, "13-ueberleben.png") });
   await page.evaluate(() => { SD.app.match.sim.snakes[0].x = 0.99; SD.app.match.sim.snakes[0].y = 0; });
   await page.waitForFunction(() => SD.app.match.phase === "end", null, { timeout: 5000 });
