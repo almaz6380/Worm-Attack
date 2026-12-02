@@ -28,14 +28,17 @@ jobs:
       - name: Spiel in die App kopieren
         working-directory: app
         run: npm ci && node kopieren.js && npx cap sync android
-      - name: Test-App bauen (APK)
-        working-directory: app/android
-        run: ./gradlew --no-daemon assembleDebug
+      - name: Test-App bauen (APK, mit Probe-Werbung)
+        working-directory: app
+        run: |
+          WA_ADS_TEST=1 node kopieren.js && npx cap copy android
+          cd android && ./gradlew --no-daemon assembleDebug
       - name: Store-Datei bauen und unterschreiben (AAB)
         if: env.WA_KEYSTORE_BASE64 != ''
         working-directory: app/android
         run: |
           echo "$WA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          (cd .. && node kopieren.js && npx cap copy android)   # Store-Datei: echte Werbung
           WA_KEYSTORE="$RUNNER_TEMP/upload.jks" ./gradlew --no-daemon bundleRelease
       - uses: actions/upload-artifact@v4
         with:

@@ -82,7 +82,7 @@ simulierte Browser auf einem Rechner.
 | `app/` | Capacitor-App (`io.github.almaz6380.wormattack`): `kopieren.js` kopiert das Spiel nach `www/`, `android/`, `ios/`, `assets/` (Symbol- und Startbild-Quellen), `ios-export/ExportOptions.plist` |
 | `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets) |
 | `tests/app.test.js` | Spiel mit nachgestellter App-Umgebung (`window.Capacitor`): kein Service-Worker, Zurück-Taste, Haptics, Clip über Filesystem und Share |
-| `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung nur in der App, AdMob-Kennungen eingetragen (Hinweis bei Test-Kennungen) |
+| `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung nur in der App, AdMob-Kennungen eingetragen (Hinweis bei Test-Kennungen; Probe-Werbung nur über `ADS_TEST` in der Test-App) |
 | `tests/i18n.test.js` | Übersetzungen ohne Browser: vollständig, gleiche Platzhalter, kein deutscher Text außerhalb der Liste |
 | `tests/sim.test.js` | Simulation ohne Browser: Determinismus, Rundenverlauf, Bot-Stufen, jeder neue Joker, Arenen, Spielarten |
 | `tests/ui.test.js` | Simuliertes iPhone (Playwright): Menü, Lenkung, Sprint, Designs, Aufgaben, Sterne, Effekte, Clip, Arenen, Spielarten, zwei Spieler, Emotes, eine ganze Partie |
@@ -423,7 +423,8 @@ enthält die vollständige Ideenliste mit Empfehlung.
 - Besonderer machen (02.12.2026): Arena Schwarze Löcher, Arena Eisfläche, Meteoriten, 9. Joker Schwarzes Loch; Netz v4.
   Nur mit Bots und simuliertem Handy geprüft.
 - Werbung (02.12.2026): AdMob nur in der App, Belohnungs-Video und Vollbild-Werbung, Einwilligung, Datenschutz und
-  Store-Formulare angepasst. Noch Googles Test-Kennungen; echte Werbung lief noch auf keinem Gerät.
+  Store-Formulare angepasst. Echte AdMob-Kennungen des Users eingetragen (`ADS`); die Test-App (APK) zeigt Probe-Werbung
+  (`ADS_TEST`, gesetzt von `app/kopieren.js` mit `WA_ADS_TEST=1`), nur die Store-Datei (AAB) echte. Echte Werbung lief noch auf keinem Gerät.
 - Store-Plan Schritte 3 bis 6 (02.12.2026): App-Symbol, Datenschutzerklärung, Store-Texte und -Bilder EN/DE, Capacitor-App
   für Android und iPhone mit Bauen auf GitHub, Anleitung `store/README.md`, Geld-Plan `store/GELD.md` (aus).
   Die App lief noch auf keinem echten Gerät. Offen beim User: Konten, Kontaktdaten, Secrets, Tester.
@@ -475,7 +476,6 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
 ### Nur auf ausdrückliche Anweisung
 - Rangliste oder Matchmaking mit Fremden (braucht einen Server, also Kosten klären).
 - Käufe einschalten (Plan in `store/GELD.md`).
-- Echte AdMob-Kennungen eintragen, sobald der User sie schickt (`store/README.md`, Teil G).
 
 ## Arbeitsweise
 

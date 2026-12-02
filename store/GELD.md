@@ -8,7 +8,8 @@ Die Webseite bleibt werbefrei. **Käufe gibt es noch nicht.**
   Nie in der Übungsrunde, im ersten Duell gegen den Anfänger, online oder zu zweit an einem Handy, nie mitten im Spiel.
 - Einwilligung: Googles Fenster beim ersten Start, danach auf dem iPhone die Tracking-Frage. Ändern über „Regeln“ →
   „Werbe-Einstellungen“.
-- Kennungen: zurzeit Googles **Test-Kennungen**. Echte anlegen: `store/README.md`, Teil G.
+- Kennungen: echte Kennungen aus dem AdMob-Konto des Users (`ADS` in `index.html`). Die Test-App (APK) zeigt immer
+  Googles Probe-Werbung (`ADS_TEST`), nur die Store-Datei (AAB) echte Werbung.
 
 Der Rest dieser Datei ist der ursprüngliche Plan; erledigte Punkte sind oben zusammengefasst.
 

@@ -49,7 +49,7 @@
 	<true/>
 	<!-- AdMob-App-Kennung (iPhone). Zurzeit Googles Test-Kennung; echte Kennung aus admob.google.com hier eintragen -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-8860791993288062~1909501432</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

@@ -185,7 +185,7 @@ Deine Entscheidungen: **Google Play und Apple**, **Englisch als Hauptsprache plu
 | 3 | Store-Unterlagen: Name prüfen, App-Symbol 1024 px, Store-Bilder und -Texte (EN/DE), Datenschutzerklärung, Antworten für Formulare | ✅ erledigt (`store/`). **Du:** `store/kontakt.json` ausfüllen |
 | 4 | Echte App mit Capacitor (Android und iPhone aus demselben Spiel), Vibration auch am iPhone, Bauen auf GitHub ohne eigenen Mac | ✅ gebaut, nur automatisch geprüft, **noch nie auf einem echten Gerät gelaufen** |
 | 5 | Veröffentlichen: Google (25 $ einmalig, 12 Tester 14 Tage geschlossener Test), Apple (99 $ pro Jahr, TestFlight, Prüfung) | vorbereitet. **Du:** siehe „Das musst du jetzt tun“ |
-| 6 | Werbung und später Käufe | Werbung eingebaut (nur App, noch Test-Kennungen). **Du:** AdMob-Kennungen schicken (`store/README.md` Teil G). Käufe noch offen |
+| 6 | Werbung und später Käufe | Werbung eingebaut (nur App) mit deinen echten AdMob-Kennungen. Die Test-App zeigt Probe-Werbung, nur die Store-Fassung echte. **Du:** in AdMob die DSGVO-Einwilligung veröffentlichen und nach der Veröffentlichung „Shop hinzufügen“. Käufe noch offen |
 
 Weiterhin offen, weil es deine Rückmeldung braucht: Schwierigkeit für Menschen, direktere Lenkung des Gastes online,
 TURN-Server für schwierige Netze (eigener Vermittlungsdienst kostet ein paar Euro im Monat).

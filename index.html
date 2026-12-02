@@ -1482,6 +1482,13 @@ const plugin = name => (NATIVE && window.Capacitor.Plugins && window.Capacitor.P
    kein Geld. Echte Kennungen aus admob.google.com hier eintragen, dazu die App-IDs in
    app/android/app/src/main/res/values/strings.xml und app/ios/App/App/Info.plist. */
 const ADS = {
+  android: { reward: "ca-app-pub-8860791993288062/7901475976", full: "ca-app-pub-8860791993288062/1008764566" },
+  ios:     { reward: "ca-app-pub-8860791993288062/9927592253", full: "ca-app-pub-8860791993288062/8311258252" },
+};
+/* Probe-Werbung von Google: in der Test-App (APK) immer, damit man nicht aus Versehen auf eigene Werbung tippt.
+   app/kopieren.js setzt ADS_TEST beim Bauen der Test-App auf true (Umgebungsvariable WA_ADS_TEST=1). */
+const ADS_TEST = false;
+const ADS_PROBE = {
   android: { reward: "ca-app-pub-3940256099942544/5224354917", full: "ca-app-pub-3940256099942544/1033173712" },
   ios:     { reward: "ca-app-pub-3940256099942544/1712485313", full: "ca-app-pub-3940256099942544/4411468910" },
 };
@@ -1489,7 +1496,7 @@ const REWARD = { on: true, stars: 1, perDay: 3 };   // Belohnungs-Video: +1 ⭐,
 const FULL = { every: 3, gap: 180 };                 // Vollbild-Werbung nach jedem 3. Spiel gegen den Computer, frühestens nach 180 s
 const ad = { ready: false, rewardLoaded: false, fullLoaded: false, games: 0, lastFull: -1e9, showing: false };
 const adPlugin = () => plugin("AdMob");
-const adIds = () => ADS[(window.Capacitor.getPlatform && window.Capacitor.getPlatform()) === "ios" ? "ios" : "android"];
+const adIds = () => (ADS_TEST ? ADS_PROBE : ADS)[(window.Capacitor.getPlatform && window.Capacitor.getPlatform()) === "ios" ? "ios" : "android"];
 async function adsInit() {                            // Einwilligung (EU), dann Tracking-Frage (iPhone), dann Werbung laden
   const A = adPlugin(); if (!A) return;
   try {
