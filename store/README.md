@@ -15,7 +15,7 @@ Probiere die Test-App zuerst selbst aus (Schritt B), bevor du sie einreichst.
 | App-Symbol 1024 × 1024 (Apple) und 512 × 512 (Google) | `icons/icon-1024.png`, `icons/icon-512.png` |
 | Datenschutzerklärung | https://almaz6380.github.io/Worm-Attack/datenschutz.html |
 | Deine Kontaktdaten (eine einzige Stelle) | `store/kontakt.json` |
-| Plan für Werbung und Käufe (noch aus) | `store/GELD.md` |
+| Werbung (an, nur in der App) und Plan für Käufe | `store/GELD.md` |
 
 Welche Textdatei in welches Store-Feld gehört:
 
@@ -96,12 +96,30 @@ Play. Jeder Lauf hat automatisch eine höhere Versionsnummer.
    | --- | --- |
    | Datenschutzerklärung | `https://almaz6380.github.io/Worm-Attack/datenschutz.html` |
    | App-Zugriff | Alle Funktionen ohne Anmeldung nutzbar |
-   | Werbung | **Nein**, die App enthält keine Werbung |
+   | Werbung | **Ja**, die App enthält Werbung (Google AdMob: freiwilliges Belohnungs-Video und Vollbild-Werbung nach jedem 3. Spiel) |
+   | Händlerstatus | **Ich bin Händler** (mit Werbung verdienst du Geld). Name, Anschrift, Telefon, E-Mail gibst du dort selbst ein; sie werden in der EU öffentlich angezeigt |
    | Einstufung (IARC-Fragebogen) | Kategorie „Spiel“. Gewalt: nur Cartoon-Würmer, keine Menschen, kein Blut. Kein Sex, keine Drogen, kein Glücksspiel, keine Käufe. Nutzer können sich austauschen: **Ja**, aber nur kurze Emojis und den eigenen Spielernamen mit Freunden, die man selbst per Code einlädt. Standort teilen: Nein. Erwartet: USK 0 / PEGI 3 bis 7 |
-   | Zielgruppe | **13 bis 15, 16 bis 17, 18 und älter**. „Könnte die App Kinder ansprechen?“ ehrlich beantworten. Kreuzt du unter 13 an, gelten strengere Familien-Regeln |
-   | Datensicherheit | „Erhebt oder teilt die App Nutzerdaten?“ → **Nein**. Begründung: Spielstand, Name und Einstellungen bleiben auf dem Gerät. Beim Online-Spiel stellt ein fremder Vermittlungsdienst (PeerJS) nur die Verbindung her; danach laufen die Daten direkt zwischen den beiden Handys. Das steht so in der Datenschutzerklärung |
+   | Zielgruppe | **13 bis 15, 16 bis 17, 18 und älter**. Nicht unter 13 ankreuzen: Werbung an Kinder ist bei Google streng geregelt. „Könnte die App Kinder ansprechen?“ ehrlich beantworten |
+   | Datensicherheit | siehe Tabelle unten (wegen der Werbung: **Ja**, Daten werden erhoben und geteilt) |
+   | Werbe-ID | „Verwendet deine App eine Werbe-ID?“ → **Ja**, Zweck: **Werbung oder Marketing** |
    | Behörden-, Finanz-, Gesundheits-App | Nein |
    | Nachrichten-App | Nein |
+
+   **Datensicherheit** (alles kommt vom Werbe-Baustein Google AdMob; das Spiel selbst speichert nichts außerhalb des Handys):
+
+   | Frage | Antwort |
+   | --- | --- |
+   | Erhebt oder teilt die App Nutzerdaten? | **Ja** |
+   | Werden alle Daten bei der Übertragung verschlüsselt? | **Ja** |
+   | Können Nutzer das Löschen ihrer Daten anfordern? | Es gibt kein Konto. „Nein“ wählen bzw. „Daten werden nicht dauerhaft mit dem Nutzer verknüpft“ – Werbe-ID zurücksetzen löscht die Verknüpfung |
+   | **Standort → Ungefährer Standort** | erhoben und geteilt · nicht flüchtig · Zweck: Werbung oder Marketing, Betrugsprävention · Pflicht (Nutzer kann nicht ablehnen) |
+   | **App-Informationen und -Leistung → Absturzprotokolle, Diagnosedaten** | erhoben und geteilt · Zweck: Analysen, Betrugsprävention · Pflicht |
+   | **Geräte- oder andere IDs** | erhoben und geteilt · Zweck: Werbung oder Marketing, Analysen, Betrugsprävention · Pflicht |
+   | **App-Aktivitäten → App-Interaktionen** | erhoben und geteilt · Zweck: Werbung oder Marketing, Analysen · Pflicht |
+   | Alle anderen Datentypen | nicht erhoben |
+
+   Hinweis: Google zählt die Weitergabe an AdMob als „geteilt“. Mehr dazu in Googles eigener Hilfe „Datensicherheit
+   für das Google Mobile Ads SDK“.
 
 5. **Geschlossener Test (Pflicht für neue persönliche Konten):**
    - Testen → Geschlossener Test → Track anlegen → neuen Release erstellen.
@@ -147,7 +165,17 @@ Play. Jeder Lauf hat automatisch eine höhere Versionsnummer.
    - Datenschutzrichtlinie-URL: `https://almaz6380.github.io/Worm-Attack/datenschutz.html`.
    - Support-URL: `https://github.com/almaz6380/Worm-Attack` (oder eine eigene Seite).
    - Kategorie: Spiele → Action, zweite Kategorie Arcade. Preis: kostenlos.
-8. **App-Datenschutz:** „Erheben Sie Daten von dieser App?“ → **Nein, wir erheben keine Daten**.
+8. **App-Datenschutz:** „Erheben Sie Daten von dieser App?“ → **Ja** (wegen der Werbung von Google AdMob). Ankreuzen:
+
+   | Datentyp | Verwendung | Mit Person verknüpft? | Tracking? |
+   | --- | --- | --- | --- |
+   | **Kennungen → Geräte-ID** | Werbung von Dritten | Nein | **Ja** |
+   | **Nutzungsdaten → Produktinteraktion, Werbedaten** | Werbung von Dritten, Analysen | Nein | **Ja** |
+   | **Standort → Ungefährer Standort** | Werbung von Dritten | Nein | **Ja** |
+   | **Diagnose → Absturzdaten, Leistungsdaten** | App-Funktionalität | Nein | Nein |
+
+   Weil „Tracking: Ja“ angegeben ist, fragt die App auf dem iPhone vorher „Darf die App dich verfolgen?“. Das ist schon
+   eingebaut.
 9. **Altersfreigabe:** Fragebogen alles mit „Keine“ beantworten, außer „Cartoon- oder Fantasy-Gewalt: selten/mild“.
    Erwartet: 4+ oder 9+. Bei „Nutzergenerierte Inhalte / Kommunikation“: Spieler sehen nur Namen und Emojis von
    Freunden, die sie selbst per Code einladen.
@@ -170,6 +198,32 @@ Play. Jeder Lauf hat automatisch eine höhere Versionsnummer.
 | 2.3 Bildschirmfotos zeigen nicht die echte App | Die Fotos stammen aus dem echten Spiel |
 | 4.1 Nachahmung | Eigene Regeln, Grafik und Namen |
 | Fehlende Kontaktdaten | `store/kontakt.json` ausfüllen (Schritt A) |
+| 5.1.2 Tracking ohne Frage | Die App fragt vor der Werbung (App Tracking Transparency), der Text steht in `Info.plist` |
+| 3.1.1 / 2.3.1 Werbung | Keine Werbung mitten im Spiel, Belohnungs-Video ist freiwillig, Vollbild-Werbung lässt sich schließen |
+
+## G. AdMob-Kennungen anlegen (damit die Werbung Geld bringt)
+
+Die App zeigt zurzeit **Test-Werbung** von Google (bringt kein Geld, ist aber zum Ausprobieren gedacht). So kommen
+die echten Kennungen hinein:
+
+1. https://admob.google.com → **Apps** → **App hinzufügen** → Android → „Ist die App in einem App-Shop gelistet?“
+   Nein (geht später zu verknüpfen) → Name „Worm Attack“. Dasselbe noch einmal für **iOS**.
+2. In jeder der beiden Apps: **Anzeigenblöcke** → **Anzeigenblock hinzufügen**:
+   - **Mit Prämie** (Rewarded): Name „Video Stern“, Prämie 1, Prämienartikel „Stern“.
+   - **Interstitial**: Name „Nach dem Duell“.
+3. Schick Claude diese sechs Kennungen (sie sind nicht geheim):
+   - App-ID Android und App-ID iOS (Form `ca-app-pub-…~…`)
+   - Anzeigenblock Prämie Android, Interstitial Android, Prämie iOS, Interstitial iOS (Form `ca-app-pub-…/…`)
+4. Claude trägt sie ein (`ADS` in `index.html`, `strings.xml`, `Info.plist`) und GitHub baut die App neu.
+5. **Einwilligungsfenster:** In AdMob → **Datenschutz und Mitteilungen** → **DSGVO** → Mitteilung erstellen, beide
+   Apps auswählen, Sprachen Englisch und Deutsch, veröffentlichen. Ohne diese Mitteilung zeigt die App in der EU kein
+   Einwilligungsfenster und bekommt dort kaum Werbung. Dasselbe unter **IDFA-Erklärung** (iPhone) anlegen.
+6. **Zahlungen:** In AdMob → Zahlungen deine Bankdaten und Steuerangaben eintragen. Google zahlt ab 70 € Guthaben aus.
+
+**app-ads.txt:** AdMob möchte eine Datei `app-ads.txt` auf der Webseite, die im Store als Entwickler-Webseite
+steht. Sie muss ganz oben auf der Domain liegen (z. B. `https://almaz6380.github.io/app-ads.txt`). Dafür braucht es
+ein zweites, kleines GitHub-Repo namens `almaz6380.github.io`. Ohne die Datei läuft die Werbung trotzdem, AdMob zeigt
+nur eine Warnung und manche Werbekunden bieten weniger. Sag Claude Bescheid, wenn du das willst.
 
 ## F. Neue Version veröffentlichen
 

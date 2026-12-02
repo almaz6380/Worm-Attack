@@ -20,7 +20,9 @@ Alles, was Claude machen kann, ist fertig. Die genaue Anleitung mit jedem Klick 
 
 1. **Schlüssel sichern:** Die drei Dateien des Android-Schlüssels (im Chat vom 02.12.2026 geschickt) an zwei sicheren
    Orten speichern. Nie ins Repo legen.
-2. **Kontaktdaten** in `store/kontakt.json` eintragen (Name, öffentliche E-Mail, Land).
+2. **Kontaktdaten** in `store/kontakt.json` eintragen (Name, öffentliche E-Mail, Anschrift, Land). Wegen der Werbung
+   ist die Anschrift Pflicht (Impressum).
+   **AdMob:** zwei Apps und vier Anzeigenblöcke anlegen und Claude die sechs Kennungen schicken (Anleitung Teil G).
 3. **Schlüssel bei GitHub hinterlegen:** `WA_KEYSTORE_BASE64` und `WA_KEYSTORE_PASSWORD` (Anleitung Teil C).
 4. **Test-App ausprobieren:** APK aus GitHub Actions aufs Android-Handy laden (Anleitung Teil B).
 5. **Google:** Konto (25 $), App anlegen, Texte und Bilder einfügen, Formulare, **12 Tester für 14 Tage** finden.
@@ -74,6 +76,9 @@ Bilder für neue Wurm-Designs kannst du einfach in den Chat schicken.
 7. **Acht weitere Designs** (von Claude gezeichnet), Auswahl-Übersicht, Prompts für alle Designs.
 8. **Sprint per Doppeltipp.**
 9. **Effekte, Tagesaufgaben, Erfolge, Sterne-Designs.**
+18. **Werbung (nur in der App):** freiwilliges Video im Menü (+1 ⭐, 3-mal am Tag) und Vollbild-Werbung nach jedem 3.
+    Spiel gegen den Computer. Beim ersten Start fragt die App nach Einwilligung, auf dem iPhone auch nach Tracking.
+    Die Webseite bleibt werbefrei. Zurzeit mit Googles Test-Werbung; echte Kennungen aus AdMob fehlen noch.
 17. **Store-Plan, Schritte 3 bis 6:** Neues App-Symbol, Datenschutzerklärung (Englisch, Deutsch, im Spiel unter
     „Regeln“ verlinkt), Store-Texte und Store-Bilder in beiden Sprachen, echte App für Android und iPhone (Ordner
     `app/`), die GitHub automatisch baut. In der App: Vibration auch am iPhone, Clips über das Teilen-Menü,
@@ -174,7 +179,7 @@ Deine Entscheidungen: **Google Play und Apple**, **Englisch als Hauptsprache plu
 | 3 | Store-Unterlagen: Name prüfen, App-Symbol 1024 px, Store-Bilder und -Texte (EN/DE), Datenschutzerklärung, Antworten für Formulare | ✅ erledigt (`store/`). **Du:** `store/kontakt.json` ausfüllen |
 | 4 | Echte App mit Capacitor (Android und iPhone aus demselben Spiel), Vibration auch am iPhone, Bauen auf GitHub ohne eigenen Mac | ✅ gebaut, nur automatisch geprüft, **noch nie auf einem echten Gerät gelaufen** |
 | 5 | Veröffentlichen: Google (25 $ einmalig, 12 Tester 14 Tage geschlossener Test), Apple (99 $ pro Jahr, TestFlight, Prüfung) | vorbereitet. **Du:** siehe „Das musst du jetzt tun“ |
-| 6 | Später: Käufe (Design-Pakete, „ohne Werbung“) und freiwillige Belohnungs-Videos | geplant in `store/GELD.md`, im Spiel abgeschaltet. Einschalten, wenn die App im Store läuft |
+| 6 | Werbung und später Käufe | Werbung eingebaut (nur App, noch Test-Kennungen). **Du:** AdMob-Kennungen schicken (`store/README.md` Teil G). Käufe noch offen |
 
 Weiterhin offen, weil es deine Rückmeldung braucht: Schwierigkeit für Menschen, direktere Lenkung des Gastes online,
 TURN-Server für schwierige Netze (eigener Vermittlungsdienst kostet ein paar Euro im Monat).
@@ -190,7 +195,7 @@ und früh mit dem 14-Tage-Test anfangen, weil der am längsten dauert.
 | `skins/` | Wurm-Bilder, `liste.json`, `ANLEITUNG.md`, `PROMPTS.md` |
 | `tests/` | Automatische Tests: Übersetzungen, Simulation, Oberfläche, Online, App, Store-Unterlagen |
 | `datenschutz.html` | Datenschutzerklärung (Englisch, Deutsch) |
-| `store/` | Store-Texte, Store-Bilder, Anleitung zum Veröffentlichen, Plan für Werbung und Käufe, `kontakt.json` |
+| `store/` | Store-Texte, Store-Bilder, Anleitung zum Veröffentlichen (mit AdMob-Teil), Werbung und Plan für Käufe, `kontakt.json` |
 | `app/` | Die App für Android und iPhone (Capacitor). Gebaut wird auf GitHub (`.github/workflows/app.yml`) |
 | `CLAUDE.md` | Arbeitsanweisung für Claude: Regeln, Aufbau, Zahlen |
 | `README.md` | Spielregeln und Bedienung |

@@ -160,6 +160,7 @@
       <button class="btn alt half" id="modeBtn" data-i18n="menu.modes">🎮 Game modes</button>
       <button class="btn online half" id="onlineBtn" data-i18n="menu.online">👥 Online</button>
     </div>
+    <button class="btn ghost hidden" id="rewardBtn"></button>
     <div class="status" id="menuStatus"></div>
     <div class="tiles">
       <button class="tile" id="skinBtn"><i>🐛</i><span></span></button>
@@ -297,6 +298,7 @@
       <button class="btn ghost small2" id="tutAgain" data-i18n="set.tut">🎓 Start tutorial</button>
       <button class="btn small2" id="helpClose" data-i18n="help.close">Got it</button>
     </div>
+    <button class="btn ghost small2 hidden" id="adPrivBtn" data-i18n="ad.privacy">📢 Ad settings</button>
     <a class="privacy" id="privacyLink" href="datenschutz.html" data-i18n="set.privacy">🔒 Privacy policy</a>
   </div>
 </div>
@@ -927,6 +929,8 @@ const TEXTE = {
     "set.steer.kreis": "🕹️ Steer: Joystick", "set.steer.finger": "👆 Steer: Finger",
     "set.fx": "{icon} Sounds: {state}", "set.music": "🎵 Music: {state}", "set.vib": "📳 Vibration: {state}", "set.clip": "🎬 Clips: {state}",
     "set.on": "on", "set.off": "off", "set.lang": "🌐 English", "set.tut": "🎓 Tutorial", "help.close": "Got it", "set.privacy": "🔒 Privacy policy",
+    "ad.reward": "🎬 Watch video ⇒ +1 ⭐ ({n} left today)", "ad.thanks": "🎬 Thanks! +1 ⭐ – you now have {total} {stars}",
+    "ad.notReady": "No video available right now. Try again later.", "ad.privacy": "📢 Ad settings",
     // Wörter mit Einzahl und Mehrzahl
     "w.star1": "star", "w.starN": "stars", "w.day1": "day", "w.dayN": "days", "w.life1": "life", "w.lifeN": "lives", "w.duel1": "duel", "w.duelN": "duels",
     // Namen
@@ -1075,6 +1079,8 @@ const TEXTE = {
     "set.steer.kreis": "🕹️ Lenkung: Kreis", "set.steer.finger": "👆 Lenkung: Zum Finger",
     "set.fx": "{icon} Töne: {state}", "set.music": "🎵 Musik: {state}", "set.vib": "📳 Vibration: {state}", "set.clip": "🎬 Clips: {state}",
     "set.on": "an", "set.off": "aus", "set.lang": "🌐 Deutsch", "set.tut": "🎓 Übungsrunde", "help.close": "Verstanden", "set.privacy": "🔒 Datenschutzerklärung",
+    "ad.reward": "🎬 Video ansehen ⇒ +1 ⭐ (heute noch {n})", "ad.thanks": "🎬 Danke! +1 ⭐ – du hast jetzt {total} {stars}",
+    "ad.notReady": "Gerade ist kein Video da. Versuch es später nochmal.", "ad.privacy": "📢 Werbe-Einstellungen",
     "w.star1": "Stern", "w.starN": "Sterne", "w.day1": "Tag", "w.dayN": "Tage", "w.life1": "Leben", "w.lifeN": "Leben", "w.duel1": "Duell", "w.duelN": "Duelle",
     "arena.klassisch": "Klassisch", "arena.saeulen": "Säulen", "arena.karussell": "Karussell", "arena.portale": "Portale",
     "power.turbo": "Turbo", "power.ghost": "Geist", "power.scissors": "Schere", "power.wall": "Mauer", "power.magnet": "Magnet", "power.ice": "Eis", "power.shield": "Schild", "power.bomb": "Bombe",
@@ -1361,14 +1367,74 @@ const params = new URLSearchParams(location.search);
 /* Läuft das Spiel als App (Capacitor)? Dann gibt es Zusatzfunktionen über die App: Vibration, Teilen, Zurück-Taste */
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const plugin = name => (NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
-/* Belohnungs-Video (Schritt 6, siehe store/GELD.md): vorbereitet, aber ABGESCHALTET. Erst einschalten, wenn es ein
-   Werbekonto gibt, die Datenschutzerklärung und die Store-Formulare angepasst sind. Solange REWARD.on falsch ist,
-   gibt es keinen Knopf, kein Nachladen und keine Datenweitergabe. */
-const REWARD = { on: false, stars: 1, perDay: 3 };
-function rewardReady() { return REWARD.on && NATIVE && !!plugin("AdMob"); }
+/* Werbung (nur in der App, nie auf der Webseite), siehe store/GELD.md.
+   ADS = alle AdMob-Kennungen an einer Stelle. Zurzeit Googles TEST-Kennungen: Sie zeigen Test-Werbung und bringen
+   kein Geld. Echte Kennungen aus admob.google.com hier eintragen, dazu die App-IDs in
+   app/android/app/src/main/res/values/strings.xml und app/ios/App/App/Info.plist. */
+const ADS = {
+  android: { reward: "ca-app-pub-3940256099942544/5224354917", full: "ca-app-pub-3940256099942544/1033173712" },
+  ios:     { reward: "ca-app-pub-3940256099942544/1712485313", full: "ca-app-pub-3940256099942544/4411468910" },
+};
+const REWARD = { on: true, stars: 1, perDay: 3 };   // Belohnungs-Video: +1 ⭐, höchstens 3-mal am Tag (sd_reward)
+const FULL = { every: 3, gap: 180 };                 // Vollbild-Werbung nach jedem 3. Spiel gegen den Computer, frühestens nach 180 s
+const ad = { ready: false, rewardLoaded: false, fullLoaded: false, games: 0, lastFull: -1e9, showing: false };
+const adPlugin = () => plugin("AdMob");
+const adIds = () => ADS[(window.Capacitor.getPlatform && window.Capacitor.getPlatform()) === "ios" ? "ios" : "android"];
+async function adsInit() {                            // Einwilligung (EU), dann Tracking-Frage (iPhone), dann Werbung laden
+  const A = adPlugin(); if (!A) return;
+  try {
+    let info = await A.requestConsentInfo();
+    if (info && info.isConsentFormAvailable && info.status === "REQUIRED") info = await A.showConsentForm();
+    if (window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios") { try { await A.requestTrackingAuthorization(); } catch (e) {} }
+    if (info && info.canRequestAds === false) return;
+    await A.initialize({});
+    ad.ready = true; adLoad(); refreshRewardBtn();
+  } catch (e) { ad.ready = false; }
+}
+function adLoad() {
+  const A = adPlugin(); if (!A || !ad.ready) return;
+  if (!ad.rewardLoaded) A.prepareRewardVideoAd({ adId: adIds().reward }).then(() => { ad.rewardLoaded = true; refreshRewardBtn(); }).catch(() => {});
+  if (!ad.fullLoaded) A.prepareInterstitial({ adId: adIds().full }).then(() => { ad.fullLoaded = true; }).catch(() => {});
+}
+function adQuiet(on) { ad.showing = on; try { if (audio.ctx) { if (on) audio.ctx.suspend(); else if (!document.hidden) audio.ctx.resume(); } } catch (e) {} }
+function rewardLeft() {
+  const r = store.get("reward", null) || {};
+  return r.d === today() ? Math.max(0, REWARD.perDay - (r.n | 0)) : REWARD.perDay;
+}
+function rewardReady() { return REWARD.on && NATIVE && ad.ready && !!adPlugin(); }
+function refreshRewardBtn() {
+  const b = $("rewardBtn"); if (!b) return;
+  const n = rewardLeft();
+  b.classList.toggle("hidden", !rewardReady() || n <= 0);
+  b.textContent = txt("ad.reward", { n });
+}
 async function watchReward() {                        // liefert true, wenn das Video ganz angesehen wurde
-  if (!rewardReady()) return false;
-  try { const r = await plugin("AdMob").showRewardVideoAd(); return !!(r && r.amount); } catch (e) { return false; }
+  if (!rewardReady() || rewardLeft() <= 0 || ad.showing) return false;
+  if (!ad.rewardLoaded) { showToast(txt("ad.notReady")); adLoad(); return false; }
+  adQuiet(true); ad.rewardLoaded = false;
+  let ok = false;
+  try { const r = await adPlugin().showRewardVideoAd(); ok = !!r; } catch (e) { ok = false; }
+  adQuiet(false);
+  if (ok) {
+    const r = store.get("reward", null) || {}, d = today();
+    store.set("reward", { d, n: (r.d === d ? r.n | 0 : 0) + 1 });
+    starCount += REWARD.stars; saveGoals(); refreshProfile();
+    showToast(txt("ad.thanks", { total: starCount, stars: plural(starCount, "w.star1", "w.starN") }));
+  }
+  adLoad(); refreshRewardBtn();
+  return ok;
+}
+/** Nach einem beendeten Spiel gegen den Computer: jedes 3. Mal Vollbild-Werbung (nicht Übung, nicht erstes Duell) */
+function adAfterGame() {
+  if (!NATIVE || !ad.ready || !adPlugin() || app.mode !== "solo" || app.kind === "uebung" || app.beginner) return false;
+  ad.games++;
+  const now = performance.now() / 1000;
+  if (ad.games % FULL.every !== 0 || now - ad.lastFull < FULL.gap || !ad.fullLoaded || ad.showing) return false;
+  ad.lastFull = now; ad.fullLoaded = false; adQuiet(true);
+  setTimeout(() => {
+    adPlugin().showInterstitial().catch(() => {}).then(() => { adQuiet(false); adLoad(); });
+  }, 900);
+  return true;
 }
 const LOCAL_NET = params.get("net") === "local";      // Test-Verbindung zwischen zwei Tabs, ohne Internet
 
@@ -2482,7 +2548,7 @@ function toMenu(msg) {
   $("sprintBtn").classList.add("hidden"); $("sprintBtn2").classList.add("hidden"); $("quitBtn").classList.add("hidden"); $("emoBtn").classList.add("hidden"); $("emoBar").classList.add("hidden");
   clipStopAll(false); app.emotes = []; app.paused = false; app.tut = null;
   $("pauseBtn").classList.add("hidden"); $("tutBox").classList.add("hidden");
-  refreshSoloBtn();
+  refreshSoloBtn(); refreshRewardBtn();
   app.preview = null; refreshSkinBtn();
   const st = $("menuStatus"); st.textContent = msg || ""; st.className = "status" + (msg ? " err" : "");
   showPanel(giftDue() && !params.get("join") ? (buildGift(), "giftPanel") : "menuPanel");
@@ -2505,7 +2571,7 @@ function begin() {
 function startSolo(kind = "duell") {
   const s = rndSeed(), L = state.level;
   if (!MODES[kind]) kind = "duell";
-  app.mode = "solo"; app.kind = kind; app.me = 0;
+  app.mode = "solo"; app.kind = kind; app.me = 0; app.beginner = false;
   let bots;
   if (kind === "ueberleben") { const bl = Math.max(1, L - 1); bots = [null, new Bot(bl, s), new Bot(bl, s + 1), new Bot(bl, s + 2)]; app.oppName = txt("opp.three"); }
   else if (kind === "boss") {
@@ -2513,7 +2579,7 @@ function startSolo(kind = "duell") {
     bots = [null]; for (let k = 0; k < B.n; k++) bots.push(new Bot(bl, s + k));
     app.oppName = bossName(app.boss).toUpperCase();
   }
-  else if (kind === "duell" && L === 1 && !store.get("first", false)) { bots = [null, new Bot(0, s)]; app.oppName = txt("opp.beginner"); }   // allererstes Duell: Stufe 0
+  else if (kind === "duell" && L === 1 && !store.get("first", false)) { bots = [null, new Bot(0, s)]; app.oppName = txt("opp.beginner"); app.beginner = true; }   // allererstes Duell: Stufe 0
   else { bots = [null, new Bot(L, s)]; app.oppName = txt("opp.cpu", { n: L }); }
   app.match = new Match(s, bots, { mode: kind, arena: state.arena, boss: app.boss });
   app.skins = pickSkins(bots.length, kind === "boss" ? BOSS_INFO[app.boss].skin : SKINS[L % SKINS.length].id);
@@ -2647,7 +2713,7 @@ function showEnd(view) {
   $("endTitle").innerHTML = draw ? txt("ban.draw") : duo ? `<span class="win">${txt("end.pWins", { n: w + 1 })}</span>` :
     won ? `<span class="win">${title}</span>` : `<span class="lose">${txt(app.kind === "boss" ? "end.bossStronger" : "end.lost")}</span>`;
   $("endSub").textContent = sub;
-  showPanel("endPanel"); refreshClipBtn();
+  showPanel("endPanel"); refreshClipBtn(); adAfterGame();
   if (duo && app.tour && !app.tour.done) {                                    // Turnier: Station auswerten
     const T = app.tour; if (w >= 0) T.wins[w]++; T.k++;
     const ARN = arenaName, stand = txt("tour.score", { a: T.wins[0], b: T.wins[1] });
@@ -2813,6 +2879,9 @@ addEventListener("keyup", e => { keys.delete(keyName(e)); refreshSprint(); });
 /* Knöpfe */
 $("soloBtn").onclick = () => (tutDone() ? startSolo("duell") : startTutorial());   // beim allerersten Mal: Übungsrunde
 $("tutAgain").onclick = startTutorial;
+$("rewardBtn").onclick = () => { initAudio(); watchReward(); };
+$("adPrivBtn").onclick = () => { const A = adPlugin(); if (A) A.showPrivacyOptionsForm().catch(() => {}); };
+langRefresh.push(refreshRewardBtn);
 $("tutSkip").onclick = () => finishTutorial(true);
 $("pauseBtn").onclick = pauseGame;
 $("resumeBtn").onclick = resumeGame;
@@ -2968,6 +3037,7 @@ $("shareBtn").onclick = async () => {
   } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(url); showToast(txt("link.copied")); } catch { showToast(url); } } }
 };
 
+if (NATIVE && adPlugin()) { $("adPrivBtn").classList.remove("hidden"); adsInit(); }   // Werbung nur in der App
 if (!NATIVE && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});   // die App braucht keinen
 /* Android-Zurück-Taste in der App: im Spiel Pause, in einem Fenster zurück zum Menü, im Menü App schließen */
 if (plugin("App")) plugin("App").addListener("backButton", () => {
@@ -2978,7 +3048,7 @@ if (plugin("App")) plugin("App").addListener("backButton", () => {
   else if (open && open !== "menuPanel" && open !== "giftPanel") showPanel("menuPanel");
   else plugin("App").exitApp();
 });
-window.SD = { i18n: { TEXTE, missing: () => [...i18nMissing], lang: () => lang, txt }, startTour, startTutorial, snd, gift, app, state, records, setRecord, rivalsList: () => rivals, input, input2, Sim, Bot, Match, SKINS, ARENAS, BOSSES, bossesBeaten, clip, rivals, startSolo, startDuo, skinsReady: false,
+window.SD = { i18n: { TEXTE, missing: () => [...i18nMissing], lang: () => lang, txt }, startTour, startTutorial, snd, gift, app, state, records, setRecord, rivalsList: () => rivals, input, input2, Sim, Bot, Match, SKINS, ARENAS, BOSSES, bossesBeaten, clip, rivals, startSolo, startDuo, skinsReady: false, ad, ADS, FULL, REWARD, watchReward, adAfterGame,
   goals: { stats, streak, achDone, owned, TASKS, ACHS, today, daily: () => ensureDaily(), stars: () => starCount, setStars: n => { starCount = n; saveGoals(); }, bump, check: checkGoals } };
 loadImageSkins().finally(() => { window.SD.skinsReady = true; if (!inGame()) { demoSkins(); refreshSkinBtn(); if (!$("skinPanel").classList.contains("hidden")) buildSkinGrid(); } });
 

@@ -45,9 +45,13 @@ simulierte Browser auf einem Rechner.
   GitHub-Secrets (`WA_KEYSTORE_BASE64`, `WA_KEYSTORE_PASSWORD`, `APPLE_TEAM_ID`, `APPLE_API_KEY_ID`,
   `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_P8`). Persönliche Daten des Users nur in `store/kontakt.json`, die er selbst
   ausfüllt.
-- **Werbung und Käufe sind aus** (`REWARD.on = false` in `index.html`, Plan in `store/GELD.md`). Nur auf ausdrückliche
-  Anweisung einschalten, dann Datenschutz, Store-Formulare und `tests/store.test.js` mit anpassen.
-- **Keine Kosten:** keine API-Keys, kein eigener Server, keine Käufe, keine Werbung ohne ausdrückliche Anweisung.
+- **Werbung nur in der App** (vom User am 02.12.2026 gewünscht): Google AdMob über `@capacitor-community/admob`
+  (fest gepinnt in `app/package.json`), Belohnungs-Video und Vollbild-Werbung. Im Browser und auf GitHub Pages nie
+  Werbung (`NATIVE` prüfen). Kennungen nur an einer Stelle: `ADS` in `index.html`, App-IDs in
+  `app/android/app/src/main/res/values/strings.xml` (`admob_app_id`) und `app/ios/App/App/Info.plist`
+  (`GADApplicationIdentifier`). Bei Änderungen an der Werbung Datenschutz, Store-Formulare (`store/README.md`) und
+  `tests/store.test.js` mit anpassen. **Käufe** bleiben aus, bis der User sie ausdrücklich will.
+- **Keine Kosten:** keine API-Keys, kein eigener Server, keine Käufe ohne ausdrückliche Anweisung.
 - **Sprachen:** Alle Texte im Spiel nur über `txt("schlüssel", {werte})` und die Übersetzungsliste `TEXTE` zwischen
   `/* TEXTE-START` und `/* TEXTE-END */`, immer in **Englisch (Hauptsprache) und Deutsch**. Feste Texte der Seite tragen
   `data-i18n` (Text), `data-i18n-html`, `data-i18n-ph` (Platzhalter) oder `data-i18n-aria`, Grundtext Englisch.
@@ -78,7 +82,7 @@ simulierte Browser auf einem Rechner.
 | `app/` | Capacitor-App (`io.github.almaz6380.wormattack`): `kopieren.js` kopiert das Spiel nach `www/`, `android/`, `ios/`, `assets/` (Symbol- und Startbild-Quellen), `ios-export/ExportOptions.plist` |
 | `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets) |
 | `tests/app.test.js` | Spiel mit nachgestellter App-Umgebung (`window.Capacitor`): kein Service-Worker, Zurück-Taste, Haptics, Clip über Filesystem und Share |
-| `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung aus |
+| `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung nur in der App, AdMob-Kennungen eingetragen (Hinweis bei Test-Kennungen) |
 | `tests/i18n.test.js` | Übersetzungen ohne Browser: vollständig, gleiche Platzhalter, kein deutscher Text außerhalb der Liste |
 | `tests/sim.test.js` | Simulation ohne Browser: Determinismus, Rundenverlauf, Bot-Stufen, jeder neue Joker, Arenen, Spielarten |
 | `tests/ui.test.js` | Simuliertes iPhone (Playwright): Menü, Lenkung, Sprint, Designs, Aufgaben, Sterne, Effekte, Clip, Arenen, Spielarten, zwei Spieler, Emotes, eine ganze Partie |
@@ -207,6 +211,7 @@ Bomben treffen nur andere Teams, die Runde endet, wenn höchstens ein Team übri
 | `sd_records` | Rekorde auf diesem Gerät `{id: {v: Wert, d: Tag}}`, siehe `RECS` |
 | `sd_arena`, `sd_clip`, `sd_netmode` | Gewählte Arena, Clip-Aufnahme an/aus, Online-Spielart des Gastgebers |
 | `sd_id` | Zufällige Kennung dieses Geräts (für die Bilanz gegen Freunde) |
+| `sd_reward` | Belohnungs-Videos heute `{d: Tag, n: Anzahl}` (höchstens `REWARD.perDay` = 3) |
 | `sd_rivals` | Bilanz pro Freund: `{Kennung: {w, l, d, s, n, nick, t}}`, `s` = aktuelle Serie (positiv Siege, negativ Niederlagen), `n` = Name, den der Freund selbst gewählt hat, `nick` = eigener Spitzname für ihn, `t` = zuletzt gespielt |
 
 Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der User seinen Fortschritt.
@@ -279,7 +284,7 @@ Neue Schlüssel sind erlaubt, vorhandene nicht umbenennen: Sonst verliert der Us
 | `BOSS_INFO`, `bossesBeaten`, `bossOpen`, `buildBossList` | Bosse für die Oberfläche: Name, Bild, Design, Freischalten. `app.boss` = gewählter Boss |
 | `TEXTE`, `txt()`, `plural()`, `fmtNum()`, `fmtDate()`, `applyLang()`, `langRefresh` | Sprachen: Texte, Platzhalter, Einzahl/Mehrzahl, Zahlen (2,35 / 2.35) und Daten je Sprache. `applyLang()` füllt die Seite neu und ruft alle Auffrisch-Funktionen in `langRefresh`. Namen über `arenaName`, `powerName`, `bossName`, `skinName`, `netModeName`, `whyText`. Bild-Designs: `name_en` in `skins/liste.json` |
 | `NATIVE`, `plugin(name)` | Läuft das Spiel als App? Dann Vibration über Haptics, Clip über Filesystem und Share, Android-Zurück-Taste (`backButton`), kein Service-Worker. Im Browser ändert sich nichts |
-| `REWARD`, `rewardReady`, `watchReward` | Belohnungs-Video, abgeschaltet (siehe `store/GELD.md`) |
+| `ADS`, `REWARD`, `FULL`, `ad`, `adsInit`, `adLoad`, `watchReward`, `adAfterGame`, `refreshRewardBtn` | Werbung (nur App): Kennungen je Plattform, Belohnungs-Video (Knopf `rewardBtn` im Menü, +1 ⭐, 3 pro Tag), Vollbild nach jedem 3. Spiel gegen den Computer (mind. 180 s Abstand; nicht Übung, Anfänger-Duell `app.beginner`, online, zu zweit). Start: Einwilligung (UMP) → Tracking-Frage (iPhone) → `initialize`. Ton ist während der Werbung aus (`adQuiet`). Knopf `adPrivBtn` im Regeln-Panel öffnet Googles Werbe-Einstellungen |
 | `window.SD` | Zugriff für Tests: `i18n` (Texte, fehlende Schlüssel, Sprache), `app`, `state`, `input`, `input2`, `Sim`, `Bot`, `Match`, `SKINS`, `ARENAS`, `BOSSES`, `bossesBeaten`, `clip`, `rivals`, `startSolo`, `startDuo`, `goals` |
 
 **Erster Start und Spielgefühl (Schritt 1 des Store-Plans):**
@@ -404,6 +409,8 @@ Der User entscheidet, was als Nächstes kommt. Frag ihn, wenn er nichts vorgibt.
 enthält die vollständige Ideenliste mit Empfehlung.
 
 ### Erledigt
+- Werbung (02.12.2026): AdMob nur in der App, Belohnungs-Video und Vollbild-Werbung, Einwilligung, Datenschutz und
+  Store-Formulare angepasst. Noch Googles Test-Kennungen; echte Werbung lief noch auf keinem Gerät.
 - Store-Plan Schritte 3 bis 6 (02.12.2026): App-Symbol, Datenschutzerklärung, Store-Texte und -Bilder EN/DE, Capacitor-App
   für Android und iPhone mit Bauen auf GitHub, Anleitung `store/README.md`, Geld-Plan `store/GELD.md` (aus).
   Die App lief noch auf keinem echten Gerät. Offen beim User: Konten, Kontaktdaten, Secrets, Tester.
@@ -454,7 +461,8 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
 
 ### Nur auf ausdrückliche Anweisung
 - Rangliste oder Matchmaking mit Fremden (braucht einen Server, also Kosten klären).
-- Werbung und Käufe einschalten (Plan in `store/GELD.md`).
+- Käufe einschalten (Plan in `store/GELD.md`).
+- Echte AdMob-Kennungen eintragen, sobald der User sie schickt (`store/README.md`, Teil G).
 
 ## Arbeitsweise
 

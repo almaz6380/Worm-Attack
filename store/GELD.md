@@ -1,17 +1,22 @@
-# Geld verdienen mit Worm Attack (Schritt 6 – vorbereitet, noch ausgeschaltet)
+# Geld verdienen mit Worm Attack (Schritt 6)
 
-Stand: Die App enthält **keine Werbung und keine Käufe**. In `index.html` gibt es nur eine abgeschaltete Stelle
-`REWARD` (Belohnungs-Video), die ohne Werbekonto nichts tut. So bleiben die Store-Formulare aus `store/README.md`
-richtig („keine Daten erhoben“, „keine Werbung“).
+Stand 02.12.2026: **Werbung ist eingeschaltet, nur in der App** (Google AdMob über `@capacitor-community/admob`).
+Die Webseite bleibt werbefrei. **Käufe gibt es noch nicht.**
 
-Einschalten erst, wenn die App in beiden Stores ist und die Konten unten angelegt sind. Dann sagst du Claude
-„Schalte Werbung und Käufe ein“, und diese Liste wird abgearbeitet.
+- Belohnungs-Video: Knopf im Menü „🎬 Video ansehen ⇒ +1 ⭐“, höchstens 3-mal am Tag (`REWARD`, gezählt in `sd_reward`).
+- Vollbild-Werbung: nach jedem 3. beendeten Spiel gegen den Computer, frühestens 3 Minuten nach der letzten (`FULL`).
+  Nie in der Übungsrunde, im ersten Duell gegen den Anfänger, online oder zu zweit an einem Handy, nie mitten im Spiel.
+- Einwilligung: Googles Fenster beim ersten Start, danach auf dem iPhone die Tracking-Frage. Ändern über „Regeln“ →
+  „Werbe-Einstellungen“.
+- Kennungen: zurzeit Googles **Test-Kennungen**. Echte anlegen: `store/README.md`, Teil G.
+
+Der Rest dieser Datei ist der ursprüngliche Plan; erledigte Punkte sind oben zusammengefasst.
 
 ## Was geplant ist
 
-**Werbung: nur freiwillige Belohnungs-Videos**
+**Werbung** (so umgesetzt, auf Wunsch des Users mit Vollbild-Werbung)
 - Im Menü ein Knopf „🎬 Video ansehen ⇒ +1 ⭐“, höchstens 3-mal am Tag (`REWARD.perDay`).
-- Keine Werbung mitten im Spiel, keine Banner, keine Vollbild-Werbung nach dem Duell. Das hält die Spieler.
+- Keine Werbung mitten im Spiel, keine Banner. Vollbild-Werbung nur nach jedem 3. Spiel gegen den Computer.
 - Technik: Google AdMob über ein Capacitor-Zusatzmodul (`@capacitor-community/admob`). Nur in der App, nie auf der
   Webseite.
 

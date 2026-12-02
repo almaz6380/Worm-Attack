@@ -71,7 +71,7 @@ const k = JSON.parse(lies("store/kontakt.json"));
 if (!k.name || !k.email) hinweis("store/kontakt.json: Name und E-Mail fehlen noch (vor dem Einreichen eintragen)");
 else ok(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(k.email), "store/kontakt.json: E-Mail sieht gültig aus");
 
-// 5) App-Ordner: nichts Geheimes, Geld-Teil abgeschaltet
+// 5) App-Ordner: nichts Geheimes; Werbung nur in der App
 const ign = lies("app/.gitignore");
 ok(/\*\.jks/.test(ign) && /\*\.keystore/.test(ign), "app/.gitignore schließt Schlüsseldateien aus");
 const cfg = JSON.parse(lies("app/capacitor.config.json"));
@@ -86,8 +86,28 @@ const verboten = [];
   }
 })(".");
 ok(verboten.length === 0, "keine Schlüsseldateien im Repo-Ordner" + (verboten.length ? ": " + verboten.join(", ") : ""));
-ok(/const REWARD = \{ on: false/.test(lies("index.html")), "Belohnungs-Video ist abgeschaltet (REWARD.on = false)");
-ok(!/admob|googlesyndication/i.test(lies("app/package.json")), "keine Werbe-Bibliothek in der App");
+const html = lies("index.html");
+const pkg = JSON.parse(lies("app/package.json"));
+const admob = pkg.dependencies["@capacitor-community/admob"];
+ok(admob && /^\d+\.\d+\.\d+/.test(admob), `Werbe-Baustein fest gepinnt (@capacitor-community/admob ${admob})`);
+ok(/if \(NATIVE && adPlugin\(\)\)[^\n]*adsInit\(\)/.test(html) && /function rewardReady\(\) \{ return REWARD\.on && NATIVE/.test(html) && /function adAfterGame\(\) \{\s*if \(!NATIVE/.test(html),
+  "Werbung startet nur in der App (NATIVE), nie auf der Webseite");
+ok(!/googlesyndication|admob[^"'\s]*\.js|<script[^>]+google/i.test(html), "index.html lädt keine Werbe-Bibliothek im Browser");
+const ids = /const ADS = \{\s*android: \{ reward: "(ca-app-pub-[\d]+\/\d+)", full: "(ca-app-pub-[\d]+\/\d+)" \},\s*ios:\s*\{ reward: "(ca-app-pub-[\d]+\/\d+)", full: "(ca-app-pub-[\d]+\/\d+)" \}/.exec(html);
+ok(!!ids, "index.html: vier Anzeigenblock-Kennungen an einer Stelle (ADS)");
+const andId = (/name="admob_app_id">(ca-app-pub-\d+~\d+)</.exec(lies("app/android/app/src/main/res/values/strings.xml")) || [])[1];
+const manifest = lies("app/android/app/src/main/AndroidManifest.xml");
+ok(andId && /com\.google\.android\.gms\.ads\.APPLICATION_ID/.test(manifest), `Android: AdMob-App-Kennung eingetragen (${andId})`);
+const plist = lies("app/ios/App/App/Info.plist");
+const iosId = (/<key>GADApplicationIdentifier<\/key>\s*<string>(ca-app-pub-\d+~\d+)<\/string>/.exec(plist) || [])[1];
+ok(!!iosId, `iPhone: AdMob-App-Kennung eingetragen (${iosId})`);
+ok(/<key>NSUserTrackingUsageDescription<\/key>\s*<string>[^<]{20,}<\/string>/.test(plist), "iPhone: Text für die Tracking-Frage vorhanden");
+ok(/SKAdNetworkItems/.test(plist), "iPhone: SKAdNetwork-Liste vorhanden");
+const TEST_PUB = "ca-app-pub-3940256099942544";
+if ([andId, iosId].concat(ids ? ids.slice(1) : []).some(x => x && x.startsWith(TEST_PUB))) hinweis("Werbung nutzt noch Googles TEST-Kennungen (bringt kein Geld). Echte Kennungen aus AdMob eintragen, siehe store/README.md");
+else ok([andId, iosId].every(x => x && x.split("~")[0] === (ids ? ids[1].split("/")[0] : "")), "Echte Kennungen: alle vom selben AdMob-Konto");
+ok(/AdMob/.test(ds) && /policies\.google\.com/.test(ds), "Datenschutz erwähnt Google AdMob mit Link");
+if (!k.anschrift) hinweis("store/kontakt.json: Anschrift fehlt noch (Pflicht fürs Impressum, weil die App Werbung zeigt)");
 
 console.log(`\n${fehler ? "FEHLER: " + fehler : "Alles OK"}${hinweise ? ` (${hinweise} Hinweis${hinweise > 1 ? "e" : ""})` : ""}`);
 process.exit(fehler ? 1 : 0);

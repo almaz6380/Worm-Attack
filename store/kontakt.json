@@ -1,6 +1,7 @@
 {
-  "hinweis": "Hier deine Kontaktdaten eintragen. Sie erscheinen in der Datenschutzerklärung und gehören in die Store-Einträge.",
+  "hinweis": "Hier deine Kontaktdaten eintragen. Sie erscheinen in der Datenschutzerklärung (Impressum) und gehören in die Store-Einträge. Mit Werbung ist eine Anschrift Pflicht (Impressum, Händler-Angaben bei Google).",
   "name": "",
   "email": "",
+  "anschrift": "",
   "land": ""
 }
