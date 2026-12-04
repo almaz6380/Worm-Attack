@@ -13,6 +13,18 @@ Menschen in [`README.md`](README.md).
 - **Kosten:** keine. Keine API-Keys, kein eigener Server.
 - **Stand:** spielbar und online. Alle automatischen Tests sind grün.
 
+## Stand der Veröffentlichung (04.12.2026)
+
+- **Google Play:** Version 1.0.9 direkt in der Produktion zur Prüfung eingereicht (02.12.2026), mit echter Werbung.
+- **Apple:** Version 1.0 über GitHub zu App Store Connect hochgeladen und zur Prüfung eingereicht (04.12.2026).
+  China (Festland) ist ausgenommen, weil Spiele dort eine staatliche Lizenz brauchen.
+- **AdMob:** Apps für Android und iOS angelegt, je ein Belohnungs- und ein Vollbild-Werbeplatz, DSGVO-Einwilligung
+  veröffentlicht. Nach der Freigabe in beiden Stores in AdMob „Shop hinzufügen“, damit die Werbung voll läuft.
+- **Offen beim User:** `store/kontakt.json` (Name, E-Mail, Anschrift) für Datenschutz und Impressum; Google-Beschreibung
+  auf die neue Fassung (9 Power-ups, 6 Arenen) aktualisieren.
+- Der iPhone-Bau braucht einen Apple-Schlüssel mit Rolle **Admin**. Auf GitHub sind Mac-Rechner manchmal knapp:
+  bei „not acquired by Runner“ einfach neu starten.
+
 ## Das musst du jetzt tun (Veröffentlichung)
 
 Alles, was Claude machen kann, ist fertig. Die genaue Anleitung mit jedem Klick steht in
