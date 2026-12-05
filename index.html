@@ -3209,7 +3209,14 @@ $("skinDone").onclick = () => { app.preview = null; demoSkins(); refreshSkinBtn(
 
 $("helpClose").onclick = () => showPanel("menuPanel");
 /* Sprache umschalten (der Reihe nach durch alle Sprachen der Übersetzungsliste) */
-const refreshLangBtn = () => { $("langBtn").textContent = txt("set.lang"); $("privacyLink").href = `datenschutz.html?lang=${lang}`; };
+const PRIVACY_URL = "https://almaz6380.github.io/Worm-Attack/datenschutz.html";
+const refreshLangBtn = () => {
+  $("langBtn").textContent = txt("set.lang");
+  /* In der App ist Scrollen im App-Fenster abgeschaltet (scrollEnabled: false): Datenschutz deshalb im Browser des
+     Handys öffnen. Capacitor öffnet fremde Adressen automatisch außerhalb der App. */
+  if (NATIVE) { $("privacyLink").href = `${PRIVACY_URL}?lang=${lang}`; $("privacyLink").target = "_blank"; $("privacyLink").rel = "noopener"; }
+  else $("privacyLink").href = `datenschutz.html?lang=${lang}`;
+};
 $("langBtn").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("lang", lang); applyLang(); };
 const refreshVibBtn = () => ($("vibBtn").textContent = txt("set.vib", { state: txt(state.vib ? "set.on" : "set.off") }));
 $("vibBtn").onclick = () => { state.vib = !state.vib; save(); refreshVibBtn(); if (state.vib && navigator.vibrate) try { navigator.vibrate(30); } catch {} };

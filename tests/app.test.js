@@ -66,6 +66,8 @@ const URL = process.env.SD_URL || "http://localhost:8766/";
   check(await p.isVisible("#adPrivBtn"), "Regeln-Fenster hat den Knopf „Werbe-Einstellungen“");
   await p.click("#adPrivBtn"); await p.waitForTimeout(100);
   check((await p.evaluate(() => window.__calls)).includes("AdMob.showPrivacyOptionsForm"), "Werbe-Einstellungen öffnen Googles Fenster");
+  const pl = await p.evaluate(() => ({ h: document.getElementById("privacyLink").href, t: document.getElementById("privacyLink").target }));
+  check(pl.h.startsWith("https://almaz6380.github.io/Worm-Attack/datenschutz.html") && pl.t === "_blank", "Datenschutz öffnet in der App im Browser des Handys (dort scrollbar)");
   await p.click("#helpClose");
   check(!(await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.controller)) && (await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)) === 0, "In der App wird kein Service-Worker angemeldet");
   // Zurück-Taste im Menü: offenes Fenster schließen, danach App beenden
