@@ -3,6 +3,7 @@
 #          WA_KEYSTORE_PASSWORD im Repo hinterlegt sind (Einstellungen → Secrets and variables → Actions).
 # iPhone:  Kontroll-Bau für den Simulator immer; Hochladen zu TestFlight, sobald APPLE_TEAM_ID, APPLE_API_KEY_ID,
 #          APPLE_API_ISSUER_ID und APPLE_API_KEY_P8 hinterlegt sind.
+# Google Play: Mit dem Geheimnis PLAY_SERVICE_ACCOUNT_JSON lädt ein Lauf auf main die AAB direkt in die Produktion hoch.
 # Die fertigen Dateien liegen beim Lauf unter „Artifacts“ zum Herunterladen.
 name: App bauen
 
@@ -19,6 +20,7 @@ jobs:
       WA_KEYSTORE_BASE64: ${{ secrets.WA_KEYSTORE_BASE64 }}
       WA_KEYSTORE_PASSWORD: ${{ secrets.WA_KEYSTORE_PASSWORD }}
       WA_VERSION_CODE: ${{ github.run_number }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +53,23 @@ jobs:
         with:
           name: worm-attack-android-store-aab
           path: app/android/app/build/outputs/bundle/release/app-release.aab
+      # Update automatisch zu Google Play (nur von main, nur mit Dienstkonto-Schlüssel), direkt zur Prüfung
+      - name: Versionshinweise vorbereiten
+        if: env.WA_KEYSTORE_BASE64 != '' && env.PLAY_SERVICE_ACCOUNT_JSON != '' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p whatsnew
+          head -c 500 store/texte/en/neu.txt > whatsnew/whatsnew-en-US
+          head -c 500 store/texte/de/neu.txt > whatsnew/whatsnew-de-DE
+      - name: Zu Google Play hochladen
+        if: env.WA_KEYSTORE_BASE64 != '' && env.PLAY_SERVICE_ACCOUNT_JSON != '' && github.ref == 'refs/heads/main'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.almaz6380.wormattack
+          releaseFiles: app/android/app/build/outputs/bundle/release/app-release.aab
+          track: production
+          status: completed
+          whatsNewDirectory: whatsnew
 
   ios:
     runs-on: macos-latest

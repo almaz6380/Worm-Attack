@@ -243,3 +243,18 @@ node store/werkzeug/symbol.js
 node store/werkzeug/bilder.js
 cd app && npm run symbole
 ```
+
+## G2. Updates automatisch zu Google Play
+
+Jeder Push auf `main` lädt die unterschriebene AAB automatisch in die **Produktion** hoch und schickt sie direkt
+zur Prüfung, sobald das GitHub-Geheimnis `PLAY_SERVICE_ACCOUNT_JSON` gesetzt ist.
+
+Einmalig einrichten:
+1. Ein Google-Play-Dienstkonto mit JSON-Schlüssel (das von den anderen Apps kann wiederverwendet werden).
+2. Play Console → **Nutzer und Berechtigungen** → das Dienstkonto (`…@….iam.gserviceaccount.com`) →
+   **App-Berechtigungen** → **Worm Attack** hinzufügen, Rechte „Releases für Produktion … veröffentlichen“ bzw.
+   „Releases verwalten“.
+3. GitHub → Settings → Secrets → Actions → `PLAY_SERVICE_ACCOUNT_JSON` = ganzer Inhalt der JSON-Datei.
+
+Die Versionshinweise kommen aus `store/texte/en/neu.txt` und `store/texte/de/neu.txt`.
+Apple: Jeder Push lädt einen Build zu TestFlight hoch, eingereicht wird in App Store Connect (Build wählen, einreichen).

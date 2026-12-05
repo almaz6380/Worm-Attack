@@ -43,7 +43,7 @@ simulierte Browser auf einem Rechner.
   Build im Browser.
 - **Geheimnisse nie ins Repo:** Android-Upload-Schlüssel (`.jks`), Passwörter, Apple-Schlüssel (`.p8`) liegen nur als
   GitHub-Secrets (`WA_KEYSTORE_BASE64`, `WA_KEYSTORE_PASSWORD`, `APPLE_TEAM_ID`, `APPLE_API_KEY_ID`,
-  `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_P8`). Persönliche Daten des Users nur in `store/kontakt.json`, die er selbst
+  `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_P8` (Schlüssel mit Rolle Admin), `PLAY_SERVICE_ACCOUNT_JSON`). Persönliche Daten des Users nur in `store/kontakt.json`, die er selbst
   ausfüllt.
 - **Werbung nur in der App** (vom User am 02.12.2026 gewünscht): Google AdMob über `@capacitor-community/admob`
   (fest gepinnt in `app/package.json`), Belohnungs-Video und Vollbild-Werbung. Im Browser und auf GitHub Pages nie
@@ -80,7 +80,7 @@ simulierte Browser auf einem Rechner.
 | `datenschutz.html` | Datenschutzerklärung EN/DE, Kontakt aus `store/kontakt.json`, im Spiel unter „Regeln“ verlinkt |
 | `store/` | `texte/{en,de}/` Store-Texte, `bilder/{en,de}/` Store-Bilder (JPG), `werkzeug/symbol.js` (App-Symbol, Startbild), `werkzeug/bilder.js` (Store-Bilder), `README.md` Anleitung zum Veröffentlichen mit Formular-Antworten, `GELD.md` Plan für Werbung und Käufe, `kontakt.json` |
 | `app/` | Capacitor-App (`io.github.almaz6380.wormattack`): `kopieren.js` kopiert das Spiel nach `www/`, `android/`, `ios/`, `assets/` (Symbol- und Startbild-Quellen), `ios-export/ExportOptions.plist` |
-| `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets) |
+| `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets). Auf `main` mit `PLAY_SERVICE_ACCOUNT_JSON`: AAB direkt in die Google-Play-Produktion (Versionshinweise aus `store/texte/*/neu.txt`) |
 | `tests/app.test.js` | Spiel mit nachgestellter App-Umgebung (`window.Capacitor`): kein Service-Worker, Zurück-Taste, Haptics, Clip über Filesystem und Share |
 | `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung nur in der App, AdMob-Kennungen eingetragen (Hinweis bei Test-Kennungen; Probe-Werbung nur über `ADS_TEST` in der Test-App) |
 | `tests/i18n.test.js` | Übersetzungen ohne Browser: vollständig, gleiche Platzhalter, kein deutscher Text außerhalb der Liste |
@@ -494,7 +494,9 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
   Push die Läufe prüfen: `gh api repos/almaz6380/Worm-Attack/commits/<sha>/check-runs`.
 - Sichtbare Änderungen am Spiel: Store-Bilder mit `node store/werkzeug/bilder.js` neu machen (Server auf Port 8766),
   neues Symbol mit `node store/werkzeug/symbol.js` und danach `cd app && npm run symbole`.
-- Vor dem Einreichen einer neuen Version `store/texte/*/neu.txt` aktualisieren.
+- Vor jedem Push auf `main`, der das Spiel ändert, `store/texte/*/neu.txt` aktualisieren: Jeder Push auf `main` lädt
+  automatisch ein Update zu Google Play (direkt zur Prüfung) und einen Build zu TestFlight hoch. Bei Apple reicht der
+  User die neue Version selbst ein (Build auswählen, einreichen).
 - Wer an `Sim` oder `Bot` dreht: die Zahlen aus `sim.test.js` vorher und nachher vergleichen und im Commit nennen.
 - Bei Änderungen an der Oberfläche die Screenshots in `tests/screenshots/` ansehen (Überlappungen, Lesbarkeit).
 - Bei Änderungen an `sw.js` oder den gespeicherten Dateien `VERSION` in `sw.js` hochzählen.
