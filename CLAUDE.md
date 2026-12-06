@@ -81,6 +81,9 @@ simulierte Browser auf einem Rechner.
 | `store/` | `texte/{en,de}/` Store-Texte, `bilder/{en,de}/` Store-Bilder (JPG), `werkzeug/symbol.js` (App-Symbol, Startbild), `werkzeug/bilder.js` (Store-Bilder), `README.md` Anleitung zum Veröffentlichen mit Formular-Antworten, `GELD.md` Plan für Werbung und Käufe, `kontakt.json` |
 | `app/` | Capacitor-App (`io.github.almaz6380.wormattack`): `kopieren.js` kopiert das Spiel nach `www/`, `android/`, `ios/`, `assets/` (Symbol- und Startbild-Quellen), `ios-export/ExportOptions.plist` |
 | `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets). Auf `main` mit `PLAY_SERVICE_ACCOUNT_JSON`: AAB direkt in die Google-Play-Produktion (Versionshinweise aus `store/texte/*/neu.txt`) |
+| `store/version.txt` | Sichtbare Versionsnummer (z. B. `1.0`) für iPhone (`MARKETING_VERSION`) und Android (`versionName` = Version + Laufnummer). Für jedes Update hochzählen |
+| `app/apple-einreichen.js` | Reicht auf `main` nach dem TestFlight-Upload die Version bei Apple zur Prüfung ein (App Store Connect API, JWT mit dem Admin-Schlüssel): Version anlegen, „Neu in dieser Version“ aus `store/texte/*/neu.txt`, Build verknüpfen, einreichen. Ist die Version schon in Prüfung oder im Store, überspringt es |
+| `tests/einreichen.test.js` | Prüft `app/apple-einreichen.js` gegen eine nachgestellte App Store Connect API (Reihenfolge, Token, Überspringen, Fehler) |
 | `tests/app.test.js` | Spiel mit nachgestellter App-Umgebung (`window.Capacitor`): kein Service-Worker, Zurück-Taste, Haptics, Clip über Filesystem und Share |
 | `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung nur in der App, AdMob-Kennungen eingetragen (Hinweis bei Test-Kennungen; Probe-Werbung nur über `ADS_TEST` in der Test-App) |
 | `tests/i18n.test.js` | Übersetzungen ohne Browser: vollständig, gleiche Platzhalter, kein deutscher Text außerhalb der Liste |
@@ -422,6 +425,9 @@ enthält die vollständige Ideenliste mit Empfehlung.
 ### Erledigt
 - Besonderer machen (02.12.2026): Arena Schwarze Löcher, Arena Eisfläche, Meteoriten, 9. Joker Schwarzes Loch; Netz v4.
   Nur mit Bots und simuliertem Handy geprüft.
+- Automatisch veröffentlichen (06.12.2026): Push auf `main` ⇒ Google Play (Produktion) und Apple (TestFlight und
+  Einreichen zur Prüfung). Versionsnummer in `store/version.txt`. Das echte Einreichen bei Apple lief noch nie
+  (Version 1.0 war beim Einbau in Prüfung, der Schritt hat übersprungen).
 - Werbung (02.12.2026): AdMob nur in der App, Belohnungs-Video und Vollbild-Werbung, Einwilligung, Datenschutz und
   Store-Formulare angepasst. Echte AdMob-Kennungen des Users eingetragen (`ADS`); die Test-App (APK) zeigt Probe-Werbung
   (`ADS_TEST`, gesetzt von `app/kopieren.js` mit `WA_ADS_TEST=1`), nur die Store-Datei (AAB) echte. Echte Werbung lief noch auf keinem Gerät.
@@ -488,15 +494,17 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
   node tests/online.test.js local
   ```
   Nach Änderungen am Netz-Code zusätzlich `node tests/online.test.js peer`.
-  Zusätzlich `node tests/app.test.js` und `node tests/store.test.js`.
+  Zusätzlich `node tests/app.test.js`, `node tests/store.test.js` und `node tests/einreichen.test.js`.
 - **App bauen lokal** (nur zum Prüfen, sonst baut GitHub): Capacitor braucht Node 24 oder neuer. `cd app && npm ci &&
   node kopieren.js && npx cap sync`. Android: `cd app/android && ./gradlew assembleDebug` (Android-SDK nötig). Nach dem
   Push die Läufe prüfen: `gh api repos/almaz6380/Worm-Attack/commits/<sha>/check-runs`.
 - Sichtbare Änderungen am Spiel: Store-Bilder mit `node store/werkzeug/bilder.js` neu machen (Server auf Port 8766),
   neues Symbol mit `node store/werkzeug/symbol.js` und danach `cd app && npm run symbole`.
-- Vor jedem Push auf `main`, der das Spiel ändert, `store/texte/*/neu.txt` aktualisieren: Jeder Push auf `main` lädt
-  automatisch ein Update zu Google Play (direkt zur Prüfung) und einen Build zu TestFlight hoch. Bei Apple reicht der
-  User die neue Version selbst ein (Build auswählen, einreichen).
+- **Updates veröffentlichen:** Vor einem Push auf `main`, der das Spiel ändert, `store/version.txt` hochzählen (1.0 → 1.1)
+  und `store/texte/en/neu.txt` sowie `store/texte/de/neu.txt` schreiben. Jeder Push auf `main` lädt automatisch zu
+  Google Play hoch (direkt zur Prüfung), lädt einen Build zu TestFlight hoch und reicht ihn bei Apple zur Prüfung ein
+  (`app/apple-einreichen.js`). Wird `store/version.txt` nicht hochgezählt, meldet der Apple-Schritt „schon im Store“
+  bzw. „in Prüfung“ und reicht nichts ein. Pushes nur auf den Arbeitszweig lösen keine Store-Uploads aus.
 - Wer an `Sim` oder `Bot` dreht: die Zahlen aus `sim.test.js` vorher und nachher vergleichen und im Commit nennen.
 - Bei Änderungen an der Oberfläche die Screenshots in `tests/screenshots/` ansehen (Überlappungen, Lesbarkeit).
 - Bei Änderungen an `sw.js` oder den gespeicherten Dateien `VERSION` in `sw.js` hochzählen.

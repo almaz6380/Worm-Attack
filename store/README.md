@@ -257,4 +257,7 @@ Einmalig einrichten:
 3. GitHub → Settings → Secrets → Actions → `PLAY_SERVICE_ACCOUNT_JSON` = ganzer Inhalt der JSON-Datei.
 
 Die Versionshinweise kommen aus `store/texte/en/neu.txt` und `store/texte/de/neu.txt`.
-Apple: Jeder Push lädt einen Build zu TestFlight hoch, eingereicht wird in App Store Connect (Build wählen, einreichen).
+Apple: Jeder Push auf `main` lädt einen Build zu TestFlight hoch und reicht ihn automatisch zur Prüfung ein
+(`app/apple-einreichen.js`, mit dem Apple-Schlüssel der Rolle Admin). Dafür muss `store/version.txt` eine neue
+Versionsnummer haben (z. B. 1.1). Steht dort noch die Nummer einer Version, die schon im Store oder in Prüfung ist,
+wird nichts eingereicht und das Protokoll des Laufs sagt das.

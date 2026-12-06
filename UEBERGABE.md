@@ -15,6 +15,10 @@ Menschen in [`README.md`](README.md).
 
 ## Stand der Veröffentlichung (04.12.2026)
 
+- **Automatisch (seit 06.12.2026):** Jeder Push auf `main` lädt zu Google Play hoch (direkt zur Prüfung) und reicht bei
+  Apple ein. Die sichtbare Versionsnummer steht in `store/version.txt` und wird für jedes Update hochgezählt, dazu
+  `store/texte/*/neu.txt`. Das echte Einreichen bei Apple läuft zum ersten Mal beim nächsten Update.
+
 - **Google Play:** Version 1.0.9 direkt in der Produktion zur Prüfung eingereicht (02.12.2026), mit echter Werbung.
 - **Apple:** Version 1.0 über GitHub zu App Store Connect hochgeladen und zur Prüfung eingereicht (04.12.2026).
   China (Festland) ist ausgenommen, weil Spiele dort eine staatliche Lizenz brauchen.

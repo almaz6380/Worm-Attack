@@ -109,5 +109,10 @@ else ok([andId, iosId].every(x => x && x.split("~")[0] === (ids ? ids[1].split("
 ok(/AdMob/.test(ds) && /policies\.google\.com/.test(ds), "Datenschutz erwähnt Google AdMob mit Link");
 if (!k.anschrift) hinweis("store/kontakt.json: Anschrift fehlt noch (Pflicht fürs Impressum, weil die App Werbung zeigt)");
 
+// 7) Versionsnummer an einer Stelle (für Google und Apple)
+const ver = gibt("store/version.txt") ? lies("store/version.txt").trim() : "";
+ok(/^\d+\.\d+(\.\d+)?$/.test(ver), `store/version.txt enthält eine gültige Versionsnummer (${ver})`);
+ok(/store\/version\.txt/.test(lies(".github/workflows/app.yml")) && /store\/version\.txt/.test(lies("app/android/app/build.gradle")), "iPhone- und Android-Bau lesen die Version aus store/version.txt");
+
 console.log(`\n${fehler ? "FEHLER: " + fehler : "Alles OK"}${hinweise ? ` (${hinweise} Hinweis${hinweise > 1 ? "e" : ""})` : ""}`);
 process.exit(fehler ? 1 : 0);
