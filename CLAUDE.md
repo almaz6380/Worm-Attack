@@ -82,7 +82,7 @@ simulierte Browser auf einem Rechner.
 | `app/` | Capacitor-App (`io.github.almaz6380.wormattack`): `kopieren.js` kopiert das Spiel nach `www/`, `android/`, `ios/`, `assets/` (Symbol- und Startbild-Quellen), `ios-export/ExportOptions.plist` |
 | `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets). Auf `main` mit `PLAY_SERVICE_ACCOUNT_JSON`: AAB direkt in die Google-Play-Produktion (Versionshinweise aus `store/texte/*/neu.txt`) |
 | `store/version.txt` | Sichtbare Versionsnummer (z. B. `1.0`) für iPhone (`MARKETING_VERSION`) und Android (`versionName` = Version + Laufnummer). Für jedes Update hochzählen |
-| `app/apple-einreichen.js` | Reicht auf `main` nach dem TestFlight-Upload die Version bei Apple zur Prüfung ein (App Store Connect API, JWT mit dem Admin-Schlüssel): Version anlegen, „Neu in dieser Version“ aus `store/texte/*/neu.txt`, Build verknüpfen, einreichen. Ist die Version schon in Prüfung oder im Store, überspringt es |
+| `app/apple-einreichen.js` | Reicht auf `main` nach dem TestFlight-Upload die Version bei Apple zur Prüfung ein (App Store Connect API, JWT mit dem Admin-Schlüssel): Version anlegen, „Neu in dieser Version“ aus `store/texte/*/neu.txt`, Build verknüpfen, einreichen. Ist die Version in Prüfung, im Store oder von Apple abgelehnt (`REJECTED`), überspringt es; leere offene Einreichungen räumt es auf |
 | `tests/einreichen.test.js` | Prüft `app/apple-einreichen.js` gegen eine nachgestellte App Store Connect API (Reihenfolge, Token, Überspringen, Fehler) |
 | `tests/app.test.js` | Spiel mit nachgestellter App-Umgebung (`window.Capacitor`): kein Service-Worker, Zurück-Taste, Haptics, Clip über Filesystem und Share |
 | `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung nur in der App, AdMob-Kennungen eingetragen (Hinweis bei Test-Kennungen; Probe-Werbung nur über `ADS_TEST` in der Test-App) |
@@ -426,8 +426,8 @@ enthält die vollständige Ideenliste mit Empfehlung.
 - Besonderer machen (02.12.2026): Arena Schwarze Löcher, Arena Eisfläche, Meteoriten, 9. Joker Schwarzes Loch; Netz v4.
   Nur mit Bots und simuliertem Handy geprüft.
 - Automatisch veröffentlichen (06.12.2026): Push auf `main` ⇒ Google Play (Produktion) und Apple (TestFlight und
-  Einreichen zur Prüfung). Versionsnummer in `store/version.txt`. Das echte Einreichen bei Apple lief noch nie
-  (Version 1.0 war beim Einbau in Prüfung, der Schritt hat übersprungen).
+  Einreichen zur Prüfung). Versionsnummer in `store/version.txt`. Erster echter Lauf (06.12.2026): Version 1.0 stand auf `REJECTED`;
+  das Skript hat damals Build 26 verknüpft und beim Einreichen einen Fehler bekommen. Seitdem überspringt es abgelehnte Versionen.
 - Werbung (02.12.2026): AdMob nur in der App, Belohnungs-Video und Vollbild-Werbung, Einwilligung, Datenschutz und
   Store-Formulare angepasst. Echte AdMob-Kennungen des Users eingetragen (`ADS`); die Test-App (APK) zeigt Probe-Werbung
   (`ADS_TEST`, gesetzt von `app/kopieren.js` mit `WA_ADS_TEST=1`), nur die Store-Datei (AAB) echte. Echte Werbung lief noch auf keinem Gerät.

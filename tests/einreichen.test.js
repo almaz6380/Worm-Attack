@@ -39,7 +39,9 @@ function fakeApple(opts) {
       if (m === "GET" && p === "/v1/reviewSubmissions") return send(res, 200, { data: opts.openSub ? [{ id: "sub1" }] : [] });
       if (m === "POST" && p === "/v1/reviewSubmissions") return send(res, 201, { data: { id: "sub1" } });
       if (m === "GET" && p === "/v1/reviewSubmissions/sub1/items") return send(res, 200, { data: opts.itemThere ? [{ relationships: { appStoreVersion: { data: { id: "ver1" } } } }] : [] });
-      if (m === "POST" && p === "/v1/reviewSubmissionItems") return send(res, 201, { data: { id: "item1" } });
+      if (m === "POST" && p === "/v1/reviewSubmissionItems") return opts.failItem
+        ? send(res, 409, { errors: [{ detail: "This resource cannot be reviewed, please check associated errors to see why." }] })
+        : send(res, 201, { data: { id: "item1" } });
       if (m === "PATCH" && p === "/v1/reviewSubmissions/sub1") return send(res, 200, { data: { id: "sub1" } });
       send(res, 404, { errors: [{ detail: "unbekannt: " + m + " " + p }] });
     });
@@ -66,7 +68,7 @@ const seq = calls => calls.map(c => c.m + " " + c.p).filter(s => !s.startsWith("
   let r = await run(f.port); f.srv.close();
   check(r.code === 0, "Neue Version: Skript endet ohne Fehler");
   const s = seq(f.calls);
-  const want = ["GET /v1/apps", "GET /v1/apps/app1/appStoreVersions", "POST /v1/appStoreVersions",
+  const want = ["GET /v1/apps", "GET /v1/reviewSubmissions", "GET /v1/apps/app1/appStoreVersions", "POST /v1/appStoreVersions",
     "GET /v1/appStoreVersions/ver1/appStoreVersionLocalizations", "PATCH /v1/appStoreVersionLocalizations/loc-en",
     "PATCH /v1/appStoreVersionLocalizations/loc-de", "PATCH /v1/appStoreVersions/ver1/relationships/build",
     "GET /v1/reviewSubmissions", "POST /v1/reviewSubmissions", "GET /v1/reviewSubmissions/sub1/items",
@@ -97,14 +99,31 @@ const seq = calls => calls.map(c => c.m + " " + c.p).filter(s => !s.startsWith("
   r = await run(f.port); f.srv.close();
   check(r.code === 0 && f.calls.every(c => c.m === "GET") && /version\.txt hochzählen/.test(r.out), "Version schon im Store: übersprungen, Hinweis „store/version.txt hochzählen“");
 
-  // 4. Abgelehnte Version, offene Einreichung mit der Version schon drin: nicht doppelt hinzufügen
-  f = await fakeApple({ verState: "REJECTED", openSub: true, itemThere: true });
+  // 4. Von Apple abgelehnt: nichts automatisch neu einreichen
+  f = await fakeApple({ verState: "REJECTED" });
+  r = await run(f.port); f.srv.close();
+  check(r.code === 0 && f.calls.every(c => c.m === "GET") && /abgelehnt/.test(r.out), "Von Apple abgelehnt: nichts geändert, Hinweis „Nachricht lesen“");
+
+  // 5. Selbst zurückgezogene Version, offene Einreichung mit der Version schon drin: nicht doppelt hinzufügen
+  f = await fakeApple({ verState: "DEVELOPER_REJECTED", openSub: true, itemThere: true });
   r = await run(f.port); f.srv.close();
   const s4 = seq(f.calls);
   check(r.code === 0 && !s4.includes("POST /v1/appStoreVersions") && !s4.includes("POST /v1/reviewSubmissions") && !s4.includes("POST /v1/reviewSubmissionItems") && s4.includes("PATCH /v1/reviewSubmissions/sub1"),
-    "Abgelehnte Version: offene Einreichung wiederverwendet, nichts doppelt angelegt");
+    "Zurückgezogene Version: offene Einreichung wiederverwendet, nichts doppelt angelegt");
 
-  // 5. Fehler von Apple wird gemeldet
+  // 6. Einreichen scheitert: selbst angelegte Einreichung wird zurückgezogen
+  f = await fakeApple({ verState: "PREPARE_FOR_SUBMISSION", failItem: true });
+  r = await run(f.port); f.srv.close();
+  const cancel = f.calls.find(c => c.m === "PATCH" && c.p === "/v1/reviewSubmissions/sub1");
+  check(r.code === 1 && cancel && cancel.body.data.attributes.canceled === true && /cannot be reviewed/.test(r.out), "Einreichen scheitert: Exit 1, leere Einreichung zurückgezogen");
+
+  // 7. Leere offene Einreichung von früher wird aufgeräumt, auch wenn sonst nichts zu tun ist
+  f = await fakeApple({ verState: "REJECTED", openSub: true });
+  r = await run(f.port); f.srv.close();
+  const c7 = f.calls.find(c => c.m === "PATCH" && c.p === "/v1/reviewSubmissions/sub1");
+  check(r.code === 0 && c7 && c7.body.data.attributes.canceled === true && /aufgeräumt/.test(r.out), "Leere Einreichung von früher wird zurückgezogen");
+
+  // 8. Fehler von Apple wird gemeldet
   f = await fakeApple({ verState: "PREPARE_FOR_SUBMISSION" });
   f.srv.removeAllListeners("request");
   f.srv.on("request", (req, res) => { res.writeHead(401, { "Content-Type": "application/json" }); res.end(JSON.stringify({ errors: [{ detail: "Authentication credentials are missing or invalid." }] })); });

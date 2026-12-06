@@ -12,7 +12,9 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const BUNDLE = "io.github.almaz6380.wormattack";
-const EDITABLE = ["PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"];
+const EDITABLE = ["PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJECTED", "INVALID_BINARY"];
+// Von Apple abgelehnt: nicht automatisch neu einreichen, erst muss jemand Apples Nachricht lesen und beantworten
+const REJECTED = ["REJECTED", "METADATA_REJECTED"];
 
 const env = process.env;
 const BASE = (env.ASC_BASE || "https://api.appstoreconnect.apple.com").replace(/\/$/, "");
@@ -63,13 +65,27 @@ async function main() {
   if (!app) throw new AscError(`App ${BUNDLE} nicht gefunden`);
   log(`App gefunden: ${app.attributes && app.attributes.name} (${app.id})`);
 
+  // Leere, offene Einreichungen (z. B. von einem gescheiterten Lauf) aufräumen
+  const open = await api("GET", "/v1/reviewSubmissions" + q({ "filter[app]": app.id, "filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW", limit: 10 }));
+  for (const s of open.data || []) {
+    const it = await api("GET", `/v1/reviewSubmissions/${s.id}/items` + q({ limit: 1 }));
+    if (!(it.data || []).length) {
+      try {
+        await api("PATCH", `/v1/reviewSubmissions/${s.id}`, { data: { type: "reviewSubmissions", id: s.id, attributes: { canceled: true } } });
+        log(`Leere Einreichung aufgeräumt (${s.id})`);
+      } catch (e) { log("Hinweis: leere Einreichung nicht aufgeräumt: " + e.message); }
+    }
+  }
+
   // 2. Version im Store ansehen, bevor auf den Build gewartet wird (spart Wartezeit, wenn ohnehin nichts zu tun ist)
   const vers = await api("GET", `/v1/apps/${app.id}/appStoreVersions` + q({ "filter[platform]": "IOS", "filter[versionString]": version, limit: 5 }));
   let ver = vers.data && vers.data[0];
   if (ver) {
     const state = ver.attributes.appVersionState || ver.attributes.appStoreState;
     if (!EDITABLE.includes(state)) {
-      if (state === "READY_FOR_SALE" || state === "READY_FOR_DISTRIBUTION")
+      if (REJECTED.includes(state))
+        log(`Version ${version} wurde von Apple abgelehnt (${state}). Nichts eingereicht: Apples Nachricht in App Store Connect lesen und beantworten.`);
+      else if (state === "READY_FOR_SALE" || state === "READY_FOR_DISTRIBUTION")
         log(`Version ${version} ist schon im App Store (${state}). Nichts eingereicht. Für ein Update store/version.txt hochzählen.`);
       else log(`Version ${version} wird gerade bei Apple bearbeitet oder geprüft (${state}). Nichts eingereicht.`);
       return 0;
@@ -119,20 +135,28 @@ async function main() {
 
   // 7. Einreichen: offene Einreichung wiederverwenden, sonst neu anlegen
   const subs = await api("GET", "/v1/reviewSubmissions" + q({ "filter[app]": app.id, "filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW", limit: 5 }));
-  let sub = subs.data && subs.data[0];
+  let sub = subs.data && subs.data[0], fresh = false;
   if (!sub) {
+    fresh = true;
     sub = (await api("POST", "/v1/reviewSubmissions", { data: { type: "reviewSubmissions", attributes: { platform: "IOS" },
       relationships: { app: { data: { type: "apps", id: app.id } } } } })).data;
     log(`Neue Einreichung angelegt (${sub.id})`);
   } else log(`Offene Einreichung wird benutzt (${sub.id})`);
-  const items = await api("GET", `/v1/reviewSubmissions/${sub.id}/items` + q({ include: "appStoreVersion", limit: 50 }));
-  const has = (items.data || []).some(it => it.relationships && it.relationships.appStoreVersion && it.relationships.appStoreVersion.data && it.relationships.appStoreVersion.data.id === ver.id);
-  if (!has) {
-    await api("POST", "/v1/reviewSubmissionItems", { data: { type: "reviewSubmissionItems",
-      relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub.id } }, appStoreVersion: { data: { type: "appStoreVersions", id: ver.id } } } } });
-    log("Version zur Einreichung hinzugefügt");
+  try {
+    const items = await api("GET", `/v1/reviewSubmissions/${sub.id}/items` + q({ include: "appStoreVersion", limit: 50 }));
+    const has = (items.data || []).some(it => it.relationships && it.relationships.appStoreVersion && it.relationships.appStoreVersion.data && it.relationships.appStoreVersion.data.id === ver.id);
+    if (!has) {
+      await api("POST", "/v1/reviewSubmissionItems", { data: { type: "reviewSubmissionItems",
+        relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub.id } }, appStoreVersion: { data: { type: "appStoreVersions", id: ver.id } } } } });
+      log("Version zur Einreichung hinzugefügt");
+    }
+    await api("PATCH", `/v1/reviewSubmissions/${sub.id}`, { data: { type: "reviewSubmissions", id: sub.id, attributes: { submitted: true } } });
+  } catch (e) {
+    // Selbst angelegte, leere Einreichung wieder zurückziehen, damit kein Entwurf liegen bleibt
+    if (fresh) await api("PATCH", `/v1/reviewSubmissions/${sub.id}`, { data: { type: "reviewSubmissions", id: sub.id, attributes: { canceled: true } } })
+      .then(() => log("Angelegte Einreichung wieder zurückgezogen"), x => log("Hinweis: Einreichung nicht zurückgezogen: " + x.message));
+    throw e;
   }
-  await api("PATCH", `/v1/reviewSubmissions/${sub.id}`, { data: { type: "reviewSubmissions", id: sub.id, attributes: { submitted: true } } });
   log(`Version ${version} (Build ${build}) zur Prüfung eingereicht ✔`);
   return 0;
 }
