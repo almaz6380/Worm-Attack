@@ -90,6 +90,11 @@ jobs:
       - name: Kontroll-Bau für den Simulator
         working-directory: app/ios/App
         run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 30
+      # Jeder frische Mac legt beim Archivieren ein neues Entwickler-Zertifikat an; vorher merken, am Ende nur dieses
+      # neue wieder widerrufen (Apple erlaubt nur wenige, die Zertifikate anderer Apps bleiben unberührt)
+      - name: Zertifikate merken
+        if: env.APPLE_API_KEY_P8 != ''
+        run: node app/apple-zertifikate.js merken
       - name: Unterschreiben und zu TestFlight hochladen
         if: env.APPLE_API_KEY_P8 != ''
         working-directory: app/ios/App
@@ -109,3 +114,6 @@ jobs:
         env:
           ASC_BUILD: ${{ github.run_number }}
         run: ASC_VERSION="$(cat store/version.txt)" node app/apple-einreichen.js
+      - name: Eigene Zertifikate aufräumen
+        if: always() && env.APPLE_API_KEY_P8 != ''
+        run: node app/apple-zertifikate.js aufraeumen

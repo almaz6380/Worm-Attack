@@ -26,6 +26,8 @@ Menschen in [`README.md`](README.md).
   veröffentlicht. Nach der Freigabe in beiden Stores in AdMob „Shop hinzufügen“, damit die Werbung voll läuft.
 - **Offen beim User:** `store/kontakt.json` (Name, E-Mail, Anschrift) für Datenschutz und Impressum; Google-Beschreibung
   auf die neue Fassung (9 Power-ups, 6 Arenen) aktualisieren.
+- Zertifikate (06.12.2026): Jeder iPhone-Bau legte ein neues Entwickler-Zertifikat an, bis Apples Grenze voll war. Der
+  User hat die alten gelöscht; seitdem räumt der Bau sein eigenes Zertifikat am Ende selbst weg.
 - Der iPhone-Bau braucht einen Apple-Schlüssel mit Rolle **Admin**. Auf GitHub sind Mac-Rechner manchmal knapp:
   bei „not acquired by Runner“ einfach neu starten.
 

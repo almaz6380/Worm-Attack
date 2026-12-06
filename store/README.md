@@ -261,3 +261,7 @@ Apple: Jeder Push auf `main` lädt einen Build zu TestFlight hoch und reicht ihn
 (`app/apple-einreichen.js`, mit dem Apple-Schlüssel der Rolle Admin). Dafür muss `store/version.txt` eine neue
 Versionsnummer haben (z. B. 1.1). Steht dort noch die Nummer einer Version, die schon im Store oder in Prüfung ist,
 wird nichts eingereicht und das Protokoll des Laufs sagt das.
+
+**Zertifikate:** Jeder iPhone-Bau auf GitHub legt beim Archivieren ein neues „Apple Development“-Zertifikat an (der
+Mac ist jedes Mal frisch). Der Bau merkt sich vorher die vorhandenen Zertifikate und widerruft am Ende nur das neu
+entstandene (`app/apple-zertifikate.js`). Ohne das war am 06.12.2026 Apples Höchstzahl erreicht und der Bau scheiterte.

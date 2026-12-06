@@ -6,7 +6,6 @@
 //           Für Tests: ASC_BASE (Adresse der Schnittstelle), ASC_POLL_MS, ASC_WAIT_MAX_MS.
 // Ergebnis: Exit 0 = eingereicht oder bewusst übersprungen (z. B. Version gerade in Prüfung), Exit 1 = Fehler.
 "use strict";
-const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -16,40 +15,13 @@ const EDITABLE = ["PREPARE_FOR_SUBMISSION", "READY_FOR_REVIEW", "DEVELOPER_REJEC
 // Von Apple abgelehnt: nicht automatisch neu einreichen, erst muss jemand Apples Nachricht lesen und beantworten
 const REJECTED = ["REJECTED", "METADATA_REJECTED"];
 
+const { token, api, q, AscError } = require("./asc");
 const env = process.env;
-const BASE = (env.ASC_BASE || "https://api.appstoreconnect.apple.com").replace(/\/$/, "");
 const POLL = +env.ASC_POLL_MS || 60000;
 const WAIT_MAX = +env.ASC_WAIT_MAX_MS || 40 * 60000;
 const log = m => console.log("[Apple] " + m);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const b64url = b => Buffer.from(b).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-/** Anmelde-Token (JWT, ES256) für die App Store Connect API, 20 Minuten gültig */
-function token() {
-  const iat = Math.floor(Date.now() / 1000);
-  const head = b64url(JSON.stringify({ alg: "ES256", kid: env.APPLE_API_KEY_ID, typ: "JWT" }));
-  const body = b64url(JSON.stringify({ iss: env.APPLE_API_ISSUER_ID, iat, exp: iat + 1200, aud: "appstoreconnect-v1" }));
-  const sig = crypto.sign("sha256", Buffer.from(head + "." + body), { key: env.APPLE_API_KEY_P8, dsaEncoding: "ieee-p1363" });
-  return head + "." + body + "." + b64url(sig);
-}
-
-class AscError extends Error {}
-async function api(method, p, body) {
-  const res = await fetch(BASE + p, {
-    method,
-    headers: { Authorization: "Bearer " + token(), "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  let json = null;
-  try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
-  if (!res.ok) {
-    const det = json && json.errors ? json.errors.map(e => e.detail || e.title).join(" | ") : text.slice(0, 300);
-    throw new AscError(`${method} ${p.split("?")[0]} → ${res.status}: ${det}`);
-  }
-  return json;
-}
-const q = o => "?" + Object.entries(o).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v)).join("&");
 const readText = f => { try { return fs.readFileSync(path.join(ROOT, f), "utf8").trim(); } catch (e) { return ""; } };
 
 async function main() {

@@ -83,6 +83,9 @@ simulierte Browser auf einem Rechner.
 | `.github/workflows/app.yml` | Baut auf GitHub: Android-APK (immer), unterschriebene AAB (mit Secrets), iPhone-Simulator (immer), TestFlight (mit Apple-Secrets). Auf `main` mit `PLAY_SERVICE_ACCOUNT_JSON`: AAB direkt in die Google-Play-Produktion (Versionshinweise aus `store/texte/*/neu.txt`) |
 | `store/version.txt` | Sichtbare Versionsnummer (z. B. `1.0`) für iPhone (`MARKETING_VERSION`) und Android (`versionName` = Version + Laufnummer). Für jedes Update hochzählen |
 | `app/apple-einreichen.js` | Reicht auf `main` nach dem TestFlight-Upload die Version bei Apple zur Prüfung ein (App Store Connect API, JWT mit dem Admin-Schlüssel): Version anlegen, „Neu in dieser Version“ aus `store/texte/*/neu.txt`, Build verknüpfen, einreichen. Ist die Version in Prüfung, im Store oder von Apple abgelehnt (`REJECTED`), überspringt es; leere offene Einreichungen räumt es auf |
+| `app/asc.js` | Gemeinsamer Zugang zur App Store Connect API (Token mit dem Admin-Schlüssel, `api()`), genutzt von `apple-einreichen.js` und `apple-zertifikate.js` |
+| `app/apple-zertifikate.js` | Im iPhone-Bau: `merken` vor dem Archivieren, `aufraeumen` am Ende. Widerruft nur Entwickler-Zertifikate, die während des Baus neu entstanden (jeder frische GitHub-Mac legt eins an; Apple erlaubt nur wenige). Fehler sind nur Warnungen |
+| `tests/zertifikate.test.js` | Prüft `app/apple-zertifikate.js` gegen eine nachgestellte API: nur neue Entwickler-Zertifikate werden widerrufen, fremde und alte bleiben |
 | `tests/einreichen.test.js` | Prüft `app/apple-einreichen.js` gegen eine nachgestellte App Store Connect API (Reihenfolge, Token, Überspringen, Fehler) |
 | `tests/app.test.js` | Spiel mit nachgestellter App-Umgebung (`window.Capacitor`): kein Service-Worker, Zurück-Taste, Haptics, Clip über Filesystem und Share |
 | `tests/store.test.js` | Store-Textlängen, Bildgrößen, Symbole, Datenschutzseite, keine Schlüsseldateien, Werbung nur in der App, AdMob-Kennungen eingetragen (Hinweis bei Test-Kennungen; Probe-Werbung nur über `ADS_TEST` in der Test-App) |
@@ -494,7 +497,8 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
   node tests/online.test.js local
   ```
   Nach Änderungen am Netz-Code zusätzlich `node tests/online.test.js peer`.
-  Zusätzlich `node tests/app.test.js`, `node tests/store.test.js` und `node tests/einreichen.test.js`.
+  Zusätzlich `node tests/app.test.js`, `node tests/store.test.js`, `node tests/einreichen.test.js` und
+  `node tests/zertifikate.test.js`.
 - **App bauen lokal** (nur zum Prüfen, sonst baut GitHub): Capacitor braucht Node 24 oder neuer. `cd app && npm ci &&
   node kopieren.js && npx cap sync`. Android: `cd app/android && ./gradlew assembleDebug` (Android-SDK nötig). Nach dem
   Push die Läufe prüfen: `gh api repos/almaz6380/Worm-Attack/commits/<sha>/check-runs`.
