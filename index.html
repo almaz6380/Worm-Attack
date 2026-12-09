@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Web-Fassung auf GitHub Pages: Spieler werden zu WELLapps geschickt (dort läuft das Spiel mit Werbung).
+   Greift nur unter almaz6380.github.io – nie in der App (localhost/capacitor) und nie auf wellapps.app. */
+if (location.hostname === "almaz6380.github.io" && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
+    && !/datenschutz/.test(location.pathname)) location.replace("https://wellapps.app/spiel/9");
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#05060a">
 <title>Worm Attack</title>
