@@ -114,5 +114,8 @@ const ver = gibt("store/version.txt") ? lies("store/version.txt").trim() : "";
 ok(/^\d+\.\d+(\.\d+)?$/.test(ver), `store/version.txt enthält eine gültige Versionsnummer (${ver})`);
 ok(/store\/version\.txt/.test(lies(".github/workflows/app.yml")) && /store\/version\.txt/.test(lies("app/android/app/build.gradle")), "iPhone- und Android-Bau lesen die Version aus store/version.txt");
 
+// Store-Datei nicht verkleinern: verkleinert fand Capacitor seine Bausteine nicht, die App stürzte beim Start ab (Google, 09.12.2026)
+ok(/release\s*\{[^}]*minifyEnabled false/.test(lies("app/android/app/build.gradle")), "Android-Store-Datei wird nicht verkleinert (minifyEnabled false)");
+
 console.log(`\n${fehler ? "FEHLER: " + fehler : "Alles OK"}${hinweise ? ` (${hinweise} Hinweis${hinweise > 1 ? "e" : ""})` : ""}`);
 process.exit(fehler ? 1 : 0);

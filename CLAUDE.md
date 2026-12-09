@@ -499,6 +499,9 @@ Balance-Zahlen vorher und nachher vergleichen und bei Online-Wirkung das Protoko
   Nach Änderungen am Netz-Code zusätzlich `node tests/online.test.js peer`.
   Zusätzlich `node tests/app.test.js`, `node tests/store.test.js`, `node tests/einreichen.test.js` und
   `node tests/zertifikate.test.js`.
+- **Android-Store-Datei nie verkleinern** (`minifyEnabled false` in `app/android/app/build.gradle`): Mit Verkleinern
+  stürzte die App beim Start ab (Google-Meldung 09.12.2026). Die Test-App (APK) ist nie verkleinert, daher fiel es dort
+  nicht auf. `tests/store.test.js` prüft das.
 - **App bauen lokal** (nur zum Prüfen, sonst baut GitHub): Capacitor braucht Node 24 oder neuer. `cd app && npm ci &&
   node kopieren.js && npx cap sync`. Android: `cd app/android && ./gradlew assembleDebug` (Android-SDK nötig). Nach dem
   Push die Läufe prüfen: `gh api repos/almaz6380/Worm-Attack/commits/<sha>/check-runs`.

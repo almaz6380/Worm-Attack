@@ -40,7 +40,7 @@ android {
     buildTypes {
         release {
             if (System.getenv("WA_KEYSTORE")) signingConfig signingConfigs.release
-            minifyEnabled true
+            minifyEnabled false   // Nicht verkleinern: Capacitor findet seine Bausteine per Namen, verkleinert stürzt die App beim Start ab (Google, 09.12.2026)
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
