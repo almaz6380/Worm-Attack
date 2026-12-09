@@ -68,6 +68,12 @@ const ds = lies("datenschutz.html");
 ok(/kontakt\.json/.test(ds) && /lang="en"|data-lang="en"|en:/.test(ds), "Datenschutz: zweisprachig, Kontakt aus store/kontakt.json");
 ok(/datenschutz\.html/.test(lies("index.html")), "index.html verlinkt die Datenschutzseite");
 const k = JSON.parse(lies("store/kontakt.json"));
+// Kontaktdaten stehen fest im HTML (lesbar ohne Skript): sie müssen zu store/kontakt.json passen
+ok(!/fetch\(["']store\/kontakt\.json/.test(ds), "Datenschutz: Kontakt fest im HTML, nicht nur per fetch nachgeladen");
+ok([k.name, k.email].concat(String(k.anschrift || "").split("\n")).filter(Boolean).every(t => ds.includes(t)),
+  "Datenschutz: Name, E-Mail und Anschrift wie in store/kontakt.json");
+ok(/0\.peerjs\.com/.test(ds) && /stun\.l\.google\.com/.test(ds) && /cdn\.jsdelivr\.net/.test(ds) && /GitHub Pages/.test(ds),
+  "Datenschutz nennt PeerJS-Server, Google-STUN, jsDelivr und GitHub Pages");
 if (!k.name || !k.email) hinweis("store/kontakt.json: Name und E-Mail fehlen noch (vor dem Einreichen eintragen)");
 else ok(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(k.email), "store/kontakt.json: E-Mail sieht gültig aus");
 

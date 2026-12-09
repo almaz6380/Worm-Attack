@@ -33,25 +33,48 @@
 
   <section data-l="en">
     <h1>Privacy Policy</h1>
-    <p>Last updated: 2 December 2026</p>
+    <p>Last updated: 9 December 2026</p>
     <p><b>Short version:</b> Worm Attack has no accounts, no analytics and no in-app purchases. Your progress stays on
       your device. <b>The website version has no ads.</b> The app from Google Play and the App Store shows ads from Google
       AdMob, which processes data as described below, and only after you were asked where the law requires it.</p>
     <h2>Who is responsible (legal notice)</h2>
-    <div class="box kontakt"></div>
+    <div class="box kontakt">
+      <!-- Werte aus store/kontakt.json übernommen (fest im HTML, damit sie auch ohne Skript und offline lesbar sind).
+           Ändert sich store/kontakt.json, hier nachziehen; tests/store.test.js prüft das. -->
+      <div>Josef Gallab</div>
+      <div style="white-space: pre-line">Oberhofenweg 21B/11
+6380 St. Johann
+Österreich / Austria</div>
+      <a href="mailto:63almaz80@gmail.com">63almaz80@gmail.com</a>
+    </div>
     <h2>Data on your device</h2>
     <p>The game saves your progress (level, stars, worm designs, settings, records, the names of friends you played
       against and your own player name) only in your device's local storage. This data never leaves your device unless
       you play online (see below). Deleting the app or the website data removes it.</p>
     <h2>Playing online with friends</h2>
-    <p>When you invite a friend or join a game, the two devices connect directly to each other (WebRTC). To find each
-      other, they use the free public connection service of the open-source project PeerJS (peerjs.com). This service
-      briefly processes your device's IP address and a random game code to set up the connection. It does not receive
-      any game content. The game sends your friend only what is needed to play: game moves, your chosen worm design,
-      your player name (if you entered one) and a random device code used to keep your win/loss record against that
-      friend. Online play is optional; the rest of the game works without it.</p>
-    <p>The game library for online play is loaded from the jsDelivr network (cdn.jsdelivr.net), which processes your IP
-      address to deliver the file.</p>
+    <p>When you invite a friend or join a game, the two devices connect to each other (WebRTC) using the open-source
+      library PeerJS. To set this up, three kinds of servers are involved, all of them outside our control:</p>
+    <ul>
+      <li><b>Connection broker:</b> the free public PeerJS server <code>0.peerjs.com</code>, run by the open-source
+        project PeerJS (servers outside the EU, including the USA). It briefly processes your device's IP address and a
+        random game code to bring the two devices together.</li>
+      <li><b>STUN server from Google</b> (<code>stun.l.google.com</code>, Google LLC, USA): tells your device its public
+        IP address so that a direct connection can be made. Google sees your IP address.</li>
+      <li><b>Relay servers from PeerJS</b> (<code>eu-0.turn.peerjs.com</code>, <code>us-0.turn.peerjs.com</code>): only if a
+        direct connection is not possible, the game data is passed through these servers.</li>
+    </ul>
+    <p>Your friend's device also learns your IP address, because the devices talk to each other directly. The game sends
+      your friend only what is needed to play: game moves, your chosen worm design, your player name (if you entered one)
+      and a random device code used to keep your win/loss record against that friend. Online play is optional; the rest
+      of the game works without it.</p>
+    <p>The game library for online play is loaded from the jsDelivr network (<code>cdn.jsdelivr.net</code>, a public file
+      network that is delivered via providers such as Cloudflare and Fastly, including in the USA); it processes your IP
+      address to deliver the file. The website loads it in the background on your first visit (so that it is ready later);
+      the app only loads it when you open online play.</p>
+    <p>Legal basis: providing the online game you started yourself (Art. 6(1)(b) GDPR). Google LLC is certified under
+      the EU-U.S. Data Privacy Framework. For the PeerJS servers there is neither a contract with us nor such a
+      certification; data only goes there because, and when, you start online play yourself in order to set up the
+      connection you asked for (Art. 49(1)(b) GDPR). If you do not want this, simply do not use online play.</p>
     <h2>Ads in the app (Google AdMob)</h2>
     <p>Only the app version from Google Play and the App Store shows ads: a voluntary video that gives you a star, and a
       full-screen ad after some games against the computer. The ads are delivered by Google AdMob (Google Ireland Limited,
@@ -59,16 +82,28 @@
       your device's advertising ID, IP address, approximate location derived from it, device and app information,
       interactions with ads and diagnostic data.</p>
     <ul>
-      <li><b>Consent (EU/EEA, UK, Switzerland):</b> On first start the app shows Google's consent form. Personalized ads are
-        only shown if you agree (Art. 6(1)(a) GDPR). If you decline, Google shows non-personalized ads, which still need
-        the IP address and device data for delivery and fraud prevention (legitimate interest, Art. 6(1)(f) GDPR).</li>
+      <li><b>Consent (EU/EEA, UK, Switzerland):</b> On first start the app shows Google's consent form. The ad library
+        stores and reads information on your device (for example identifiers and data for fraud and frequency control).
+        In Austria such access to your device is only allowed with your consent (§ 165(3) TKG 2021). Personalized ads are
+        only shown if you agree (Art. 6(1)(a) GDPR). If you decline, Google only shows so-called limited ads, which work
+        without personalization and without this consent-based storage on your device; the IP address is still needed to
+        deliver them and prevent fraud (legitimate interest, Art. 6(1)(f) GDPR).</li>
       <li><b>iPhone:</b> The app asks whether it may track you (App Tracking Transparency). If you say no, Apple's
         advertising ID is not shared.</li>
       <li><b>Change your choice:</b> In the app under “Rules” → “Ad settings”, or reset the advertising ID in your
         device settings.</li>
     </ul>
+    <p>Google may transfer data to Google LLC in the USA; Google LLC is certified under the EU-U.S. Data Privacy
+      Framework, and the EU Standard Contractual Clauses also apply. How long Google keeps ad data is determined by
+      Google's retention periods; we do not store any ad data ourselves.</p>
     <p>Google's privacy policy: <a href="https://policies.google.com/privacy">policies.google.com/privacy</a> ·
       How Google uses data from partner apps: <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a></p>
+    <h2>Hosting of the website version</h2>
+    <p>The website version and this page are delivered via GitHub Pages (GitHub, Inc., USA). In the process, technically
+      necessary server logs are created (IP address, time, page requested, browser). Legal basis is our legitimate
+      interest in delivering the site securely (Art. 6(1)(f) GDPR); GitHub is covered by the EU-U.S. Data Privacy
+      Framework (via its parent company Microsoft) and the EU Standard Contractual Clauses. We do not evaluate these logs.
+      The app loads the game from its own package.</p>
     <h2>Clips</h2>
     <p>The game records the last seconds of each round as a video on your device. It is only saved or shared when you
       tap “Save clip”, and only where you choose. You can turn recording off under “Rules”.</p>
@@ -79,34 +114,59 @@
       published on this page before the change takes effect.</p>
     <h2>Your rights</h2>
     <p>You have the right to information, correction, deletion, restriction, data portability and objection, and to
-      withdraw consent at any time. You can complain to a data protection authority. Since we store no data about you
-      ourselves, please contact Google directly for ad data, or write to us at the address above.</p>
+      withdraw consent at any time with effect for the future. You can complain to a data protection authority; in
+      Austria this is the Austrian Data Protection Authority (Datenschutzbehörde), Barichgasse 40–42, 1030 Vienna,
+      <a href="https://www.dsb.gv.at">dsb.gv.at</a>. Since we store no data about you ourselves, please contact Google
+      directly for ad data, or write to us at the address above.</p>
   </section>
 
   <section data-l="de">
     <h1>Datenschutzerklärung</h1>
-    <p>Stand: 2. Dezember 2026</p>
+    <p>Stand: 9. Dezember 2026</p>
     <p><b>Kurz gesagt:</b> Worm Attack hat keine Konten, keine Auswertung des Spielverhaltens und keine Käufe in der App.
       Dein Fortschritt bleibt auf deinem Gerät. <b>Die Website-Version hat keine Werbung.</b> Die App aus Google Play und
       dem App Store zeigt Werbung von Google AdMob. Dabei werden Daten wie unten beschrieben verarbeitet, und zwar erst,
       nachdem du gefragt wurdest, wo das Gesetz es verlangt.</p>
     <h2>Verantwortlich (Impressum)</h2>
-    <div class="box kontakt"></div>
+    <div class="box kontakt">
+      <!-- Werte aus store/kontakt.json übernommen (fest im HTML, damit sie auch ohne Skript und offline lesbar sind).
+           Ändert sich store/kontakt.json, hier nachziehen; tests/store.test.js prüft das. -->
+      <div>Josef Gallab</div>
+      <div style="white-space: pre-line">Oberhofenweg 21B/11
+6380 St. Johann
+Österreich / Austria</div>
+      <a href="mailto:63almaz80@gmail.com">63almaz80@gmail.com</a>
+    </div>
     <h2>Daten auf deinem Gerät</h2>
     <p>Das Spiel speichert deinen Fortschritt (Stufe, Sterne, Wurm-Designs, Einstellungen, Rekorde, die Namen der Freunde,
       gegen die du gespielt hast, und deinen eigenen Spielernamen) nur im lokalen Speicher deines Geräts. Diese Daten
       verlassen dein Gerät nicht, außer beim Online-Spiel (siehe unten). Wenn du die App oder die Website-Daten löschst,
       sind sie weg.</p>
     <h2>Online gegen Freunde</h2>
-    <p>Wenn du einen Freund einlädst oder einem Spiel beitrittst, verbinden sich die beiden Geräte direkt miteinander
-      (WebRTC). Um sich zu finden, nutzen sie den kostenlosen öffentlichen Vermittlungsdienst des Open-Source-Projekts
-      PeerJS (peerjs.com). Dieser verarbeitet kurz die IP-Adresse deines Geräts und einen zufälligen Spiel-Code, um die
-      Verbindung aufzubauen. Spielinhalte erhält er nicht. An deinen Freund schickt das Spiel nur, was zum Spielen nötig
-      ist: Spielzüge, dein gewähltes Wurm-Design, deinen Spielernamen (falls du einen eingetragen hast) und eine zufällige
-      Gerätekennung, damit eure Bilanz gegeneinander gezählt werden kann. Das Online-Spiel ist freiwillig; der Rest des
-      Spiels funktioniert ohne.</p>
-    <p>Die Programmbibliothek für das Online-Spiel wird über das Netzwerk jsDelivr (cdn.jsdelivr.net) geladen, das dafür
-      deine IP-Adresse verarbeitet.</p>
+    <p>Wenn du einen Freund einlädst oder einem Spiel beitrittst, verbinden sich die beiden Geräte miteinander (WebRTC),
+      mit Hilfe der Open-Source-Bibliothek PeerJS. Dabei sind drei Arten von Servern beteiligt, die nicht wir betreiben:</p>
+    <ul>
+      <li><b>Vermittlungsserver:</b> der kostenlose öffentliche PeerJS-Server <code>0.peerjs.com</code> des
+        Open-Source-Projekts PeerJS (Server außerhalb der EU, u. a. in den USA). Er verarbeitet kurz die IP-Adresse deines
+        Geräts und einen zufälligen Spiel-Code, um die beiden Geräte zusammenzubringen.</li>
+      <li><b>STUN-Server von Google</b> (<code>stun.l.google.com</code>, Google LLC, USA): teilt deinem Gerät seine
+        öffentliche IP-Adresse mit, damit eine direkte Verbindung möglich ist. Google sieht dabei deine IP-Adresse.</li>
+      <li><b>Weiterleitungs-Server von PeerJS</b> (<code>eu-0.turn.peerjs.com</code>, <code>us-0.turn.peerjs.com</code>):
+        Nur wenn keine direkte Verbindung zustande kommt, laufen die Spieldaten über diese Server.</li>
+    </ul>
+    <p>Auch das Gerät deines Freundes erfährt deine IP-Adresse, weil die Geräte direkt miteinander sprechen. An deinen
+      Freund schickt das Spiel nur, was zum Spielen nötig ist: Spielzüge, dein gewähltes Wurm-Design, deinen Spielernamen
+      (falls du einen eingetragen hast) und eine zufällige Gerätekennung, damit eure Bilanz gegeneinander gezählt werden
+      kann. Das Online-Spiel ist freiwillig; der Rest des Spiels funktioniert ohne.</p>
+    <p>Die Programmbibliothek für das Online-Spiel wird über das Netzwerk jsDelivr (<code>cdn.jsdelivr.net</code>, ein
+      öffentliches Dateinetz, ausgeliefert u. a. über Cloudflare und Fastly, auch in den USA) geladen, das dafür deine
+      IP-Adresse verarbeitet. Die Website lädt sie beim ersten Aufruf im Hintergrund vor (damit sie später bereitliegt);
+      die App lädt sie erst, wenn du das Online-Spiel öffnest.</p>
+    <p>Rechtsgrundlage ist die Bereitstellung des Online-Spiels, das du selbst startest (Art. 6 Abs. 1 lit. b DSGVO).
+      Google LLC ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Für die PeerJS-Server gibt es weder einen
+      Vertrag mit uns noch eine solche Zertifizierung; Daten gehen dorthin nur, weil und wenn du das Online-Spiel selbst
+      startest, um die von dir gewünschte Verbindung herzustellen (Art. 49 Abs. 1 lit. b DSGVO). Willst du das nicht,
+      nutze das Online-Spiel einfach nicht.</p>
     <h2>Werbung in der App (Google AdMob)</h2>
     <p>Nur die App aus Google Play und dem App Store zeigt Werbung: ein freiwilliges Video, das dir einen Stern gibt, und
       eine Vollbild-Werbung nach manchen Spielen gegen den Computer. Die Werbung liefert Google AdMob (Google Ireland
@@ -115,16 +175,28 @@
       und App-Informationen, deine Interaktionen mit der Werbung und Diagnosedaten.</p>
     <ul>
       <li><b>Einwilligung (EU/EWR, Großbritannien, Schweiz):</b> Beim ersten Start zeigt die App Googles
-        Einwilligungsfenster. Personalisierte Werbung gibt es nur, wenn du zustimmst (Art. 6 Abs. 1 lit. a DSGVO). Lehnst du
-        ab, zeigt Google nicht personalisierte Werbung, für deren Auslieferung und Betrugsschutz trotzdem IP-Adresse und
-        Gerätedaten nötig sind (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).</li>
+        Einwilligungsfenster. Die Werbe-Bibliothek speichert Informationen auf deinem Gerät und liest sie aus (zum Beispiel
+        Kennungen und Daten zur Betrugs- und Häufigkeitskontrolle). Ein solcher Zugriff auf dein Gerät ist in Österreich nur
+        mit deiner Einwilligung zulässig (§ 165 Abs. 3 TKG 2021). Personalisierte Werbung gibt es nur, wenn du zustimmst
+        (Art. 6 Abs. 1 lit. a DSGVO). Lehnst du ab, zeigt Google nur sogenannte eingeschränkte Anzeigen („Limited Ads“),
+        die ohne Personalisierung und ohne diesen einwilligungspflichtigen Gerätezugriff auskommen; die IP-Adresse ist für
+        Auslieferung und Betrugsschutz trotzdem nötig (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).</li>
       <li><b>iPhone:</b> Die App fragt, ob sie dich verfolgen darf (App Tracking Transparency). Sagst du Nein, wird Apples
         Werbe-ID nicht weitergegeben.</li>
       <li><b>Entscheidung ändern:</b> In der App unter „Regeln“ → „Werbe-Einstellungen“, oder die Werbe-ID in den
         Einstellungen deines Geräts zurücksetzen.</li>
     </ul>
+    <p>Google kann Daten an die Google LLC in den USA übermitteln; Google LLC ist nach dem EU-U.S. Data Privacy Framework
+      zertifiziert, ergänzend gelten EU-Standardvertragsklauseln. Wie lange Google Werbedaten aufbewahrt, richtet sich nach
+      den Fristen von Google; wir selbst speichern keine Werbedaten.</p>
     <p>Datenschutzerklärung von Google: <a href="https://policies.google.com/privacy">policies.google.com/privacy</a> ·
       Wie Google Daten aus Partner-Apps nutzt: <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a></p>
+    <h2>Hosting der Website-Version</h2>
+    <p>Die Website-Version und diese Seite werden über GitHub Pages (GitHub, Inc., USA) ausgeliefert. Dabei fallen
+      technisch notwendige Server-Protokolle an (IP-Adresse, Zeitpunkt, aufgerufene Seite, Browser). Rechtsgrundlage ist
+      unser berechtigtes Interesse an einer sicheren Auslieferung (Art. 6 Abs. 1 lit. f DSGVO); GitHub ist über die
+      Muttergesellschaft Microsoft nach dem EU-U.S. Data Privacy Framework zertifiziert, ergänzend gelten
+      EU-Standardvertragsklauseln. Wir werten diese Protokolle nicht aus. Die App lädt das Spiel aus ihrem eigenen Paket.</p>
     <h2>Clips</h2>
     <p>Das Spiel nimmt die letzten Sekunden jeder Runde als Video auf deinem Gerät auf. Gespeichert oder geteilt wird es
       nur, wenn du „Clip speichern“ tippst, und nur dorthin, wo du es auswählst. Unter „Regeln“ kannst du die Aufnahme
@@ -136,9 +208,10 @@
       dieser Seite, bevor die Änderung gilt.</p>
     <h2>Deine Rechte</h2>
     <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch und
-      kannst eine Einwilligung jederzeit widerrufen. Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Da
-      wir selbst keine Daten über dich speichern, wende dich für Werbedaten direkt an Google oder schreib uns an die
-      Adresse oben.</p>
+      kannst eine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen. Du kannst dich bei einer
+      Datenschutz-Aufsichtsbehörde beschweren; in Österreich ist das die Österreichische Datenschutzbehörde,
+      Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at">dsb.gv.at</a>. Da wir selbst keine Daten über dich
+      speichern, wende dich für Werbedaten direkt an Google oder schreib uns an die Adresse oben.</p>
   </section>
 
   <a class="back" href="./">← Worm Attack</a>
@@ -153,20 +226,7 @@
   pick(q === "de" || q === "en" ? q : saved === "de" || saved === "en" ? saved : String(navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en");
   document.getElementById("bEn").onclick = () => pick("en");
   document.getElementById("bDe").onclick = () => pick("de");
-  // Kontaktdaten stehen nur an einer Stelle: store/kontakt.json
-  fetch("store/kontakt.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({})).then(k => {
-    const ok = k && k.name && k.email;
-    for (const box of document.querySelectorAll(".kontakt")) {
-      box.textContent = "";
-      if (!ok) { box.innerHTML = '<span class="missing">[Contact details will follow / Kontaktdaten folgen]</span>'; continue; }
-      const p = document.createElement("div"); p.textContent = k.name;
-      const adr = document.createElement("div"); adr.style.whiteSpace = "pre-line";
-      adr.textContent = (k.anschrift || "") + (k.land ? (k.anschrift ? "\n" : "") + k.land : "");
-      if (!k.anschrift) { const m = document.createElement("span"); m.className = "missing"; m.textContent = "[Address will follow / Anschrift folgt]"; adr.append(document.createElement("br"), m); }
-      const a = document.createElement("a"); a.href = "mailto:" + k.email; a.textContent = k.email;
-      box.append(p, adr, a);
-    }
-  });
+  // Kontaktdaten stehen fest im HTML (Werte aus store/kontakt.json, Gleichheit prüft tests/store.test.js)
 </script>
 </body>
 </html>
