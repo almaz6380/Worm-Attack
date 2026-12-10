@@ -265,3 +265,6 @@ wird nichts eingereicht und das Protokoll des Laufs sagt das.
 **Zertifikate:** Jeder iPhone-Bau auf GitHub legt beim Archivieren ein neues „Apple Development“-Zertifikat an (der
 Mac ist jedes Mal frisch). Der Bau merkt sich vorher die vorhandenen Zertifikate und widerruft am Ende nur das neu
 entstandene (`app/apple-zertifikate.js`). Ohne das war am 06.12.2026 Apples Höchstzahl erreicht und der Bau scheiterte.
+
+Hinweis (09.12.2026): Google-Updates kommen als **Entwurf** an. In der Play Console unter „Veröffentlichungsübersicht“
+auf „Änderungen zur Überprüfung senden“ tippen.

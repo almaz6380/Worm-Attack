@@ -69,6 +69,7 @@ jobs:
           releaseFiles: app/android/app/build/outputs/bundle/release/app-release.aab
           tracks: production
           status: completed
+          changesNotSentForReview: true   # Google nimmt Änderungen bei gesperrter App nur als Entwurf an; Absenden in der Play Console
           whatsNewDirectory: whatsnew
 
   ios:
